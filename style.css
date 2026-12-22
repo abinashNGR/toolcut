@@ -588,3 +588,247 @@ output {
     padding: 0;
   }
 }
+
+/* Studio theme */
+:root {
+  --bg: #f8f9fe;
+  --ink: #17182e;
+  --purple: #6440e7;
+  --muted: #656b81;
+  --line: #e4e6ef;
+}
+body {
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+.wrap {
+  width: min(1180px, 92%);
+}
+header {
+  border-bottom: 1px solid var(--line);
+}
+.bar {
+  height: 72px;
+}
+nav a {
+  font-size: 14px;
+}
+#hero {
+  background: transparent;
+  border: 0;
+  margin: 26px auto 0;
+}
+.intro {
+  padding: 18px 0;
+}
+.eyebrow {
+  display: none;
+}
+.landing .intro {
+  padding: 40px 5%;
+  border-radius: 30px;
+  overflow: hidden;
+  text-align: left;
+  background:
+    radial-gradient(ellipse at 83% 85%, #d9ceff 0%, transparent 52%),
+    linear-gradient(108deg, #f2efff, #e8e3ff);
+  border: 1px solid #e3dcff;
+}
+.dark.landing .intro {
+  background:
+    radial-gradient(ellipse at 84% 85%, #46317c, transparent 52%), #272344;
+  border-color: #3a355c;
+}
+.landing .intro img {
+  display: block;
+  left: auto;
+  right: 3%;
+  width: 43%;
+  height: 100%;
+}
+.landing .eyebrow {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--purple);
+  font-size: 13px;
+  font-weight: 650;
+  margin-bottom: 16px;
+}
+.eyebrow i {
+  background: #13b68f;
+  box-shadow: 0 0 0 4px #37d2aa24;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.intro h1 {
+  font-size: clamp(46px, 5vw, 68px);
+  line-height: 1.01;
+  letter-spacing: -0.061em;
+}
+.intro p {
+  font-size: 16px;
+  margin: 15px 0 22px;
+  max-width: 55%;
+}
+.landing #finder {
+  margin: 0;
+  width: 54%;
+  height: 56px;
+  border-radius: 14px;
+}
+#finder svg {
+  color: var(--purple);
+}
+.filters {
+  gap: 8px;
+  justify-content: center;
+}
+.filters a {
+  background: var(--paper);
+  padding: 10px 18px;
+  box-shadow: 0 2px 3px #17135804;
+}
+.filters .chosen,
+.filters a:hover {
+  box-shadow: 0 4px 12px #6941ed33;
+}
+.heading {
+  margin: 32px 0 18px;
+}
+.card {
+  border-radius: 20px;
+  box-shadow: 0 4px 14px #22205b05;
+  padding: 22px;
+}
+.card:not(.play):hover {
+  border-color: var(--tone);
+}
+.card:not(.play) .icon {
+  border-radius: 15px;
+}
+.card strong {
+  margin: 18px 0 6px;
+}
+.panel {
+  padding: clamp(18px, 4vw, 42px);
+  max-width: 850px;
+  border-radius: 24px;
+  box-shadow: 0 10px 40px #30225a08;
+}
+.panel h1 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: clamp(24px, 3vw, 36px);
+  letter-spacing: -0.045em;
+}
+.panel h1 svg {
+  color: var(--purple);
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+}
+.panel textarea {
+  padding: 18px;
+  line-height: 1.5;
+}
+.panel input[type="color"] {
+  padding: 3px;
+  width: 96px;
+  height: 48px;
+}
+#swatches {
+  height: 90px;
+  border-radius: 14px;
+}
+output:not(:empty) {
+  padding: 20px;
+  background: var(--hero);
+  border-radius: 14px;
+  line-height: 1.6;
+}
+.directory {
+  padding: 50px 0;
+}
+.directory h1 {
+  margin: 24px 0 40px;
+}
+.directory .filters {
+  justify-content: flex-start;
+}
+@media (max-width: 960px) {
+  .landing .intro img {
+    right: 0;
+  }
+  .filters a {
+    font-size: 13px;
+    padding: 9px 12px;
+  }
+  .intro p {
+    font-size: 15px;
+  }
+}
+@media (max-width: 650px) {
+  .bar {
+    height: auto;
+  }
+  #hero {
+    margin-top: 14px;
+  }
+  .landing .intro {
+    padding: 26px 18px 20px;
+    border-radius: 22px;
+  }
+  .landing .intro img {
+    width: 38%;
+    height: 74%;
+    right: -3%;
+    top: 0;
+  }
+  .landing .eyebrow {
+    font-size: 11px;
+    margin-bottom: 12px;
+  }
+  .intro h1 {
+    font-size: 7.6vw;
+  }
+  .intro p {
+    max-width: 75%;
+    font-size: 13px;
+    margin: 12px 0 16px;
+  }
+  .landing #finder {
+    width: 100%;
+    height: 48px;
+    padding: 0 12px;
+    font-size: 14px;
+  }
+  .filters {
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 4px 0 8px;
+    margin: 14px 0;
+    scrollbar-width: thin;
+  }
+  .filters a {
+    flex: none;
+  }
+  .heading {
+    margin: 20px 0 14px;
+  }
+  .card {
+    padding: 15px 12px;
+    border-radius: 16px;
+  }
+  .card strong {
+    margin-top: 14px;
+  }
+  .directory .filters {
+    flex-wrap: wrap;
+  }
+  .directory .filters a {
+    flex: initial;
+  }
+}

@@ -9,6 +9,9 @@ const paths = {
   bookmark: "M6 3h12v18l-6-4-6 4Z",
   fire: "M12 2Q14 8 8 11L6 8Q-2 21 12 22Q25 20 18 9L16 12Q17 6 12 2Z",
   json: "M9 3Q6 3 6 6V9Q6 12 3 12Q6 12 6 15V18Q6 21 9 21M15 3Q18 3 18 6V9Q18 12 21 12Q18 12 18 15V18Q18 21 15 21",
+  pdf: "M5 2h9l5 5v15H5ZM14 2v6h5M8 16h8M8 12h5",
+  qr: "M3 3h7v7H3ZM14 3h7v7h-7ZM3 14h7v7H3ZM15 14v3h3v4m3-7v2m-7 5h1",
+  color: "M12 2C9 7 4 11 4 15a8 8 0 0 0 16 0c0-4-5-8-8-13ZM8 15q0 3 3 3",
   image: "M3 3h18v18H3ZM3 17l5-5 4 4 5-6 4 5M10 8a1 1 0 1 1-2 0a1 1 0 1 1 2 0",
   text: "M4 7V4h16v3M12 4v16M8 20h8",
   key: "M21 9a6 6 0 0 1-8 6l-6 6H3v-4l6-6A6.2 6.2 0 1 1 21 9ZM16 8h.2",
@@ -94,7 +97,7 @@ function add(category, name, desc, run) {
   const [id, tone] = {
     Developer: ["code", "#8651ed"],
     Images: ["image", "#189870"],
-    PDF: ["image", "#e84962"],
+    PDF: ["pdf", "#e84962"],
     Calculators: ["calc", "#db5987"],
     Utilities: ["grid", "#147cb4"],
     Productivity: ["clock", "#7b51ed"],
@@ -102,13 +105,26 @@ function add(category, name, desc, run) {
     Text: ["text", "#3971d6"],
   }[category];
   groups[category].push(tools.length);
-  tools.push([name, desc, id, tone, run]);
+  tools.push([
+    name,
+    desc,
+    name === "QR Generator" ? "qr" : name === "Color Picker" ? "color" : id,
+    tone,
+    run,
+  ]);
 }
 registerUtilities();
 registerFiles();
 registerGames();
+registerCollection();
 const items = [...tools, ...games];
 const slug = (item) => item[0].toLowerCase().replaceAll(" ", "-");
+const hrefFor = (item) =>
+  (games.includes(item) ? "games/" : "tools/") + slug(item) + "/";
+const categoryFor = (item) =>
+  games.includes(item)
+    ? "Games"
+    : Object.keys(groups).find((k) => groups[k].includes(tools.indexOf(item)));
 function cards(title, list, symbol, link = "") {
   main.insertAdjacentHTML(
     "beforeend",
@@ -119,7 +135,7 @@ function cards(title, list, symbol, link = "") {
        game = games.includes(item);
      return `<article class="card ${game ? "play" : ""}" style="--tone:${tone}">
  ${game ? gameArt(item) : '<div class="icon" style="color:' + tone + '">' + icon(id) + "</div>"}
- <strong><a href="#${slug(item)}">${name}</a></strong><small>${desc}</small>
+ <strong><a href="${hrefFor(item)}">${name}</a></strong><small>${desc}</small>
  <button class="save" data-id="${slug(item)}" aria-label="Favorite ${name}" aria-pressed="${favorites.includes(slug(item))}">${icon("bookmark")}</button></article>`;
    })
    .join("")}</div>`,
@@ -151,19 +167,29 @@ function render() {
   cleanup();
   cleanup = () => {};
   main.replaceChildren();
-  const page = location.hash.slice(1) || "home",
+  const page = location.hash.slice(1) || document.body.dataset.page || "home",
     q = search.value.trim().toLowerCase();
+  document.body.classList.toggle("landing", page === "home" && !q);
   const item = items.find((x) => slug(x) === page);
   document.title = (item?.[0] || "Free online tools and games") + " | ToolCut";
   document
     .querySelectorAll("nav a")
     .forEach((a) =>
-      a.classList.toggle("active", a.hash === "#" + page.split("/")[0]),
+      a.classList.toggle(
+        "active",
+        a.hash ===
+          "#" +
+            (item
+              ? games.includes(item)
+                ? "games"
+                : "tools"
+              : page.split("/")[0]),
+      ),
     );
-  $(".intro h1").hidden =
+  $(".intro h1, .placeholder").hidden =
     $(".intro p").hidden =
     $(".intro img").hidden =
-      page !== "home";
+      page !== "home" || !!q;
   $("#hero").hidden = !!item;
   if (q)
     return cards(
@@ -184,10 +210,24 @@ function render() {
       "search",
     );
   if (item) {
+    if (!document.body.dataset.page && location.protocol !== "file:") {
+      location.replace(hrefFor(item));
+      return;
+    }
+
     recent = [page, ...recent.filter((x) => x !== page)].slice(0, 4);
     save("recent", recent);
-    main.innerHTML = `<section class="panel"><a class="all" href="#${games.includes(item) ? "games" : "tools"}">← Back to ${games.includes(item) ? "games" : "tools"}</a><div class="heading"><h2>${icon(item[2])}${item[0]}</h2></div><p>${item[1]}</p><div id="work"></div><output aria-live="polite"></output></section>`;
+    main.innerHTML = `<section class="panel"><a class="all" href="#${games.includes(item) ? "games" : "tools"}">← Back to ${games.includes(item) ? "games" : "tools"}</a><div class="heading"><h1>${icon(item[2])}${item[0]}</h1></div><p>${item[1]}</p><div id="work"></div><output aria-live="polite"></output></section>`;
     item[4]();
+    const related = items.filter(
+      (x) => x !== item && categoryFor(x) === categoryFor(item),
+    );
+    cards(
+      "More in " + categoryFor(item),
+      related.slice(0, 4),
+      games.includes(item) ? "games" : "grid",
+      games.includes(item) ? "games" : "tools",
+    );
     if (!games.includes(item) && !["notes", "to-do-list"].includes(page)) {
       const reset = document.createElement("button");
       reset.textContent = "Reset";
@@ -206,7 +246,7 @@ function render() {
       row.className = "row extras";
       row.append(reset, copy);
       $(".panel").append(row);
-      copy.hidden = true;
+      copy.hidden = !$("output").textContent;
       new MutationObserver(() => {
         copy.hidden = !$("output")?.textContent;
         copy.textContent = "Copy result";
@@ -230,7 +270,21 @@ function render() {
       "bookmark",
     );
   browse();
-  cards("Popular Tools", tools.slice(0, 8), "fire", "tools");
+  cards(
+    "Popular tools",
+    [
+      "json-formatter",
+      "image-compressor",
+      "merge-pdf",
+      "qr-generator",
+      "word-counter",
+      "emi-calculator",
+      "password-generator",
+      "color-picker",
+    ].map((id) => tools.find((x) => slug(x) === id)),
+    "fire",
+    "tools",
+  );
   cards("Play Games", games.slice(4, 8), "games", "games");
   cards("New Tools", tools.slice(-4), "bolt", "tools");
   if (recent.length)
@@ -256,6 +310,10 @@ document.addEventListener("keydown", (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
     e.preventDefault();
     if ($("#hero").hidden) {
+      if (document.body.dataset.page) {
+        location.href = "./?focus=search";
+        return;
+      }
       location.hash = "home";
       $("#hero").hidden = false;
     }
@@ -601,7 +659,8 @@ function puzzle() {
   }
   paint();
 }
-render();
+if (typeof window !== "undefined" && !window.buildOnly) render();
+if (location.search === "?focus=search") search.focus();
 
 function browse() {
   main.insertAdjacentHTML(
