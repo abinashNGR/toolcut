@@ -832,3 +832,97 @@ output:not(:empty) {
     flex: initial;
   }
 }
+.filters b {
+  font-size: 12px;
+  margin-left: 3px;
+  font-weight: 500;
+  opacity: 0.75;
+}
+.filters a {
+  padding: 10px 14px;
+}
+.panel input.upload {
+  padding: 23px 16px;
+  background: var(--hero);
+  border: 1.5px dashed var(--purple);
+  border-radius: 14px;
+  margin: 10px 0;
+  cursor: pointer;
+}
+.upload::file-selector-button {
+  font: inherit;
+  font-weight: 600;
+  background: var(--paper);
+  color: var(--purple);
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 10px;
+  margin-right: 12px;
+  cursor: pointer;
+}
+#result a {
+  background: var(--purple);
+  color: var(--paper);
+  padding: 12px 18px;
+  border-radius: 12px;
+  font-weight: 600;
+}
+#result canvas {
+  margin-top: 18px;
+}
+.arena {
+  width: 100%;
+  touch-action: none;
+}
+#signal,
+#score,
+#lights {
+  white-space: pre-wrap;
+  text-align: center;
+  background: #332955;
+  color: #fff;
+  padding: 36px 10px;
+  border-radius: 18px;
+  font-size: clamp(24px, 4vw, 42px);
+  font-weight: 700;
+}
+#lights {
+  color: #ffd081;
+}
+.arena + .controls button,
+#signal + .controls button {
+  flex: 1;
+  user-select: none;
+  min-height: 54px;
+  font-weight: bold;
+  background: #edeaff;
+  color: #432ca6;
+  border-radius: 14px;
+}
+.controls button:active {
+  background: #6241df !important;
+  color: white !important;
+}
+@media (max-width: 650px) {
+  .filters a {
+    padding: 9px 10px;
+  }
+  .controls button {
+    padding: 8px;
+    font-size: 15px;
+  }
+  .extras button {
+    padding: 8px 10px;
+  }
+  .panel .action {
+    font-size: 14px;
+    padding: 12px;
+  }
+  .arena + .controls {
+    gap: 4px;
+  }
+  .arena + .controls button {
+    font-size: 14px;
+    padding: 5px;
+  }
+}

@@ -13,6 +13,8 @@ const scripts = [
   "files.js",
   "games.js",
   "collection.js",
+  "advanced.js",
+  "arcade.js",
   "app.js",
 ]
   .map(read)

@@ -1,0 +1,82 @@
+from playwright.sync_api import sync_playwright
+from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
+from threading import Thread
+import os
+from pathlib import Path
+import xml.etree.ElementTree as ET
+root=Path(__file__).resolve().parents[1]
+os.chdir(root.parent)
+class Silent(SimpleHTTPRequestHandler):
+ def log_message(self,*a):pass
+http=ThreadingHTTPServer(('127.0.0.1',0),Silent)
+Thread(target=http.serve_forever,daemon=True).start()
+url=f'http://127.0.0.1:{http.server_port}/{root.name}/'
+with sync_playwright() as p:
+ b=p.chromium.launch(executable_path=os.getenv('CHROMIUM'))
+ t=b.new_page(viewport={'width':1400,'height':1000})
+ errors=[]
+ t.on('pageerror',lambda e:errors.append(str(e)))
+ t.on('response',lambda r:errors.append(r.url) if r.status>=400 else None)
+ t.set_default_timeout(2500)
+ t.goto(url)
+ t.set_default_timeout(6000)
+ def visit(slug,section='tools'):
+  t.goto(url+section+'/'+slug+'/')
+  t.wait_for_selector('#work')
+ def hit(name):
+  t.get_by_role('button',name=name,exact=True).click()
+ def out():return t.inner_text('output')
+ for slug,data,expected in [
+  ('json-formatter','{"test":1}','"test": 1'),('xml-formatter','<a><b/></a>','  <b/>'),
+  ('word-counter','a b','2 words'),('case-converter','ToolCut','TOOLCUT'),
+  ('base64-converter','abc','YWJj'),('random-picker','only','only'),
+  ('url-encoder','a b','a%20b'),('jwt-decoder','e30.e30.test','Payload'),
+  ('apex-string-generator',"O'Neil","O\\'Neil"),('regex-tester','x123','123'),
+  ('soql-in-list',"A\nB\nA","IN ('A', 'B')"),('json-path-explorer','{"a":[2]}','$["a"][0] = 2'),
+  ('custom-field-name-builder','Current Status','Current_Status__c'),
+  ('http-headers-to-json','Host: test','"host"'),('weighted-average','20,1\n40,3','35'),
+  ('anagram-checker','listen\nsilent','Anagrams'),('unix-permissions','755','rwx'),
+  ('json-to-typescript','{"a":3}','"a": number'),('markdown-table-maker','A\tB\nx\ty','| --- | --- |'),
+  ('salesforce-id-extractor','ID 001A000010khO8J','001A000010khO8J'),
+  ('apex-log-viewer','a|USER_DEBUG|b','USER_DEBUG'),('paragraph-formatter','a\nb','a b'),
+  ('email-list-extractor','Text a@example.org','a@example.org'),('url-extractor','go https://example.org','https://example.org'),
+  ('list-comparison','abc','First only'),('soql-builder',None,'FROM Opportunity'),
+  ('percentage-calculator',None,'30'),('emi-calculator',None,'10,379.18'),
+  ('sip-calculator',None,'4,12,431.83'),('gst-calculator',None,'1,180'),
+  ('discount-calculator',None,'1,200'),('bmi-calculator',None,'22.86')]:
+  visit(slug)
+  if data:t.locator('textarea').first.fill(data)
+  if slug!='word-counter':t.locator('#work .action').first.click()
+  if slug=='regex-tester':t.wait_for_function("document.querySelector('output').textContent.length>0")
+  assert expected in out(),(slug,out())
+ print('Text and calculator checks passed')
+ visit('business-days');t.fill('#begin','2026-12-21');t.fill('#until','2026-12-27');hit('Count');assert out()=='5 working days'
+ visit('salesforce-id-converter');t.fill('#sf','001A000010khO8J');hit('Convert');assert len(out())==18
+ t.fill('#sf',out());hit('Convert');assert out()=='001A000010khO8J'
+ visit('notes');t.fill('textarea','Saved note');t.reload();assert t.input_value('textarea')=='Saved note'
+ visit('password-generator');assert len(out())==16
+ visit('uuid-generator');hit('Generate');assert len(out())==36
+ t.goto(url);t.locator('.save').first.click();t.click('[href="#favorites"]');t.wait_for_selector('.card')
+ assert t.locator('article').count()==1
+ hit('Toggle dark mode');t.reload();assert t.evaluate("document.body.classList.contains('dark')")
+ hit('Toggle dark mode')
+ t.click('nav [href="#games"]');t.wait_for_selector('.preview')
+ assert t.locator('article').count()==16
+ t.click('[href="#games/3D"]');t.wait_for_function("document.querySelectorAll('article').length===2")
+ t.click('[href="#games/Two-players"]');t.wait_for_function("document.querySelectorAll('article').length===6")
+ visit('last-lantern','games')
+ for _ in range(7):hit('Take 3')
+ assert 'wins' in out()
+ visit('risky-roll','games');hit('Roll');assert 'Rolled' in out()
+ visit('flash-faceoff','games');hit('Start round');t.keyboard.press('a');assert 'Player 2' in out()
+ visit('paddle-duel','games');hit('Start / Pause');t.keyboard.press('s');hit('Start / Pause');assert 'Paused' in out()
+ visit('tower-flip-3d','games');hit('Start / Pause');hit('Drop');hit('Start / Pause');assert 'Paused' in out()
+ visit('skyway-3d','games');hit('Start / Pause');t.keyboard.press('ArrowRight');hit('Start / Pause');assert 'Paused' in out()
+ visit('tic-tac-toe','games')
+ for i in [0,3,1,4,2]:t.locator('.cell').nth(i).click()
+ assert 'wins' in out()
+ visit('connect-four','games')
+ for i in [0,1,0,1,0,1,0]:t.locator('.connect button').nth(i).click()
+ assert 'wins' in out()
+ print('Game and persistence checks passed',errors)
+ assert not errors,errors

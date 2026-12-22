@@ -1,0 +1,54 @@
+from playwright.sync_api import sync_playwright
+from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
+from threading import Thread
+import os
+from pathlib import Path
+import xml.etree.ElementTree as ET
+root=Path(__file__).resolve().parents[1]
+os.chdir(root.parent)
+class Silent(SimpleHTTPRequestHandler):
+ def log_message(self,*a):pass
+http=ThreadingHTTPServer(('127.0.0.1',0),Silent)
+Thread(target=http.serve_forever,daemon=True).start()
+url=f'http://127.0.0.1:{http.server_port}/{root.name}/'
+with sync_playwright() as p:
+ b=p.chromium.launch(executable_path=os.getenv('CHROMIUM'))
+ t=b.new_page(viewport={'width':1400,'height':1000})
+ errors=[]
+ t.on('pageerror',lambda e:errors.append(str(e)))
+ t.on('response',lambda r:errors.append(r.url) if r.status>=400 else None)
+ t.set_default_timeout(2500)
+ t.goto(url)
+ print(t.title(),errors,flush=True)
+
+ t.set_viewport_size({'width':375,'height':820})
+
+ print(t.evaluate('[tools.length,games.length]'),flush=True)
+ links=t.evaluate('items.map(hrefFor)')
+ assert len(links)==len(set(links))>=152
+ urls={el.text for el in ET.parse(root/'sitemap.xml').findall('.//{*}loc')}
+ assert all('https://abinashngr.github.io/toolcut/'+link in urls for link in links)
+ for link in links:
+  t.goto(url+link)
+  assert t.locator('#work').count(), (link,errors)
+  assert t.locator('link[rel=canonical]').get_attribute('href').endswith('/toolcut/'+link)
+  assert not t.evaluate('document.documentElement.scrollWidth>innerWidth'),link
+  if link.startswith('tools/') and links.index(link)>=40 and not t.locator('input[type=file]').count():
+   if t.locator('textarea').count(): t.fill('textarea','hello world')
+   for e in t.locator('#work .action').all():e.evaluate('e=>e.click()')
+  if link=='tools/qr-generator/':
+   t.fill('textarea','hello');t.click('.action');t.wait_for_selector('#result a')
+ print('routes',len(links),errors,flush=True)
+ t.goto(url+'#json-formatter');t.wait_for_url('**/tools/json-formatter/')
+ t.locator('.panel .all').click();t.wait_for_url('**/#tools')
+ print('catalog',t.locator('article').count(),errors)
+ t.fill('#search','palette');t.press('#search','Enter');t.wait_for_url('**/tools/palette-generator/')
+ t.click('.action');print(t.inner_text('output'),errors)
+ for path,action,data,expected in [('json-to-csv','Convert','[{"Name":"Sam"}]','"Name"'),('csv-to-json','Convert','a,b\n"hello, there",2','hello, there'),('slug-generator','Generate','Hello from ToolCut!','hello-from-toolcut'),('statistics-calculator','Calculate','1,2,3','Median · 2'),('compound-interest','Calculate',None,'Final value'),('bill-splitter','Calculate',None,'343.75'),('number-base-converter','Convert','0xff','Decimal · 255'),('utf8-hex-converter','Encode','€','e2 82 ac')]:
+  t.goto(url+'tools/'+path+'/')
+  if data:t.fill('textarea',data)
+  t.get_by_role('button',name=action,exact=True).click()
+  assert expected in t.inner_text('output'),(path,t.inner_text('output'))
+ print('examples passed',errors)
+
+ assert not errors,errors

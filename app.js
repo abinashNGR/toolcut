@@ -117,6 +117,10 @@ registerUtilities();
 registerFiles();
 registerGames();
 registerCollection();
+extraTools();
+advancedPDF();
+advancedImages();
+registerArcade();
 const items = [...tools, ...games];
 const slug = (item) => item[0].toLowerCase().replaceAll(" ", "-");
 const hrefFor = (item) =>
@@ -197,6 +201,9 @@ function render() {
       items.filter((x) =>
         (
           x.slice(0, 2).join(" ") +
+          (games.includes(x) && /two players/i.test(x[1])
+            ? " multiplayer"
+            : "") +
           " " +
           (games.includes(x)
             ? "games"
@@ -219,6 +226,14 @@ function render() {
     save("recent", recent);
     main.innerHTML = `<section class="panel"><a class="all" href="#${games.includes(item) ? "games" : "tools"}">← Back to ${games.includes(item) ? "games" : "tools"}</a><div class="heading"><h1>${icon(item[2])}${item[0]}</h1></div><p>${item[1]}</p><div id="work"></div><output aria-live="polite"></output></section>`;
     item[4]();
+    if ($("#work input[type=file]")) {
+      const el = $("#work input[type=file]");
+      el.classList.add("upload");
+      const hint = document.createElement("small");
+      hint.textContent =
+        "Processed in this browser · Your original file stays unchanged";
+      el.after(hint);
+    }
     const related = items.filter(
       (x) => x !== item && categoryFor(x) === categoryFor(item),
     );
@@ -244,7 +259,25 @@ function render() {
       };
       const row = document.createElement("div");
       row.className = "row extras";
-      row.append(reset, copy);
+      row.append(reset);
+      if (!$("#work input[type=file]")) {
+        const download = document.createElement("button");
+        download.textContent = "Save text";
+        download.onclick = () => {
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(
+            new Blob([$("output").textContent], { type: "text/plain" }),
+          );
+          a.download = page + ".txt";
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        };
+        row.append(copy, download);
+        download.hidden = !$("output").textContent;
+        new MutationObserver(
+          () => (download.hidden = !$("output")?.textContent),
+        ).observe($("output"), { childList: true });
+      }
       $(".panel").append(row);
       copy.hidden = !$("output").textContent;
       new MutationObserver(() => {
@@ -262,7 +295,37 @@ function render() {
       : tools;
     return cards(list === tools ? "All Tools" : category, list, "grid");
   }
-  if (page === "games") return cards("Games", games, "games");
+  if (page.split("/")[0] === "games") {
+    const modes = {
+      "All games": games,
+      "3D": games.filter((x) => x[0].includes("3D")),
+      "Two players": games.filter((x) => /two players/i.test(x[1])),
+      Solo: games.filter((x) => !/two players/i.test(x[1])),
+    };
+    const selected =
+      Object.keys(modes).find((k) => k.replaceAll(" ", "-") === category) ||
+      "All games";
+    main.insertAdjacentHTML(
+      "beforeend",
+      '<div class="filters">' +
+        Object.entries(modes)
+          .map(
+            ([k, list]) =>
+              '<a class="' +
+              (k === selected ? "chosen" : "") +
+              '" href="#games' +
+              (k === "All games" ? "" : "/" + k.replaceAll(" ", "-")) +
+              '">' +
+              k +
+              " <b>" +
+              list.length +
+              "</b></a>",
+          )
+          .join("") +
+        "</div>",
+    );
+    return cards(selected, [...modes[selected]].reverse(), "games");
+  }
   if (page === "favorites")
     return cards(
       "Favorites",
@@ -285,8 +348,15 @@ function render() {
     "fire",
     "tools",
   );
-  cards("Play Games", games.slice(4, 8), "games", "games");
-  cards("New Tools", tools.slice(-4), "bolt", "tools");
+  cards("Play Games", games.slice(10, 14), "games", "games");
+  cards(
+    "File studio",
+    ["organize-pdf", "watermark-pdf", "image-collage", "image-redactor"].map(
+      (id) => tools.find((x) => slug(x) === id),
+    ),
+    "bolt",
+    "tools",
+  );
   if (recent.length)
     cards(
       "Recently Used",
@@ -676,6 +746,9 @@ function browse() {
             url +
             '">' +
             g +
+            " <b>" +
+            (g === "All" ? tools.length : groups[g].length) +
+            "</b>" +
             "</a>"
           );
         })
