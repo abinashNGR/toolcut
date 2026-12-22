@@ -358,6 +358,7 @@ function arcade(snake) {
 
 // Small, decorative previews use the same tile layouts as the games.
 function gameArt(game) {
+  const extra=playCatalog.find(x=>x[0]===game[0]); if(extra)return '<div class="preview medallion" aria-hidden="true">'+extra[2]+'</div>';
   const id = slug(game);
   let shapes = "";
   function tile(x, y, w, h, color, r = 5) {

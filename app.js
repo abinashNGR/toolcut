@@ -92,6 +92,10 @@ const groups = {
   Productivity: [6],
   PDF: [],
   Salesforce: [],
+  Study: [],
+  Business: [],
+  Design: [],
+  Planning: [],
 };
 function add(category, name, desc, run) {
   const [id, tone] = {
@@ -103,6 +107,10 @@ function add(category, name, desc, run) {
     Productivity: ["clock", "#7b51ed"],
     Salesforce: ["code", "#138fde"],
     Text: ["text", "#3971d6"],
+    Study: ["text", "#ba5014"],
+    Business: ["calc", "#21877b"],
+    Design: ["color", "#ad3977"],
+    Planning: ["clock", "#4b6fd1"],
   }[category];
   groups[category].push(tools.length);
   tools.push([
@@ -121,6 +129,10 @@ extraTools();
 advancedPDF();
 advancedImages();
 registerArcade();
+registerDocuments();
+registerHub();
+registerDaily();
+registerPlay();
 const items = [...tools, ...games];
 const slug = (item) => item[0].toLowerCase().replaceAll(" ", "-");
 const hrefFor = (item) =>
@@ -158,6 +170,9 @@ main.addEventListener("click", (e) => {
     ? favorites.filter((x) => x !== id)
     : [...favorites, id];
   save("favorites", favorites);
+  toast(
+    favorites.includes(id) ? "Saved to favorites" : "Removed from favorites",
+  );
   if (location.hash === "#favorites" && !search.value) render();
   else
     document
@@ -226,6 +241,7 @@ function render() {
     save("recent", recent);
     main.innerHTML = `<section class="panel"><a class="all" href="#${games.includes(item) ? "games" : "tools"}">← Back to ${games.includes(item) ? "games" : "tools"}</a><div class="heading"><h1>${icon(item[2])}${item[0]}</h1></div><p>${item[1]}</p><div id="work"></div><output aria-live="polite"></output></section>`;
     item[4]();
+    enhanceWorkspace(item);
     if ($("#work input[type=file]")) {
       const el = $("#work input[type=file]");
       el.classList.add("upload");
@@ -326,6 +342,31 @@ function render() {
     );
     return cards(selected, [...modes[selected]].reverse(), "games");
   }
+  if (page === "dashboard") {
+    cards(
+      "Favorites",
+      items.filter((x) => favorites.includes(slug(x))),
+      "bookmark",
+    );
+    if (recent.length)
+      cards(
+        "Recently used",
+        recent.map((id) => items.find((x) => slug(x) === id)).filter(Boolean),
+        "clock",
+      );
+    const awards = read("achievements", {});
+    const heading = document.createElement("h2");
+    heading.textContent = "Game records";
+    main.append(heading);
+    const record = document.createElement("output");
+    record.textContent =
+      Object.entries(awards)
+        .map(([name, n]) => name + " · " + n)
+        .join("\n") ||
+      "Complete a scored challenge to unlock your first badge.";
+    main.append(record);
+    return;
+  }
   if (page === "favorites")
     return cards(
       "Favorites",
@@ -348,13 +389,29 @@ function render() {
     "fire",
     "tools",
   );
-  cards("Play Games", games.slice(10, 14), "games", "games");
+  cards("Play Games", games.slice(16, 20), "games", "games");
   cards(
     "File studio",
-    ["organize-pdf", "watermark-pdf", "image-collage", "image-redactor"].map(
-      (id) => tools.find((x) => slug(x) === id),
-    ),
+    [
+      "pdf-to-word",
+      "pdf-compressor",
+      "image-to-text",
+      "screenshot-beautifier",
+    ].map((id) => tools.find((x) => slug(x) === id)),
     "bolt",
+    "tools",
+  );
+  cards(
+    "Salesforce developer hub",
+    tools.filter((t) =>
+      [
+        "Visual SOQL Builder",
+        "JSON to Apex",
+        "Package XML Generator",
+        "Apex Formatter",
+      ].includes(t[0]),
+    ),
+    "code",
     "tools",
   );
   if (recent.length)
@@ -729,7 +786,10 @@ function puzzle() {
   }
   paint();
 }
-if (typeof window !== "undefined" && !window.buildOnly) render();
+if (typeof window !== "undefined" && !window.buildOnly) {
+  startWorkspace();
+  render();
+}
 if (location.search === "?focus=search") search.focus();
 
 function browse() {

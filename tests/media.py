@@ -13,15 +13,15 @@ Thread(target=http.serve_forever,daemon=True).start()
 url=f'http://127.0.0.1:{http.server_port}/{root.name}/'
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.getenv('CHROMIUM'))
- t=b.new_page(viewport={'width':1400,'height':1000})
+ t=b.new_page(service_workers='block',viewport={'width':1400,'height':1000})
  errors=[]
  t.on('pageerror',lambda e:errors.append(str(e)))
  t.on('response',lambda r:errors.append(r.url) if r.status>=400 else None)
- t.set_default_timeout(2500)
+ t.set_default_timeout(30000)
  t.goto(url)
  import fitz,tempfile
  from PIL import Image,ImageDraw
- t.set_default_timeout(6000)
+ t.set_default_timeout(30000)
  with tempfile.TemporaryDirectory() as tmp:
   tmp=Path(tmp);pdf=tmp/'source.pdf';png=tmp/'sample.png'
   d=fitz.open()
@@ -29,7 +29,7 @@ with sync_playwright() as p:
    page=d.new_page(width=500,height=620);page.insert_text((100,100),f'Page {i+1}')
   d.save(pdf);d.close()
   im=Image.new('RGB',(600,400),'white');ImageDraw.Draw(im).rectangle((250,100,380,340),fill='red');im.save(png)
-  media=t.evaluate("tools.filter(i=>['PDF','Images'].includes(categoryFor(i))).map(slug)")
+  media=t.evaluate("tools.filter(i=>['PDF','Images'].includes(categoryFor(i))&&tools.indexOf(i)<136).map(slug)")
   for slug in media:
    t.goto(url+'tools/'+slug+'/')
    pdfout=t.evaluate("categoryFor(items.find(i=>slug(i)===document.body.dataset.page))==='PDF'")

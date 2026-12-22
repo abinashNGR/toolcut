@@ -15,6 +15,11 @@ const scripts = [
   "collection.js",
   "advanced.js",
   "arcade.js",
+  "workspace.js",
+  "documents.js",
+  "hub.js",
+  "daily.js",
+  "play.js",
   "app.js",
 ]
   .map(read)
@@ -124,3 +129,30 @@ fs.writeFileSync(
     "\n</urlset>",
 );
 console.log(catalog.length + " pages");
+
+import { createHash } from "node:crypto";
+const assets = [...template.matchAll(/<script defer src="([^"]+)"/g)].map(
+  (match) => match[1],
+);
+const hash = createHash("sha256");
+for (const path of [
+  "index.html",
+  "style.css",
+  "workspace.css",
+  "site.webmanifest",
+  "studio.svg",
+  "sitemap.xml",
+  "worker.template",
+  "vendor/zip.js",
+  "vendor/chess.js",
+  "vendor/pdf-lib.min.js",
+  "vendor/qrcode.js",
+  ...assets,
+])
+  hash.update(fs.readFileSync(path));
+fs.writeFileSync(
+  "sw.js",
+  read("worker.template")
+    .replace("__VERSION__", hash.digest("hex").slice(0, 16))
+    .replace("__SCRIPTS__", JSON.stringify(assets).slice(1, -1)),
+);

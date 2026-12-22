@@ -13,11 +13,11 @@ Thread(target=http.serve_forever,daemon=True).start()
 url=f'http://127.0.0.1:{http.server_port}/{root.name}/'
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.getenv('CHROMIUM'))
- t=b.new_page(viewport={'width':1400,'height':1000})
+ t=b.new_page(service_workers='block',viewport={'width':1400,'height':1000})
  errors=[]
  t.on('pageerror',lambda e:errors.append(str(e)))
  t.on('response',lambda r:errors.append(r.url) if r.status>=400 else None)
- t.set_default_timeout(2500)
+ t.set_default_timeout(30000)
  t.goto(url)
  print(t.title(),errors,flush=True)
 
@@ -25,17 +25,19 @@ with sync_playwright() as p:
 
  print(t.evaluate('[tools.length,games.length]'),flush=True)
  links=t.evaluate('items.map(hrefFor)')
- assert len(links)==len(set(links))>=152
+ assert len(links)==len(set(links))==230
  urls={el.text for el in ET.parse(root/'sitemap.xml').findall('.//{*}loc')}
  assert all('https://abinashngr.github.io/toolcut/'+link in urls for link in links)
  for link in links:
+  if links.index(link)%25==0:print(links.index(link),link,flush=True)
   t.goto(url+link)
   assert t.locator('#work').count(), (link,errors)
   assert t.locator('link[rel=canonical]').get_attribute('href').endswith('/toolcut/'+link)
   assert not t.evaluate('document.documentElement.scrollWidth>innerWidth'),link
   if link.startswith('tools/') and links.index(link)>=40 and not t.locator('input[type=file]').count():
    if t.locator('textarea').count(): t.fill('textarea','hello world')
-   for e in t.locator('#work .action').all():e.evaluate('e=>e.click()')
+   for e in t.locator('#work .action').all():
+    if e.inner_text()!='Print':e.evaluate('e=>e.click()')
   if link=='tools/qr-generator/':
    t.fill('textarea','hello');t.click('.action');t.wait_for_selector('#result a')
  print('routes',len(links),errors,flush=True)

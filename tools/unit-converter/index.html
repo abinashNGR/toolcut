@@ -10,19 +10,28 @@
       name="description" content="Convert length, mass, time or temperature. Use Unit Converter for free in your browser without signing up."
     />
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="manifest" href="site.webmanifest">
+    <meta name="theme-color" content="#6241df">
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="workspace.css" />
     <script defer src="utilities.js"></script>
     <script defer src="files.js"></script>
     <script defer src="games.js"></script>
     <script defer src="collection.js"></script>
     <script defer src="advanced.js"></script>
     <script defer src="arcade.js"></script>
+    <script defer src="workspace.js"></script>
+    <script defer src="documents.js"></script>
+    <script defer src="hub.js"></script>
+    <script defer src="daily.js"></script>
+    <script defer src="play.js"></script>
     <script defer src="app.js"></script>
+
   </head>
   <body data-page="unit-converter">
     <header>
       <div class="wrap bar">
-        <a href="#home" class="logo"
+        <div class="brand"><button id="menu" aria-label="Browse categories" aria-controls="sidebar" aria-expanded="false">☰</button><a href="#home" class="logo"
           ><svg viewBox="0 0 40 40">
             <rect width="40" height="40" rx="12" fill="#7045f7" />
             <path
@@ -31,13 +40,14 @@
             /></svg
           >Tool<span>Cut</span></a
         >
-        <nav>
+        </div><nav>
           <a href="#home">Home</a><a href="#tools">All Tools</a
           ><a href="#games">Games</a><a href="#favorites">Favorites</a>
         </nav>
-        <button id="theme" aria-label="Toggle dark mode"></button>
+        <div class="brand"><button id="view" aria-label="Toggle list view"></button><button id="theme" aria-label="Toggle dark mode"></button></div>
       </div>
     </header>
+    <dialog id="sidebar"></dialog><div id="toast" role="status"></div>
     <section id="hero" hidden>
       <div class="wrap intro">
         <img src="studio.svg" alt="" /><div class="eyebrow"><i></i> Free to use &nbsp; · &nbsp; No sign-up</div>
@@ -47,7 +57,7 @@
           ><input
             id="search"
             type="search"
-            placeholder="Search 150+ tools and games…"
+            placeholder="Search 230+ tools and games…"
             aria-label="Search tools and games"
           /><kbd>Ctrl K</kbd></label
         >

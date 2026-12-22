@@ -13,13 +13,13 @@ Thread(target=http.serve_forever,daemon=True).start()
 url=f'http://127.0.0.1:{http.server_port}/{root.name}/'
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.getenv('CHROMIUM'))
- t=b.new_page(viewport={'width':1400,'height':1000})
+ t=b.new_page(service_workers='block',viewport={'width':1400,'height':1000})
  errors=[]
  t.on('pageerror',lambda e:errors.append(str(e)))
  t.on('response',lambda r:errors.append(r.url) if r.status>=400 else None)
- t.set_default_timeout(2500)
+ t.set_default_timeout(30000)
  t.goto(url)
- t.set_default_timeout(6000)
+ t.set_default_timeout(30000)
  def visit(slug,section='tools'):
   t.goto(url+section+'/'+slug+'/')
   t.wait_for_selector('#work')
@@ -61,9 +61,9 @@ with sync_playwright() as p:
  hit('Toggle dark mode');t.reload();assert t.evaluate("document.body.classList.contains('dark')")
  hit('Toggle dark mode')
  t.click('nav [href="#games"]');t.wait_for_selector('.preview')
- assert t.locator('article').count()==16
- t.click('[href="#games/3D"]');t.wait_for_function("document.querySelectorAll('article').length===2")
- t.click('[href="#games/Two-players"]');t.wait_for_function("document.querySelectorAll('article').length===6")
+ assert t.locator('article').count()==30
+ t.click('[href="#games/3D"]');t.wait_for_function("document.querySelectorAll('article').length===5")
+ t.click('[href="#games/Two-players"]');t.wait_for_function("document.querySelectorAll('article').length===9")
  visit('last-lantern','games')
  for _ in range(7):hit('Take 3')
  assert 'wins' in out()

@@ -28,3 +28,19 @@ python tests/interactions.py
 The scripts use a temporary loopback HTTP server and a clean Chromium profile. Regression checks cover direct routes, canonical links, sitemap entries, mobile overflow and representative results. Media checks generate temporary PDF and image fixtures, exercise each tool in those categories and reopen downloads. Interaction checks cover selected calculations, conversions, preferences and game controls. These checks do not cover every combination of inputs, device or browser.
 
 Two-player games share one device. Skyway 3D and Tower Flip 3D project 3D geometry onto the canvas. PDF page copies are designed for ordinary documents. Keep originals when working with forms and digital signatures.
+
+## Phase 5
+
+The catalog has 200 tools in 12 categories and 30 games. Use the menu to open the dashboard, switch accents or select a category. Preferences, notes, expenses and game records use browser storage on the current device. Local multiplayer shares a screen. Ludo Sprint and Carrom Pocket use simplified rules.
+
+The app manifest and service worker support installation in compatible browsers over HTTPS. After initial installation the app shell, local scripts and game engines are cached. Test the offline fallback on a previously unopened route. Refresh after deployment to pick up a new worker.
+
+The advanced PDF renderer uses PDF.js 4.10.38. English OCR uses Tesseract.js 5.1.1 and the English language data. Portrait segmentation uses MediaPipe Selfie Segmentation 0.1.1675465747. These features fetch scripts and models on demand from jsDelivr and require a connection. Image and document data is processed in the browser. PDF conversion to DOCX and XLSX extracts selectable text and does not recover original page design. Compression flattens pages, and visual signatures do not provide cryptographic signing.
+
+Review generated Salesforce code against your object model and test it in a sandbox. The site does not connect to an org. Generated samples cannot infer picklist restrictions or business validations.
+
+### Additional checks
+
+Run `python tests/links.py`, `python tests/documents.py` and `python tests/phase5.py` in addition to the three suites above. The document suite defaults to live dependency downloads. For isolated test runs set NPM_MIRROR to a directory with the same package/version paths as jsDelivr. Use a Chromium build with WebGL and install the DejaVu fonts for the OCR fixture.
+
+The regression workflow runs alongside GitHub Pages on pushes, pull requests and manual runs. It reports failures. It is not a production deployment gate.
