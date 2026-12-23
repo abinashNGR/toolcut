@@ -1,180 +1,767 @@
-import {withPDF,raster} from "./documents.js"
-export function mountCode(initial,apex=false){
- const vocabulary=(apex?'public private class static void global with sharing trigger Database insert update delete upsert return System.debug String List Map Set Account Contact Opportunity SELECT FROM WHERE LIMIT Test.startTest Test.stopTest':'import export const let var function class async await if else return for while switch case true false null new try catch throw console.log document.querySelector').split(' ')
- setup('<div class="v4">'+area+'<div class="editorBar" id="completions"></div><pre aria-label="Highlighted code"></pre></div>',{
- 'Indent selection':()=>{const a=box.selectionStart,b=box.selectionEnd;box.setRangeText(box.value.slice(a,b).replace(/^/gm,'    '),a,b,'select');paint()},
- 'Use result':()=>show(input()),'Download code':()=>downloadBlob(new Blob([input()]),apex?'Source.cls':'code.txt')
- })
- const box=$('textarea'),preview=$('.v4 pre'),buttons=$('#completions');box.spellcheck=false;box.value=initial
- function paint(){
- const text=box.value.slice(0,50000);preview.replaceChildren()
- for(const token of text.match(/\/\/[^\n]*|\/\*[\s\S]*?\*\/|'(?:\\.|[^'])*'|"(?:\\.|[^"])*"|\b\w+(?:\.\w+)?\b|[^\w]+?(?=[\w"'/]|$)|./g)||[]){
- if(vocabulary.includes(token)||/^\d+$/.test(token)){const mark=document.createElement('mark');mark.textContent=token;preview.append(mark)}
- else if(/^['"/]/.test(token)){const em=document.createElement('em');em.textContent=token;preview.append(em)}
- else preview.append(token)
- }
- if(text.length!==box.value.length)preview.append('\nPreview limited to 50,000 characters.')
- const end=box.selectionStart,word=box.value.slice(0,end).match(/[\w.]+$/)?.[0]||''
- buttons.replaceChildren()
- if(word)for(const match of vocabulary.filter(w=>w.toLowerCase().startsWith(word.toLowerCase())&&word!==w).slice(0,5)){
- const button=document.createElement('button');button.textContent=match
- button.onclick=()=>{box.setRangeText(match,end-word.length,end,'end');box.focus();box.dispatchEvent(new Event('input',{bubbles:true}))}
- buttons.append(button)
- }
- }
- box.oninput=box.onclick=paint;paint()
+import { withPDF, raster } from "./documents.js";
+export function mountCode(initial, apex = false) {
+  const vocabulary = (
+    apex
+      ? "public private class static void global with sharing trigger Database insert update delete upsert return System.debug String List Map Set Account Contact Opportunity SELECT FROM WHERE LIMIT Test.startTest Test.stopTest"
+      : "import export const let var function class async await if else return for while switch case true false null new try catch throw console.log document.querySelector"
+  ).split(" ");
+  setup(
+    '<div class="v4">' +
+      area +
+      '<div class="editorBar" id="completions"></div><pre aria-label="Highlighted code"></pre></div>',
+    {
+      "Indent selection": () => {
+        const a = box.selectionStart,
+          b = box.selectionEnd;
+        box.setRangeText(
+          box.value.slice(a, b).replace(/^/gm, "    "),
+          a,
+          b,
+          "select",
+        );
+        paint();
+      },
+      "Use result": () => show(input()),
+      "Download code": () =>
+        downloadBlob(new Blob([input()]), apex ? "Source.cls" : "code.txt"),
+    },
+  );
+  const box = $("textarea"),
+    preview = $(".v4 pre"),
+    buttons = $("#completions");
+  box.spellcheck = false;
+  box.value = initial;
+  function paint() {
+    const text = box.value.slice(0, 50000);
+    preview.replaceChildren();
+    for (const token of text.match(
+      /\/\/[^\n]*|\/\*[\s\S]*?\*\/|'(?:\\.|[^'])*'|"(?:\\.|[^"])*"|\b\w+(?:\.\w+)?\b|[^\w]+?(?=[\w"'/]|$)|./g,
+    ) || []) {
+      if (vocabulary.includes(token) || /^\d+$/.test(token)) {
+        const mark = document.createElement("mark");
+        mark.textContent = token;
+        preview.append(mark);
+      } else if (/^['"/]/.test(token)) {
+        const em = document.createElement("em");
+        em.textContent = token;
+        preview.append(em);
+      } else preview.append(token);
+    }
+    if (text.length !== box.value.length)
+      preview.append("\nPreview limited to 50,000 characters.");
+    const end = box.selectionStart,
+      word = box.value.slice(0, end).match(/[\w.]+$/)?.[0] || "";
+    buttons.replaceChildren();
+    if (word)
+      for (const match of vocabulary
+        .filter(
+          (w) => w.toLowerCase().startsWith(word.toLowerCase()) && word !== w,
+        )
+        .slice(0, 5)) {
+        const button = document.createElement("button");
+        button.textContent = match;
+        button.onclick = () => {
+          box.setRangeText(match, end - word.length, end, "end");
+          box.focus();
+          box.dispatchEvent(new Event("input", { bubbles: true }));
+        };
+        buttons.append(button);
+      }
+  }
+  box.oninput = box.onclick = paint;
+  paint();
 }
-export function register(add){
- const editor=(name,desc,fn)=>add('Editors',name,desc,fn)
- editor('Code Editor','Write JavaScript with highlighted preview and local keyword suggestions.',()=>mountCode('const greeting = "Hello";\nconsole.log(greeting);'))
- editor('Markdown Studio','Preview headings, lists, bold text and inline code as you type.',()=>{
- setup('<div class="v4">'+area+'<div id="md"></div></div>',{'Download Markdown':()=>downloadBlob(new Blob([input()]),'notes.md'),'Export HTML':()=>downloadBlob(new Blob(['<!doctype html><meta charset=utf-8>' + $('#md').innerHTML],{type:'text/html'}),'notes.html'),'Use result':()=>show($('#md').innerHTML)})
- const box=$('textarea');box.value='# My notes\n- **Review** the plan\n- Ship the update'
- box.oninput=()=>{const preview=$('#md');preview.replaceChildren();let ul
- for(const line of input().split('\n')){
- const heading=line.match(/^(#{1,4}) /),bullet=/^[-*] /.test(line)
- if(!bullet)ul=null
- if(bullet&&!ul){ul=document.createElement('ul');preview.append(ul)}
- const el=document.createElement(heading?'h'+heading[1].length:bullet?'li':'p')
- el.innerHTML=xmlSafe(line.replace(/^(#{1,4}|[-*]) /,'')).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\x60([^\x60]+)\x60/g,'<code>$1</code>')
- ;(ul||preview).append(el)
- }}
- box.oninput()
- })
- editor('Rich Text Editor','Write formatted notes. Paste as plain text and export HTML.',()=>{
- const html=()=>{const body=box.cloneNode(true);for(const el of body.querySelectorAll('*')){if(!['DIV','P','BR','B','I','U','STRONG','EM','UL','OL','LI','H2'].includes(el.tagName))el.replaceWith(...el.childNodes);else for(const a of [...el.attributes])el.removeAttribute(a.name)}return '<!doctype html><meta charset=utf-8>'+body.innerHTML}
- setup('<div class="v4"><div class="editorBar"></div><div contenteditable="true" role="textbox" aria-label="Document" aria-multiline="true"></div></div>',{'Export HTML':()=>downloadBlob(new Blob([html()],{type:'text/html'}),'document.html'),'Use result':()=>show(box.innerText)})
- const box=$('[contenteditable]');box.ondrop=e=>e.preventDefault();box.onpaste=e=>{e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'))}
- for(const [label,command] of Object.entries({Bold:'bold',Italic:'italic',Underline:'underline',Bullets:'insertUnorderedList',Numbering:'insertOrderedList',Undo:'undo',Redo:'redo'})){
- const b=document.createElement('button');b.textContent=label;b.onmousedown=e=>e.preventDefault();b.onclick=()=>{box.focus();document.execCommand(command)};$('.editorBar').append(b)}
- })
- editor('Spreadsheet Studio','Edit a local sheet. Use =SUM(A1:A3), =AVG(A1:A3) or =A1+B1. Export values to CSV.',()=>{
- setup('<div class="v4"><div id="sheet"><table></table></div></div>',{'Add row':()=>row(),Recalculate:()=>show(values().map(r=>r.join(' | ')).join('\n')),'Export CSV':()=>{
- const text=values().map(r=>r.map(v=>'"'+String(v).replace(/^[=+@-](?!\d)/,"'$&").replaceAll('"','""')+'"').join(',')).join('\r\n')
- downloadBlob(new Blob([text]),'sheet.csv')
- }})
- const cells=new Map(),table=$('#sheet table'),cols='ABCDEF'
- table.innerHTML='<tr><th></th>'+[...cols].map(x=>'<th>'+x+'</th>').join('')+'</tr>'
- function row(){
- const n=table.rows.length;if(n>200)return show('200 row limit.')
- const tr=table.insertRow();tr.insertCell().textContent=n
- for(const letter of cols){const cell=document.createElement('input'),key=letter+n;cell.setAttribute('aria-label',key);cell.onfocus=()=>cell.value=cell.dataset.raw||'';cell.oninput=()=>cell.dataset.raw=cell.value;cell.onblur=()=>values();cells.set(key,cell);tr.insertCell().append(cell)}
- }
- function values(){
- const cache=new Map(),stack=new Set()
- function get(key){
- if(cache.has(key))return cache.get(key)
- if(!cells.has(key)||stack.has(key))throw Error()
- const raw=cells.get(key).dataset.raw||''
- if(!raw.startsWith('='))return raw
- stack.add(key)
- try{
- const formula=raw.toUpperCase().replace(/\s/g,''),m=formula.match(/^=(SUM|AVG)\(([A-F])(\d+):\2(\d+)\)$/),op=formula.match(/^=([A-F]\d+)([+*/-])([A-F]\d+)$/)
- let v=0
- if(m){const [,fn,col,a,b]=m;if(+a<1||+b<+a||+b>200)throw Error();for(let i=+a;i<=+b;i++)v+=Number(get(col+i));if(fn==='AVG')v/=(+b-+a+1)}
- else if(op){const a=+get(op[1]),b=+get(op[3]);v=({'+':a+b,'-':a-b,'*':a*b,'/':a/b})[op[2]]}
- else throw Error()
- if(!Number.isFinite(v))throw Error();cache.set(key,v);return v
- }finally{stack.delete(key)}
- }
- return Array.from({length:table.rows.length-1},(_,i)=>[...cols].map(l=>{const key=l+(i+1),c=cells.get(key);try{c.value=get(key)}catch{c.value='#ERROR'}return c.value}))
- }
- for(let i=0;i<8;i++)row()
- for(const [k,v] of Object.entries({A1:'20',A2:'30',A3:'=SUM(A1:A2)'}))cells.get(k).dataset.raw=v
- values()
- })
- for(const [name,photo] of [['Design Canvas',false],['Layered Image Editor',true]]){
- editor(name,'Add text, rectangles and image layers. Drag the selected layer, change its size and export PNG.',()=>{
- const layers=[];let active=-1,drag
- setup('<div class="v4"><input type="file" aria-label="Image layer" accept="image/*">'+field('Text','labelText','Hello ToolCut')+field('Color','ink','#6542df','color')+numeric('Size in pixels','size',72)+'<div class="editorBar"></div><canvas width="1080" height="'+(photo?720:1080)+'" aria-label="Layer canvas"></canvas><label>Selected layer<select id="layers"></select></label></div>',{'Save PNG':async()=>downloadBlob(await canvasBlob(c),'design.png')})
- const c=$('canvas'),g=c.getContext('2d'),sel=$('#layers')
- function paint(){
- g.clearRect(0,0,c.width,c.height);sel.replaceChildren()
- layers.forEach((l,i)=>{
- sel.add(new Option((i+1)+' · '+l.kind+' '+(l.text||''),i));g.fillStyle=l.color
- if(l.kind==='Text'){g.font='bold '+l.size+'px sans-serif';g.textBaseline='top';g.fillText(l.text,l.x,l.y)}
- else if(l.kind==='Rectangle')g.fillRect(l.x,l.y,l.size,l.size*.65)
- else g.drawImage(l.image,l.x,l.y,l.size,l.size*l.image.height/l.image.width)
- })
- sel.selectedIndex=active
- }
- function select(i){active=i;const l=layers[i];if(l){$('#size').value=l.size;$('#ink').value=l.color;if(l.text)$('#labelText').value=l.text}paint()}
- function insert(kind,image){const l={kind,x:70,y:70,size:Math.max(1,Math.min(+val('size'),3000)),color:val('ink'),text:kind==='Text'?val('labelText'):'',image}
- if(image){l.x=l.y=0;l.size=Math.min(c.width,c.height*image.width/image.height)}
- layers.push(l);select(layers.length-1)}
- sel.onchange=()=>select(sel.selectedIndex)
- $('#work input[type=file]').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const image=await createImageBitmap(f);if(!c.isConnected||image.width*image.height>24000000){image.close();throw Error()}insert('Photo',image)}catch{if(c.isConnected)show('Choose a valid photo up to 24 megapixels.')}}
- for(const [label,fn] of Object.entries({'Add text':()=>insert('Text'),'Add rectangle':()=>insert('Rectangle'),Apply:()=>{const l=layers[active];if(l){l.size=Math.max(1,Math.min(+val('size'),3000));l.color=val('ink');if(l.kind==='Text')l.text=val('labelText');paint()}},'Bring forward':()=>{if(active>=0&&active<layers.length-1){layers.splice(active+1,0,layers.splice(active,1)[0]);select(active+1)}},'Send back':()=>{if(active>0){layers.splice(active-1,0,layers.splice(active,1)[0]);select(active-1)}},Remove:()=>{if(active>=0){layers.splice(active,1)[0].image?.close();select(layers.length-1)}}})){
- const b=document.createElement('button');b.textContent=label;b.onclick=fn;$('.editorBar').append(b)}
- const pos=e=>[e.offsetX*c.width/c.clientWidth,e.offsetY*c.height/c.clientHeight]
- c.onpointerdown=e=>{const l=layers[active];if(!l)return;const [x,y]=pos(e);drag=[x-l.x,y-l.y];c.setPointerCapture(e.pointerId)}
- c.onpointermove=e=>{if(drag&&layers[active]){const [x,y]=pos(e);layers[active].x=x-drag[0];layers[active].y=y-drag[1];paint()}}
- c.onlostpointercapture=()=>drag=null
- if(!photo){layers.push({kind:'Rectangle',x:0,y:0,color:'#211c45',size:1700});$('#ink').value='#cbffbf';insert('Text')}
- cleanup=()=>layers.forEach(l=>l.image?.close())
- })
- }
- editor('PDF Desk','Preview a page, place text or highlights and rotate pages. Save a copy. Use highlights for emphasis only.',()=>{
- let file,index=0,total=0,marks=[],rotations={},rev=0
- setup('<div class="v4"><input type="file" accept=".pdf" aria-label="Open PDF">'+choice('Place on click','mark',['Text','Highlight'])+field('Label','caption','Reviewed')+'<canvas aria-label="PDF preview" width="540" height="80"></canvas></div>',{
- Previous:()=>{if(index>0){index--;paint()}},Next:()=>{if(index+1<total){index++;paint()}},'Rotate right':()=>{rotations[index]=((rotations[index]||0)+90)%360;paint()},Undo:()=>{marks.pop();paint()},
- 'Save PDF':runAsync(async()=>{
- checkInput(file&&total,'Load a PDF first.')
- const {PDFDocument,rgb,degrees}=await library('PDFLib','pdf-lib.min'),doc=await PDFDocument.load(await file.arrayBuffer())
- for(const m of marks){const page=doc.getPage(m.page)
- if(m.kind==='Text')page.drawText(m.text,{x:m.x,y:m.y,size:14,color:rgb(.22,.12,.55)})
- else page.drawRectangle({x:m.x,y:m.y,width:110,height:17,color:rgb(1,.85,.1),opacity:.38})}
- doc.getPages().forEach((p,i)=>p.setRotation(degrees((p.getRotation().angle+(rotations[i]||0))%360)))
- downloadBlob(new Blob([await doc.save()],{type:'application/pdf'}),'edited.pdf');return 'Saved '+marks.length+' annotations.'
- })
- })
- const c=$('canvas'),g=c.getContext('2d');let view
- async function paint(){if(!file)return;const id=++rev;view=null
- try{await withPDF(async doc=>{
- const page=await doc.getPage(index+1),v=page.getViewport({scale:1.4,rotation:(page.rotate+(rotations[index]||0))%360})
- checkInput(v.width*v.height<20000000,'Page too large.')
- if(id!==rev)return
- const buffer=document.createElement('canvas');buffer.width=v.width;buffer.height=v.height
- await page.render({canvasContext:buffer.getContext('2d'),viewport:v}).promise
- if(id!==rev||!c.isConnected)return
- total=doc.numPages;view=v;c.width=buffer.width;c.height=buffer.height;g.drawImage(buffer,0,0)
- for(const m of marks.filter(x=>x.page===index)){g.save();g.transform(...v.transform);g.translate(m.x,m.y);g.scale(1,-1);g.fillStyle=m.kind==='Text'?'#382080':'#ffdb1a66';g.font='14px sans-serif';if(m.kind==='Text')g.fillText(m.text,0,0);else g.fillRect(0,-17,110,17);g.restore()}
- show('Page '+(index+1)+' / '+total+' · '+marks.length+' annotations')
- },file)}catch(e){if(c.isConnected&&id===rev)show(e.message)}}
- $('#work input[type=file]').onchange=e=>{rev++;view=null;file=e.target.files[0];index=total=0;marks=[];rotations={};g.clearRect(0,0,c.width,c.height);paint()}
- c.onclick=e=>{if(!view)return;const [x,y]=view.convertToPdfPoint(e.offsetX*c.width/c.clientWidth,e.offsetY*c.height/c.clientHeight);marks.push({page:index,x,y,text:val('caption'),kind:val('mark')});paint()}
- })
- editor('Video Timeline','Mark and arrange clip ranges from one video. Export in real time as WebM in supported browsers.',()=>{
- let src,parts=[],stream,rec,stopped=false
- setup('<div class="v4"><input type="file" accept="video/*" aria-label="Video"><video controls playsinline></video>'+numeric('In seconds','vin',0)+numeric('Out seconds','vout',1)+choice('Audio','soundtrack',['Keep','Mute'])+'<ol id="ranges"></ol></div>',{
- 'Set in':()=>$('#vin').value=v.currentTime.toFixed(3),'Set out':()=>$('#vout').value=v.currentTime.toFixed(3),
- 'Add clip':guarded(()=>{const a=+val('vin'),b=+val('vout');checkInput(a>=0&&b>a&&b<=v.duration+.001,'Choose a valid range.');parts.push([a,b]);list();return parts.length+' clips'}),
- 'Export WebM':runAsync(async()=>{
- checkInput(parts.length&&v.captureStream&&window.MediaRecorder&&MediaRecorder.isTypeSupported('video/webm'),'Add clips in a browser with WebM capture support.')
- const cuts=parts.slice();checkInput(cuts.reduce((n,[a,b])=>n+b-a,0)<=300,'Use up to 5 minutes.')
- const chunks=[];v.pause();v.controls=false;const controls=Array.from($('#work').querySelectorAll('button,input,select'));controls.forEach(x=>x.disabled=true)
- try{
- stream=v.captureStream();if(val('soundtrack')==='Mute')stream.getAudioTracks().forEach(t=>stream.removeTrack(t))
- rec=new MediaRecorder(stream,{mimeType:'video/webm'});rec.ondataavailable=e=>chunks.push(e.data)
- const done=new Promise(resolve=>rec.onstop=resolve)
- for(const [a,b] of cuts){
- if(stopped)return
- v.currentTime=a;await v.play()
- if(stopped){v.pause();return}
- if(rec.state==='inactive')rec.start();else rec.resume()
- await new Promise(resolve=>{function check(){if(stopped||v.ended||v.paused||v.currentTime>=b)resolve();else setTimeout(check,25)}check()})
- if(stopped)return
- rec.pause();v.pause()
- }
- rec.stop();await done;if(!stopped)downloadBlob(new Blob(chunks,{type:'video/webm'}),'timeline.webm');return 'Export complete.'
- }finally{v.controls=true;controls.forEach(x=>x.disabled=false);release()}
- })})
- const v=$('video')
- function list(){const el=$('#ranges');el.replaceChildren();parts.forEach(([a,b],i)=>{const row=document.createElement('li');row.textContent=a+' – '+b+' s ';const del=document.createElement('button');del.textContent='Remove';del.onclick=()=>{parts.splice(i,1);list()};row.append(del)
- if(i){const up=document.createElement('button');up.textContent='Move up';up.onclick=()=>{parts.splice(i-1,0,parts.splice(i,1)[0]);list()};row.append(up)}el.append(row)})}
- function release(){v.pause();if(rec&&rec.state!=='inactive')rec.stop();stream?.getTracks().forEach(t=>t.stop())}
- $('#work input[type=file]').onchange=e=>{release();parts=[];list();if(src)URL.revokeObjectURL(src);const file=e.target.files[0];if(file)v.src=src=URL.createObjectURL(file)}
- v.onloadedmetadata=()=>{if(Number.isFinite(v.duration))$('#vout').value=v.duration}
- cleanup=()=>{stopped=true;release();if(src)URL.revokeObjectURL(src)}
- })
+export function register(add) {
+  const editor = (name, desc, fn) => add("Editors", name, desc, fn);
+  editor(
+    "Code Editor",
+    "Write JavaScript with highlighted preview and local keyword suggestions.",
+    () => mountCode('const greeting = "Hello";\nconsole.log(greeting);'),
+  );
+  editor(
+    "Markdown Studio",
+    "Preview headings, lists, bold text and inline code as you type.",
+    () => {
+      setup('<div class="v4">' + area + '<div id="md"></div></div>', {
+        "Download Markdown": () =>
+          downloadBlob(new Blob([input()]), "notes.md"),
+        "Export HTML": () =>
+          downloadBlob(
+            new Blob(
+              ["<!doctype html><meta charset=utf-8>" + $("#md").innerHTML],
+              { type: "text/html" },
+            ),
+            "notes.html",
+          ),
+        "Use result": () => show($("#md").innerHTML),
+      });
+      const box = $("textarea");
+      box.value = "# My notes\n- **Review** the plan\n- Ship the update";
+      box.oninput = () => {
+        const preview = $("#md");
+        preview.replaceChildren();
+        let ul;
+        for (const line of input().split("\n")) {
+          const heading = line.match(/^(#{1,4}) /),
+            bullet = /^[-*] /.test(line);
+          if (!bullet) ul = null;
+          if (bullet && !ul) {
+            ul = document.createElement("ul");
+            preview.append(ul);
+          }
+          const el = document.createElement(
+            heading ? "h" + heading[1].length : bullet ? "li" : "p",
+          );
+          el.innerHTML = xmlSafe(line.replace(/^(#{1,4}|[-*]) /, ""))
+            .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
+            .replace(/\x60([^\x60]+)\x60/g, "<code>$1</code>");
+          (ul || preview).append(el);
+        }
+      };
+      box.oninput();
+    },
+  );
+  editor(
+    "Rich Text Editor",
+    "Write formatted notes. Paste as plain text and export HTML.",
+    () => {
+      const html = () => {
+        const body = box.cloneNode(true);
+        for (const el of body.querySelectorAll("*")) {
+          if (
+            ![
+              "DIV",
+              "P",
+              "BR",
+              "B",
+              "I",
+              "U",
+              "STRONG",
+              "EM",
+              "UL",
+              "OL",
+              "LI",
+              "H2",
+            ].includes(el.tagName)
+          )
+            el.replaceWith(...el.childNodes);
+          else for (const a of [...el.attributes]) el.removeAttribute(a.name);
+        }
+        return "<!doctype html><meta charset=utf-8>" + body.innerHTML;
+      };
+      setup(
+        '<div class="v4"><div class="editorBar"></div><div contenteditable="true" role="textbox" aria-label="Document" aria-multiline="true"></div></div>',
+        {
+          "Export HTML": () =>
+            downloadBlob(
+              new Blob([html()], { type: "text/html" }),
+              "document.html",
+            ),
+          "Use result": () => show(box.innerText),
+        },
+      );
+      const box = $("[contenteditable]");
+      box.ondrop = (e) => e.preventDefault();
+      box.onpaste = (e) => {
+        e.preventDefault();
+        document.execCommand(
+          "insertText",
+          false,
+          e.clipboardData.getData("text/plain"),
+        );
+      };
+      for (const [label, command] of Object.entries({
+        Bold: "bold",
+        Italic: "italic",
+        Underline: "underline",
+        Bullets: "insertUnorderedList",
+        Numbering: "insertOrderedList",
+        Undo: "undo",
+        Redo: "redo",
+      })) {
+        const b = document.createElement("button");
+        b.textContent = label;
+        b.onmousedown = (e) => e.preventDefault();
+        b.onclick = () => {
+          box.focus();
+          document.execCommand(command);
+        };
+        $(".editorBar").append(b);
+      }
+    },
+  );
+  editor(
+    "Spreadsheet Studio",
+    "Edit a local sheet. Use =SUM(A1:A3), =AVG(A1:A3) or =A1+B1. Export values to CSV.",
+    () => {
+      setup('<div class="v4"><div id="sheet"><table></table></div></div>', {
+        "Add row": () => row(),
+        Recalculate: () =>
+          show(
+            values()
+              .map((r) => r.join(" | "))
+              .join("\n"),
+          ),
+        "Export CSV": () => {
+          const text = values()
+            .map((r) =>
+              r
+                .map(
+                  (v) =>
+                    '"' +
+                    String(v)
+                      .replace(/^[=+@-](?!\d)/, "'$&")
+                      .replaceAll('"', '""') +
+                    '"',
+                )
+                .join(","),
+            )
+            .join("\r\n");
+          downloadBlob(new Blob([text]), "sheet.csv");
+        },
+      });
+      const cells = new Map(),
+        table = $("#sheet table"),
+        cols = "ABCDEF";
+      table.innerHTML =
+        "<tr><th></th>" +
+        [...cols].map((x) => "<th>" + x + "</th>").join("") +
+        "</tr>";
+      function row() {
+        const n = table.rows.length;
+        if (n > 200) return show("200 row limit.");
+        const tr = table.insertRow();
+        tr.insertCell().textContent = n;
+        for (const letter of cols) {
+          const cell = document.createElement("input"),
+            key = letter + n;
+          cell.setAttribute("aria-label", key);
+          cell.onfocus = () => (cell.value = cell.dataset.raw || "");
+          cell.oninput = () => (cell.dataset.raw = cell.value);
+          cell.onblur = () => values();
+          cells.set(key, cell);
+          tr.insertCell().append(cell);
+        }
+      }
+      function values() {
+        const cache = new Map(),
+          stack = new Set();
+        function get(key) {
+          if (cache.has(key)) return cache.get(key);
+          if (!cells.has(key) || stack.has(key)) throw Error();
+          const raw = cells.get(key).dataset.raw || "";
+          if (!raw.startsWith("=")) return raw;
+          stack.add(key);
+          try {
+            const formula = raw.toUpperCase().replace(/\s/g, ""),
+              m = formula.match(/^=(SUM|AVG)\(([A-F])(\d+):\2(\d+)\)$/),
+              op = formula.match(/^=([A-F]\d+)([+*/-])([A-F]\d+)$/);
+            let v = 0;
+            if (m) {
+              const [, fn, col, a, b] = m;
+              if (+a < 1 || +b < +a || +b > 200) throw Error();
+              for (let i = +a; i <= +b; i++) v += Number(get(col + i));
+              if (fn === "AVG") v /= +b - +a + 1;
+            } else if (op) {
+              const a = +get(op[1]),
+                b = +get(op[3]);
+              v = { "+": a + b, "-": a - b, "*": a * b, "/": a / b }[op[2]];
+            } else throw Error();
+            if (!Number.isFinite(v)) throw Error();
+            cache.set(key, v);
+            return v;
+          } finally {
+            stack.delete(key);
+          }
+        }
+        return Array.from({ length: table.rows.length - 1 }, (_, i) =>
+          [...cols].map((l) => {
+            const key = l + (i + 1),
+              c = cells.get(key);
+            try {
+              c.value = get(key);
+            } catch {
+              c.value = "#ERROR";
+            }
+            return c.value;
+          }),
+        );
+      }
+      for (let i = 0; i < 8; i++) row();
+      for (const [k, v] of Object.entries({
+        A1: "20",
+        A2: "30",
+        A3: "=SUM(A1:A2)",
+      }))
+        cells.get(k).dataset.raw = v;
+      values();
+    },
+  );
+  for (const [name, photo] of [
+    ["Design Canvas", false],
+    ["Layered Image Editor", true],
+  ]) {
+    editor(
+      name,
+      "Add text, rectangles and image layers. Drag the selected layer, change its size and export PNG.",
+      () => {
+        const layers = [];
+        let active = -1,
+          drag;
+        setup(
+          '<div class="v4"><input type="file" aria-label="Image layer" accept="image/*">' +
+            field("Text", "labelText", "Hello ToolCut") +
+            field("Color", "ink", "#6542df", "color") +
+            numeric("Size in pixels", "size", 72) +
+            '<div class="editorBar"></div><canvas width="1080" height="' +
+            (photo ? 720 : 1080) +
+            '" aria-label="Layer canvas"></canvas><label>Selected layer<select id="layers"></select></label></div>',
+          {
+            "Save PNG": async () =>
+              downloadBlob(await canvasBlob(c), "design.png"),
+          },
+        );
+        const c = $("canvas"),
+          g = c.getContext("2d"),
+          sel = $("#layers");
+        function paint() {
+          g.clearRect(0, 0, c.width, c.height);
+          sel.replaceChildren();
+          layers.forEach((l, i) => {
+            sel.add(
+              new Option(i + 1 + " · " + l.kind + " " + (l.text || ""), i),
+            );
+            g.fillStyle = l.color;
+            if (l.kind === "Text") {
+              g.font = "bold " + l.size + "px sans-serif";
+              g.textBaseline = "top";
+              g.fillText(l.text, l.x, l.y);
+            } else if (l.kind === "Rectangle")
+              g.fillRect(l.x, l.y, l.size, l.size * 0.65);
+            else
+              g.drawImage(
+                l.image,
+                l.x,
+                l.y,
+                l.size,
+                (l.size * l.image.height) / l.image.width,
+              );
+          });
+          sel.selectedIndex = active;
+        }
+        function select(i) {
+          active = i;
+          const l = layers[i];
+          if (l) {
+            $("#size").value = l.size;
+            $("#ink").value = l.color;
+            if (l.text) $("#labelText").value = l.text;
+          }
+          paint();
+        }
+        function insert(kind, image) {
+          const l = {
+            kind,
+            x: 70,
+            y: 70,
+            size: Math.max(1, Math.min(+val("size"), 3000)),
+            color: val("ink"),
+            text: kind === "Text" ? val("labelText") : "",
+            image,
+          };
+          if (image) {
+            l.x = l.y = 0;
+            l.size = Math.min(c.width, (c.height * image.width) / image.height);
+          }
+          layers.push(l);
+          select(layers.length - 1);
+        }
+        sel.onchange = () => select(sel.selectedIndex);
+        $("#work input[type=file]").onchange = async (e) => {
+          const f = e.target.files[0];
+          if (!f) return;
+          try {
+            const image = await createImageBitmap(f);
+            if (!c.isConnected || image.width * image.height > 24000000) {
+              image.close();
+              throw Error();
+            }
+            insert("Photo", image);
+          } catch {
+            if (c.isConnected)
+              show("Choose a valid photo up to 24 megapixels.");
+          }
+        };
+        for (const [label, fn] of Object.entries({
+          "Add text": () => insert("Text"),
+          "Add rectangle": () => insert("Rectangle"),
+          Apply: () => {
+            const l = layers[active];
+            if (l) {
+              l.size = Math.max(1, Math.min(+val("size"), 3000));
+              l.color = val("ink");
+              if (l.kind === "Text") l.text = val("labelText");
+              paint();
+            }
+          },
+          "Bring forward": () => {
+            if (active >= 0 && active < layers.length - 1) {
+              layers.splice(active + 1, 0, layers.splice(active, 1)[0]);
+              select(active + 1);
+            }
+          },
+          "Send back": () => {
+            if (active > 0) {
+              layers.splice(active - 1, 0, layers.splice(active, 1)[0]);
+              select(active - 1);
+            }
+          },
+          Remove: () => {
+            if (active >= 0) {
+              layers.splice(active, 1)[0].image?.close();
+              select(layers.length - 1);
+            }
+          },
+        })) {
+          const b = document.createElement("button");
+          b.textContent = label;
+          b.onclick = fn;
+          $(".editorBar").append(b);
+        }
+        const pos = (e) => [
+          (e.offsetX * c.width) / c.clientWidth,
+          (e.offsetY * c.height) / c.clientHeight,
+        ];
+        c.onpointerdown = (e) => {
+          const l = layers[active];
+          if (!l) return;
+          const [x, y] = pos(e);
+          drag = [x - l.x, y - l.y];
+          c.setPointerCapture(e.pointerId);
+        };
+        c.onpointermove = (e) => {
+          if (drag && layers[active]) {
+            const [x, y] = pos(e);
+            layers[active].x = x - drag[0];
+            layers[active].y = y - drag[1];
+            paint();
+          }
+        };
+        c.onlostpointercapture = () => (drag = null);
+        if (!photo) {
+          layers.push({
+            kind: "Rectangle",
+            x: 0,
+            y: 0,
+            color: "#211c45",
+            size: 1700,
+          });
+          $("#ink").value = "#cbffbf";
+          insert("Text");
+        }
+        cleanup = () => layers.forEach((l) => l.image?.close());
+      },
+    );
+  }
+  editor(
+    "PDF Desk",
+    "Preview a page, place text or highlights and rotate pages. Save a copy. Use highlights for emphasis only.",
+    () => {
+      let file,
+        index = 0,
+        total = 0,
+        marks = [],
+        rotations = {},
+        rev = 0;
+      setup(
+        '<div class="v4"><input type="file" accept=".pdf" aria-label="Open PDF">' +
+          choice("Place on click", "mark", ["Text", "Highlight"]) +
+          field("Label", "caption", "Reviewed") +
+          '<canvas aria-label="PDF preview" width="540" height="80"></canvas></div>',
+        {
+          Previous: () => {
+            if (index > 0) {
+              index--;
+              paint();
+            }
+          },
+          Next: () => {
+            if (index + 1 < total) {
+              index++;
+              paint();
+            }
+          },
+          "Rotate right": () => {
+            rotations[index] = ((rotations[index] || 0) + 90) % 360;
+            paint();
+          },
+          Undo: () => {
+            marks.pop();
+            paint();
+          },
+          "Save PDF": runAsync(async () => {
+            checkInput(file && total, "Load a PDF first.");
+            const { PDFDocument, rgb, degrees } = await library(
+                "PDFLib",
+                "pdf-lib.min",
+              ),
+              doc = await PDFDocument.load(await file.arrayBuffer());
+            for (const m of marks) {
+              const page = doc.getPage(m.page);
+              if (m.kind === "Text")
+                page.drawText(m.text, {
+                  x: m.x,
+                  y: m.y,
+                  size: 14,
+                  color: rgb(0.22, 0.12, 0.55),
+                });
+              else
+                page.drawRectangle({
+                  x: m.x,
+                  y: m.y,
+                  width: 110,
+                  height: 17,
+                  color: rgb(1, 0.85, 0.1),
+                  opacity: 0.38,
+                });
+            }
+            doc
+              .getPages()
+              .forEach((p, i) =>
+                p.setRotation(
+                  degrees((p.getRotation().angle + (rotations[i] || 0)) % 360),
+                ),
+              );
+            downloadBlob(
+              new Blob([await doc.save()], { type: "application/pdf" }),
+              "edited.pdf",
+            );
+            return "Saved " + marks.length + " annotations.";
+          }),
+        },
+      );
+      const c = $("canvas"),
+        g = c.getContext("2d");
+      let view;
+      async function paint() {
+        if (!file) return;
+        const id = ++rev;
+        view = null;
+        try {
+          await withPDF(async (doc) => {
+            const page = await doc.getPage(index + 1),
+              v = page.getViewport({
+                scale: 1.4,
+                rotation: (page.rotate + (rotations[index] || 0)) % 360,
+              });
+            checkInput(v.width * v.height < 20000000, "Page too large.");
+            if (id !== rev) return;
+            const buffer = document.createElement("canvas");
+            buffer.width = v.width;
+            buffer.height = v.height;
+            await page.render({
+              canvasContext: buffer.getContext("2d"),
+              viewport: v,
+            }).promise;
+            if (id !== rev || !c.isConnected) return;
+            total = doc.numPages;
+            view = v;
+            c.width = buffer.width;
+            c.height = buffer.height;
+            g.drawImage(buffer, 0, 0);
+            for (const m of marks.filter((x) => x.page === index)) {
+              g.save();
+              g.transform(...v.transform);
+              g.translate(m.x, m.y);
+              g.scale(1, -1);
+              g.fillStyle = m.kind === "Text" ? "#382080" : "#ffdb1a66";
+              g.font = "14px sans-serif";
+              if (m.kind === "Text") g.fillText(m.text, 0, 0);
+              else g.fillRect(0, -17, 110, 17);
+              g.restore();
+            }
+            show(
+              "Page " +
+                (index + 1) +
+                " / " +
+                total +
+                " · " +
+                marks.length +
+                " annotations",
+            );
+          }, file);
+        } catch (e) {
+          if (c.isConnected && id === rev) show(e.message);
+        }
+      }
+      $("#work input[type=file]").onchange = (e) => {
+        rev++;
+        view = null;
+        file = e.target.files[0];
+        index = total = 0;
+        marks = [];
+        rotations = {};
+        g.clearRect(0, 0, c.width, c.height);
+        paint();
+      };
+      c.onclick = (e) => {
+        if (!view) return;
+        const [x, y] = view.convertToPdfPoint(
+          (e.offsetX * c.width) / c.clientWidth,
+          (e.offsetY * c.height) / c.clientHeight,
+        );
+        marks.push({
+          page: index,
+          x,
+          y,
+          text: val("caption"),
+          kind: val("mark"),
+        });
+        paint();
+      };
+    },
+  );
+  editor(
+    "Video Timeline",
+    "Mark and arrange clip ranges from one video. Export in real time as WebM in supported browsers.",
+    () => {
+      let src,
+        parts = [],
+        stream,
+        rec,
+        stopped = false;
+      setup(
+        '<div class="v4"><input type="file" accept="video/*" aria-label="Video"><video controls playsinline></video>' +
+          numeric("In seconds", "vin", 0) +
+          numeric("Out seconds", "vout", 1) +
+          choice("Audio", "soundtrack", ["Keep", "Mute"]) +
+          '<ol id="ranges"></ol></div>',
+        {
+          "Set in": () => ($("#vin").value = v.currentTime.toFixed(3)),
+          "Set out": () => ($("#vout").value = v.currentTime.toFixed(3)),
+          "Add clip": guarded(() => {
+            const a = +val("vin"),
+              b = +val("vout");
+            checkInput(
+              a >= 0 && b > a && b <= v.duration + 0.001,
+              "Choose a valid range.",
+            );
+            parts.push([a, b]);
+            list();
+            return parts.length + " clips";
+          }),
+          "Export WebM": runAsync(async () => {
+            checkInput(
+              parts.length &&
+                v.captureStream &&
+                window.MediaRecorder &&
+                MediaRecorder.isTypeSupported("video/webm"),
+              "Add clips in a browser with WebM capture support.",
+            );
+            const cuts = parts.slice();
+            checkInput(
+              cuts.reduce((n, [a, b]) => n + b - a, 0) <= 300,
+              "Use up to 5 minutes.",
+            );
+            const chunks = [];
+            v.pause();
+            v.controls = false;
+            const controls = Array.from(
+              $("#work").querySelectorAll("button,input,select"),
+            );
+            controls.forEach((x) => (x.disabled = true));
+            try {
+              stream = v.captureStream();
+              if (val("soundtrack") === "Mute")
+                stream.getAudioTracks().forEach((t) => stream.removeTrack(t));
+              rec = new MediaRecorder(stream, { mimeType: "video/webm" });
+              rec.ondataavailable = (e) => chunks.push(e.data);
+              const done = new Promise((resolve) => (rec.onstop = resolve));
+              for (const [a, b] of cuts) {
+                if (stopped) return;
+                v.currentTime = a;
+                await v.play();
+                if (stopped) {
+                  v.pause();
+                  return;
+                }
+                if (rec.state === "inactive") rec.start();
+                else rec.resume();
+                await new Promise((resolve) => {
+                  function check() {
+                    if (stopped || v.ended || v.paused || v.currentTime >= b)
+                      resolve();
+                    else setTimeout(check, 25);
+                  }
+                  check();
+                });
+                if (stopped) return;
+                if (rec.state === "recording") rec.pause();
+                v.pause();
+              }
+              if (rec.state !== "inactive") rec.stop();
+              await done;
+              if (!stopped)
+                downloadBlob(
+                  new Blob(chunks, { type: "video/webm" }),
+                  "timeline.webm",
+                );
+              return "Export complete.";
+            } finally {
+              v.controls = true;
+              controls.forEach((x) => (x.disabled = false));
+              release();
+            }
+          }),
+        },
+      );
+      const v = $("video");
+      function list() {
+        const el = $("#ranges");
+        el.replaceChildren();
+        parts.forEach(([a, b], i) => {
+          const row = document.createElement("li");
+          row.textContent = a + " – " + b + " s ";
+          const del = document.createElement("button");
+          del.textContent = "Remove";
+          del.onclick = () => {
+            parts.splice(i, 1);
+            list();
+          };
+          row.append(del);
+          if (i) {
+            const up = document.createElement("button");
+            up.textContent = "Move up";
+            up.onclick = () => {
+              parts.splice(i - 1, 0, parts.splice(i, 1)[0]);
+              list();
+            };
+            row.append(up);
+          }
+          el.append(row);
+        });
+      }
+      function release() {
+        v.pause();
+        if (rec && rec.state !== "inactive") rec.stop();
+        stream?.getTracks().forEach((t) => t.stop());
+      }
+      $("#work input[type=file]").onchange = (e) => {
+        release();
+        parts = [];
+        list();
+        if (src) URL.revokeObjectURL(src);
+        const file = e.target.files[0];
+        if (file) v.src = src = URL.createObjectURL(file);
+      };
+      v.onloadedmetadata = () => {
+        if (Number.isFinite(v.duration)) $("#vout").value = v.duration;
+      };
+      cleanup = () => {
+        stopped = true;
+        release();
+        if (src) URL.revokeObjectURL(src);
+      };
+    },
+  );
 }

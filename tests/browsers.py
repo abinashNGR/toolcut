@@ -113,4 +113,59 @@ with sync_playwright() as p:
    t.fill('#num1',rate);t.locator('#work .action').first.click()
    assert '500000.00' in t.inner_text('output').splitlines()[0].replace(',','')
   assert not errors,errors
+  t.goto(url+'#workspace')
+  t.wait_for_selector('#splitView')
+  t.click('#splitView')
+  source=t.frame_locator('iframe[title="JSON Formatter"]')
+  target=t.frame_locator('iframe[title="JSON to Apex"]')
+  source.locator('textarea').fill('{"account":"Test"}')
+  source.get_by_role('button',name='Format',exact=True).click()
+  t.wait_for_function("document.querySelector('.benchTabs [aria-pressed=true]').textContent==='JSON Formatter'")
+  t.on('dialog',lambda d:d.accept())
+  t.click('#send')
+  assert '"Test"' in target.locator('textarea').input_value()
+  target.get_by_role('button',name='Generate',exact=True).click()
+  assert 'String account' in target.locator('output').inner_text()
+  t.check('#persist')
+  t.click('#brOptions')
+  t.fill('.sessions input','Developers')
+  t.click('#collect')
+  assert t.locator('.sessions section button').first.inner_text()=='Developers'
+  t.keyboard.press('Escape')
+  t.reload()
+  t.wait_for_function("""()=>document.querySelector('iframe[title="JSON Formatter"]')?.contentDocument?.querySelector('textarea')?.value.includes('Test')""")
+  t.uncheck('#persist')
+  assert t.evaluate("localStorage.getItem('draft-json-formatter')===null")
+  t.click('#focusView')
+  assert t.locator('header').is_hidden()
+  t.click('#focusView')
+  t.keyboard.press('Control+k');t.fill('.palette input','word counter');t.press('.palette input','Enter')
+  t.frame_locator('iframe[title="Word Counter"]').locator('textarea').wait_for()
+  t.goto(url+'tools/workflow-builder/')
+  t.get_by_role('button',name='Run workflow',exact=True).click()
+  t.wait_for_selector('#result a')
+  assert 'ResponseWrapper' in t.inner_text('output')
+  t.click('#storeRecipe');t.reload();assert t.locator('#savedRecipes option').count()==1
+  t.click('#recall')
+  t.fill('textarea','bad');t.get_by_text('Run workflow',exact=True).click()
+  t.wait_for_selector('.failed')
+  assert t.locator('#result a').count()==0
+  t.goto(url+'tools/spreadsheet-studio/')
+  assert t.get_by_label('A3',exact=True).input_value()=='50'
+  t.get_by_label('A1',exact=True).fill('42');t.get_by_label('A1',exact=True).blur()
+  assert t.get_by_label('A3',exact=True).input_value()=='72'
+  t.goto(url+'tools/apex-studio/');t.fill('textarea','pub')
+  t.locator('#completions button').first.click()
+  assert t.input_value('textarea')=='public'
+  t.goto(url+'tools/markdown-studio/');t.fill('textarea','# Title\n**Test**')
+  assert t.inner_text('#md h1')=='Title' and t.inner_text('#md b')=='Test'
+  t.goto(url+'tools/floor-plan-sketch/');t.get_by_text('Add room',exact=True).click()
+  assert '1002' in t.inner_text('output')
+  t.goto(url)
+  for game in t.evaluate("games.filter(x=>x[6]==='quests').map(slug)"):
+   t.goto(url+'games/'+game+'/');t.locator('.questChoices button').first.click()
+   assert 'Round 2 ' in t.inner_text('.questPanel small')
+   t.reload();assert 'Round 2 ' in t.inner_text('.questPanel small')
+  assert not errors,errors
+
   b.close()

@@ -121,3 +121,25 @@ with sync_playwright() as p:
    for key in z.namelist():Image.open(io.BytesIO(z.read(key))).verify()
   assert not errors,errors
 
+  for kind,source in [('Documents',pdf),('Images',im)]:
+   visit('workflow-builder');t.select_option('#kind',label=kind)
+   if kind=='Images':t.locator('#steps button',has_text='Remove').first.click()
+   upload([source,source]);hit('Run workflow');t.wait_for_selector('#result a')
+   with fitz.open(download()) as doc:assert len(doc)==2
+  visit('pdf-desk');upload(pdf)
+  t.wait_for_function("document.querySelector('output').innerText.includes('Page 1')")
+  t.click('#work canvas')
+  with t.expect_download() as d:hit('Save PDF')
+  with fitz.open(d.value.path()) as doc:assert 'Reviewed' in doc[0].get_text()
+  for name in ['design-canvas','layered-image-editor']:
+   visit(name)
+   if name=='layered-image-editor':
+    upload(im);t.wait_for_selector('#layers option',state='attached')
+   with t.expect_download() as d:hit('Save PNG')
+   Image.open(d.value.path()).verify()
+  visit('video-timeline');upload(movie)
+  t.wait_for_function("document.querySelector('video').readyState>=2")
+  hit('Add clip')
+  with t.expect_download() as d:hit('Export WebM')
+  assert d.value.path().stat().st_size>100
+  assert not errors,errors

@@ -31,7 +31,7 @@ Two-player games share one device. Skyway 3D and Tower Flip 3D project 3D geomet
 
 ## Using ToolCut
 
-The catalog has 250 tools in 14 categories and 35 games. Use the menu to open the dashboard, switch accents or select a category. Preferences, notes, expenses and game records use browser storage on the current device. Local multiplayer shares a screen. Ludo Sprint and Carrom Pocket use simplified rules.
+The catalog has 300 tools and 40 games. Use the menu to open the dashboard, switch accents or select a category. Preferences, notes, expenses and game records use browser storage on the current device. Local multiplayer shares a screen. Ludo Sprint and Carrom Pocket use simplified rules.
 
 The app manifest and service worker support installation in compatible browsers over HTTPS. After initial installation the app shell, local scripts and game engines are cached. Test the offline fallback on a previously unopened route. Refresh after deployment to pick up a new worker.
 
@@ -76,3 +76,9 @@ Bulk Image Compressor processes up to 100 images and 200 MB combined, one bitmap
 Excel comparison uses the first worksheet file and compares cell types, cached values and formulas separately. It does not recalculate workbooks. Selecting a new CSV clears the old editor, so export edits before changing files. JSON to CSV serializes nested arrays and objects as JSON inside a quoted cell. JPEG exports flatten transparency onto white. Use PNG output by turning off JPEG compression in Image Workflow to keep alpha.
 
 The regression suite includes checks for invalid imports, image transparency, spreadsheet formula comparisons, batch cancellation, parser and calculator edge cases, Salesforce metadata paths, keyboard search, motion preferences and visible control labels.
+
+## Workspace and studios
+
+Open #workspace to use up to eight tools. Ctrl+K or Cmd+K opens the tool picker. Split view can transfer text between tools. Save named collections to reopen tools on this device. File selections and results are temporary. Optional drafts store the first writable text area locally, up to 50,000 characters. Keep drafts disabled for sensitive data. Use Sessions to clear them.
+
+Workflow Builder saves recipes locally. Review steps before running them. Flattening PDFs rasterizes pages and loses forms and searchable text. PDF Desk adds annotations and rotation. Highlights do not redact text. Video Timeline records ranges from one source in real time in browsers supporting WebM and captureStream. Salesforce analysis uses supplied text and metadata, so validate suggestions in your org. The five new educational games support local round resumption.
