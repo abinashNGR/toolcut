@@ -49,17 +49,17 @@ export function register(add, games) {
         };
         cleanup = () => {
           done = true;
-          cancelAnimationFrame(frame);
+          playClock.cancel(frame);
         };
         const loop = (fn) => {
-          let last = performance.now();
+          let last = playClock.now();
           function tick(now) {
             if (done) return;
             fn(Math.min(0.04, (now - last) / 1000));
             last = now;
-            if (!done) frame = requestAnimationFrame(tick);
+            if (!done) frame = playClock.frame(tick);
           }
-          frame = requestAnimationFrame(tick);
+          frame = playClock.frame(tick);
         };
         init(root, difficulty, finish, loop, () => done);
       },

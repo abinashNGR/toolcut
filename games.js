@@ -47,7 +47,7 @@ export function register(add, games) {
     const box = $("textarea");
     box.onpaste = (e) => e.preventDefault();
     box.oninput = () => {
-      if (!start) start = performance.now();
+      if (!start) start = playClock.now();
       let correct = 0;
       for (let i = 0; i < box.value.length; i++)
         if (box.value[i] === passage[i]) correct++;
@@ -56,7 +56,7 @@ export function register(add, games) {
       show(
         (finished ? "Finished · " : "") +
           Math.round(
-            (correct * 12000) / Math.max(1000, performance.now() - start),
+            (correct * 12000) / Math.max(1000, playClock.now() - start),
           ) +
           " WPM · " +
           Math.round((correct * 100) / Math.max(1, box.value.length)) +
@@ -255,12 +255,11 @@ export function register(add, games) {
     window.addEventListener("keydown", keydown);
     window.addEventListener("keyup", release);
     function blur() {
-      if (running) toggle();
       release();
     }
     window.addEventListener("blur", blur);
     cleanup = () => {
-      cancelAnimationFrame(frame);
+      playClock.cancel(frame);
       window.removeEventListener("keydown", keydown);
       window.removeEventListener("keyup", release);
       window.removeEventListener("blur", blur);
@@ -268,9 +267,9 @@ export function register(add, games) {
     function toggle() {
       if (done) return;
       running = !running;
-      last = performance.now();
-      cancelAnimationFrame(frame);
-      if (running) frame = requestAnimationFrame(loop);
+      last = playClock.now();
+      playClock.cancel(frame);
+      if (running) frame = playClock.frame(loop);
       else show("Paused · " + score);
     }
     function end(message) {
@@ -380,7 +379,7 @@ export function register(add, games) {
         last += ms;
       }
       draw();
-      if (running) frame = requestAnimationFrame(loop);
+      if (running) frame = playClock.frame(loop);
     }
     draw();
   }

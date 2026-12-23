@@ -115,7 +115,7 @@ function faceoff() {
     ready = false;
     $("#signal").textContent = "Wait…";
     $("#signal").style.background = "#332955";
-    timer = setTimeout(
+    timer = playClock.delay(
       () => {
         ready = true;
         $("#signal").style.background = "#067751";
@@ -126,7 +126,7 @@ function faceoff() {
   }
   function hit(k, on) {
     if (!on || !waiting) return;
-    clearTimeout(timer);
+    playClock.cancel(timer);
     waiting = false;
     let p = k === "a" ? 0 : 1;
     if (!ready) p = 1 - p;
@@ -152,7 +152,7 @@ function faceoff() {
   }
   window.addEventListener("keydown", key);
   cleanup = () => {
-    clearTimeout(timer);
+    playClock.cancel(timer);
     window.removeEventListener("keydown", key);
   };
 }

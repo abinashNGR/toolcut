@@ -74,7 +74,7 @@ export function register(add, games) {
   }
   function reaction() {
     let timer, start;
-    cleanup = () => clearTimeout(timer);
+    cleanup = () => playClock.cancel(timer);
     setup("", {
       Start: (e) => {
         const b = e.currentTarget;
@@ -84,19 +84,19 @@ export function register(add, games) {
           show("Too soon!");
           b.textContent = "Retry";
         } else if (start) {
-          show(Math.round(performance.now() - start) + " ms");
+          show(Math.round(playClock.now() - start) + " ms");
           start = null;
           b.style.background = "";
           b.textContent = "Retry";
         } else {
           show("Click when green");
           b.textContent = "Wait…";
-          timer = setTimeout(
+          timer = playClock.delay(
             () => {
               timer = null;
               b.style.background = "#108349";
               b.textContent = "Click!";
-              start = performance.now();
+              start = playClock.now();
             },
             1200 + Math.random() * 3000,
           );
@@ -114,7 +114,7 @@ export function register(add, games) {
       timer,
       pairs = 0,
       moves = 0;
-    cleanup = () => clearTimeout(timer);
+    cleanup = () => playClock.cancel(timer);
     const cells = board(
       4,
       (i) => {
@@ -129,7 +129,7 @@ export function register(add, games) {
         moves++;
         if (deck[i] === deck[j]) pairs++;
         else
-          timer = setTimeout(() => {
+          timer = playClock.delay(() => {
             cells[i].textContent = cells[j].textContent = "?";
             timer = null;
           }, 700);

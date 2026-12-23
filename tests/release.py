@@ -143,3 +143,22 @@ with sync_playwright() as p:
   with t.expect_download() as d:hit('Export WebM')
   assert d.value.path().stat().st_size>100
   assert not errors,errors
+  visit('pdf-desk');upload(pdf)
+  t.wait_for_function("document.querySelector('output').innerText.includes('Page 1')")
+  t.select_option('#mark','Redact')
+  t.fill('#width5','250');t.fill('#height5','60')
+  t.locator('#work canvas').evaluate("c=>{let r=c.getBoundingClientRect();c.dispatchEvent(new MouseEvent('click',{clientX:r.left+r.width*0.04,clientY:r.top+r.height*0.12,bubbles:true}))}")
+  t.wait_for_function("document.querySelector('output').innerText.includes('1 annotations')")
+  with t.expect_download() as d:hit('Save PDF')
+  with fitz.open(d.value.path()) as doc:
+   assert not doc[0].get_text() and len(doc[0].get_images())==1
+   assert max(doc[0].get_pixmap().pixel(60,75))<10
+  visit('layered-image-editor');upload(im);hit('Document scanner');hit('Process scan')
+  t.wait_for_selector('.extension5 canvas')
+  with t.expect_download() as d:hit('Save scan')
+  assert Image.open(d.value.path()).size==(298,230)
+  for name in ['resume-builder','invoice-generator']:
+   visit(name)
+   with t.expect_download() as d:hit('Download PDF')
+   with fitz.open(d.value.path()) as doc:assert len(doc)==1
+  assert not errors,errors

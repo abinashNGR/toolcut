@@ -322,7 +322,7 @@ export function register(add, games) {
           const a = (Number(val("aim")) * Math.PI) / 180;
           striker.vx = Math.sin(a) * val("force");
           striker.vy = -Math.cos(a) * val("force");
-          tick();
+          lastShot=playClock.now()-1000/60;tick(lastShot+1000/60);
         },
       },
     );
@@ -352,14 +352,14 @@ export function register(add, games) {
       g.fillText("P1 · " + score[0], 25, 65);
       g.fillText("P2 · " + score[1], 535, 65);
     }
-    function tick() {
-      for (let step = 0; step < 3; step++) {
+    let lastShot; function tick(now) {
+ const dt=Math.min(3,Math.max(0,(now-lastShot)*.06)); lastShot=now;const steps=Math.ceil(dt*3);for (let step = 0; step < steps; step++) {
         const all = [striker, ...pieces];
         for (const b of all) {
-          b.x += b.vx / 3;
-          b.y += b.vy / 3;
-          b.vx *= 0.993;
-          b.vy *= 0.993;
+          b.x += b.vx * dt / steps;
+          b.y += b.vy * dt / steps;
+          b.vx *= 0.993 ** (3*dt/steps);
+          b.vy *= 0.993 ** (3*dt/steps);
           if (pockets.some(([x, y]) => Math.hypot(b.x - x, b.y - y) < 18)) {
             if (b === striker) {
               b.x = 320;
@@ -393,7 +393,7 @@ export function register(add, games) {
         });
       }
       if ([striker, ...pieces].some((b) => Math.hypot(b.vx, b.vy) > 0.12))
-        frame = requestAnimationFrame(tick);
+        frame = playClock.frame(tick);
       else {
         moving = false;
         Object.assign(striker, { x: 320, y: 334, vx: 0, vy: 0 });
@@ -406,7 +406,7 @@ export function register(add, games) {
       }
       draw();
     }
-    cleanup = () => cancelAnimationFrame(frame);
+    cleanup = () => playClock.cancel(frame);
     $("#aim").oninput = draw;
     draw();
     show("Player 1 to strike");
@@ -785,15 +785,15 @@ export function register(add, games) {
       function flash() {
         const b = cells[sequence[i++]];
         b.classList.add("lit");
-        timer = setTimeout(() => {
+        timer = playClock.delay(() => {
           b.classList.remove("lit");
           if (i === sequence.length) {
             ready = true;
             show("Your turn · " + i + " taps");
-          } else timer = setTimeout(flash, 200);
+          } else timer = playClock.delay(flash, 200);
         }, 480);
       }
-      timer = setTimeout(flash, 500);
+      timer = playClock.delay(flash, 500);
     }
     const cells = tiles(
       2,
@@ -817,7 +817,7 @@ export function register(add, games) {
       b.textContent = i + 1;
       b.style.color = "white";
     });
-    cleanup = () => clearTimeout(timer);
+    cleanup = () => playClock.cancel(timer);
   }
   function digits() {
     const code = [..."0123456789"]

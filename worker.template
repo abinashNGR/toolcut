@@ -48,9 +48,9 @@ self.addEventListener('fetch',e=>{
  if(req.mode==='navigate'){
  const home=await cache.match('./');
  const path=new URL(req.url).pathname.slice(new URL(self.registration.scope).pathname.length);
- const match=path.match(/^(?:games|tools)\/([a-z0-9-]+)\/?$/);
+ const match=path.match(/^(games|tools)\/([a-z0-9-]+)\/?$/);
  if(match&&!routes.includes(path.replace(/\/?$/, '/')))return new Response('Page unavailable',{status:404});
- if(match)return new Response((await home.text()).replace('<head>','<head><base href="'+self.registration.scope+'">').replace('<script type="module">boot()</script>',(match[1]==='games'?'<script defer src="arena.js"></script>':'')+'<script type="module">boot()</script>').replace('<body>','<body data-page="'+match[1]+'">'),{headers:{'Content-Type':'text/html;charset=utf-8'}});
+ if(match)return new Response((await home.text()).replace('<head>','<head><base href="'+self.registration.scope+'">').replace('<script type="module">boot()</script>',(match[1]==='games'?'<script defer src="arena.js"></script>':'')+'<script type="module">boot()</script>').replace('<body>','<body data-page="'+match[2]+'">'),{headers:{'Content-Type':'text/html;charset=utf-8'}});
  return home
  }
  return Response.error()

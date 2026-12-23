@@ -32,8 +32,34 @@ function registerDaily() {
     business = (...args) => form("Business", ...args);
   function documentTool(cat, name, desc, defaults, fn) {
     add(cat, name, desc, () => {
-      setup(area, {
+      const invoice=name==='Invoice Generator'
+      setup(area+choice('Template','template5',['Classic','Ocean','Forest'])+(invoice?numeric('Discount %','discount5',0)+numeric('GST %','gst5',0):''), {
         Preview: guarded(() => fn(rows())),
+        'Download PDF':runAsync(async()=>{
+ const text=fn(rows())
+ const {PDFDocument}=await library('PDFLib','pdf-lib.min'),pdf=await PDFDocument.create()
+ const accent={Classic:'#252338',Ocean:'#065887',Forest:'#09634f'}[val('template5')]
+ const c=document.createElement('canvas');c.width=1190;c.height=1684
+ const g=c.getContext('2d')
+ let y
+ function page(){g.fillStyle='white';g.fillRect(0,0,c.width,c.height);g.fillStyle=accent;g.fillRect(0,0,c.width,18);y=105}
+ async function finish(){const image=await pdf.embedPng(c.toDataURL());pdf.addPage([595,842]).drawImage(image,{x:0,y:0,width:595,height:842})}
+ page()
+ for(const [i,line] of text.split('\n').entries()){
+ const title=i===0,heading=line&&line===line.toUpperCase()
+ g.font=title?'bold 44px sans-serif':heading?'bold 28px sans-serif':'26px sans-serif'
+ g.fillStyle=title||heading?accent:'#272638'
+ let part=''
+ for(const char of line){
+ if(g.measureText(part+char).width>1000){g.fillText(part,84,y);part='';y+=40}
+ if(y>1590){const color=g.fillStyle;await finish();page();g.fillStyle=color}
+ part+=char
+ }
+ g.fillText(part,84,y);y+=title?80:line?42:24
+ }
+ await finish();downloadBlob(new Blob([await pdf.save()],{type:'application/pdf'}),invoice?'invoice.pdf':'resume.pdf')
+ return text
+ }),
         Print: () => {
           if ($("output").textContent) window.print();
           else show("Preview the document before printing.");
@@ -63,12 +89,17 @@ function registerDaily() {
       const header = r.shift().join(" ");
       let sum = 0;
       const items = r.map(([item, q, p]) => {
-        const total = number(q) * number(p);
+        checkInput(item&&number(q)>0&&number(p)>=0,'Check item, quantity and price.')
+        const total = Math.round(number(q)*number(p)*100)/100;
         sum += total;
         return item + " · " + q + " × " + p + " = " + total.toFixed(2);
       });
+      const discount=number(val('discount5')),rate=number(val('gst5'))
+ checkInput(items.length&&discount>=0&&discount<=100&&rate>=0&&rate<=100&&Number.isFinite(sum),'Add items and use percentages from 0 to 100.')
+ const subtotal=Math.round(sum*100),cut=Math.round(subtotal*discount/100),tax=Math.round((subtotal-cut)*rate/100)
+ checkInput(Number.isSafeInteger(subtotal+tax),'Amount too large.')
       return (
-        header + "\n\n" + items.join("\n") + "\n\nTotal due · " + sum.toFixed(2)
+        header + "\n\n" + items.join("\n") + "\n\nSubtotal · "+sum.toFixed(2)+"\nDiscount · "+(cut/100).toFixed(2)+"\nGST · "+(tax/100).toFixed(2)+"\nTotal due · " + ((subtotal-cut+tax)/100).toFixed(2)
       );
     },
   );

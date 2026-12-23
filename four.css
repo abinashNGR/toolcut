@@ -446,3 +446,29 @@ header {
     justify-content: flex-start;
   }
 }
+
+.deck5{display:flex;align-items:center;flex-wrap:wrap;gap:.55rem;margin:.8rem 0}
+.deck5 a,.start5 a{color:inherit;text-decoration:underline;text-underline-offset:4px}
+.deck5 a:first-child{margin-right:auto}
+.start5,.deck5 button,.start5 button,.extension5{border:1px solid #8d84bc55;border-radius:15px;padding:12px;background:#9083e30e;color:inherit}
+.start5,.extension5{margin:18px 0;padding:18px}
+.start5 summary{cursor:pointer;font-weight:650}
+.start5 pre{max-height:180px;overflow:auto}
+.start5 textarea{min-height:86px;width:100%}
+.deck5 button:first-child,.start5 button[aria-pressed=true]{background:#5936cb;color:white}
+.frozen5{opacity:.35;filter:blur(5px)}
+.panel:fullscreen{overflow:auto;background:Canvas;color:CanvasText}
+.compact5 .grid{gap:8px}
+.compact5 .card{padding:12px;min-height:0}
+.compact5 .card small{display:none}
+.extension5 canvas{max-width:100%}
+#work canvas{touch-action:manipulation}
+#work button,.deck5 button{touch-action:manipulation}
+@media(prefers-reduced-motion:no-preference){
+#work button,.deck5 button{transition:transform .13s ease-out,background-color .16s}
+#work button:active,.deck5 button:active{transform:scale(.96)}
+#work{transition:opacity .16s ease}
+button[aria-busy=true],body[data-page] main:empty{background-image:linear-gradient(110deg,transparent 30%,#aaa5ff50,transparent 70%);background-size:220% 100%;animation:waiting5 1.3s linear infinite}
+body[data-page] main:empty{min-height:220px}
+@keyframes waiting5{to{background-position:-220% 0}}
+}

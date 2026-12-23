@@ -14,7 +14,7 @@ function engine(draw, step, control) {
     finished = false;
   const stop = () => {
     playing = false;
-    cancelAnimationFrame(raf);
+    playClock.cancel(raf);
   };
   const pause = () => {
     if (playing) {
@@ -27,7 +27,7 @@ function engine(draw, step, control) {
     last = now;
     step(dt);
     draw();
-    if (playing) raf = requestAnimationFrame(loop);
+    if (playing) raf = playClock.frame(loop);
   }
   function key(e) {
     if (e.target.tagName === "INPUT") return;
@@ -49,12 +49,12 @@ function engine(draw, step, control) {
   }
   window.addEventListener("keydown", key);
   window.addEventListener("keyup", key);
-  window.addEventListener("blur", pause);
+  window.addEventListener("blur", releaseKeys);function releaseKeys(){for(const key of ["w","s","arrowleft","arrowright","arrowup","arrowdown"," "])control(key,false)}
   cleanup = () => {
     stop();
     window.removeEventListener("keydown", key);
     window.removeEventListener("keyup", key);
-    window.removeEventListener("blur", pause);
+    window.removeEventListener("blur", releaseKeys);
   };
   draw();
   return {
@@ -62,9 +62,9 @@ function engine(draw, step, control) {
       if (finished) return;
       if (playing) return pause();
       playing = true;
-      last = performance.now();
+      last = playClock.now();
       show("Playing");
-      raf = requestAnimationFrame(loop);
+      raf = playClock.frame(loop);
     },
     active: () => playing,
     finish(msg) {
@@ -120,4 +120,59 @@ function box3(g, project, x, y, z, w, h, d, hue) {
     "hsl(" + hue + " 90% 77%)",
   );
   polygon(g, [a, b, c, e], "hsl(" + hue + " 78% 60%)");
+}
+
+// Only game callbacks use this clock. Browser controls and navigation stay live.
+let playClock
+class PlayClock {
+ jobs=new Set()
+ offset=0
+ paused=null
+ now(){return (this.paused??performance.now())-this.offset}
+ arm(job){
+ if(this.paused!==null)return
+ const fire=()=>{if(this.jobs.delete(job))job.fn(this.now())}
+ job.id=job.frame?requestAnimationFrame(fire):setTimeout(fire,Math.max(0,job.at-this.now()))
+ }
+ delay(fn,ms=0,frame=false){const job={fn,at:this.now()+ms,frame};this.jobs.add(job);this.arm(job);return job}
+ frame(fn){return this.delay(fn,0,true)}
+ cancel(job){if(this.jobs.delete(job))this.stop(job)}
+ stop(job){if(job.frame)cancelAnimationFrame(job.id);else clearTimeout(job.id)}
+ freeze(on){
+ if(on===(this.paused!==null))return
+ if(on){this.paused=performance.now();this.jobs.forEach(job=>this.stop(job))}
+ else{this.offset+=performance.now()-this.paused;this.paused=null;this.jobs.forEach(job=>this.arm(job))}
+ }
+}
+function mountConsole(item){
+ const work=$('#work'),strip=document.createElement('div'),clock=playClock
+ strip.className='deck5'
+ strip.innerHTML='<button id="hold5">Pause game</button><button id="reset5">Start over</button><small></small>'
+ work.before(strip)
+ const hold=strip.firstChild
+ function freeze(on){
+ clock.freeze(on);work.inert=on;work.classList.toggle('frozen5',on)
+ hold.textContent=on?'Resume game':'Pause game'
+ }
+ hold.onclick=()=>freeze(!work.inert)
+ $('#reset5').onclick=()=>{if(confirm('Restart this game?')){if(item[6]==='quests')localStorage.removeItem('quest-'+slug(item));render()}}
+ function key(e){
+ if(e.key==='Escape'&&!document.fullscreenElement&&!$('dialog[open]')){freeze(!work.inert);e.stopImmediatePropagation()}
+ else if(work.inert&&e.key!=='Tab'&&e.key!=='Enter')e.stopImmediatePropagation()
+ }
+ const hide=()=>{if(document.hidden)freeze(true)}
+ document.addEventListener('visibilitychange',hide)
+ window.addEventListener('keydown',key,true)
+ let played=false
+ function record(){
+ if(played||!read('historyEnabled',true))return
+ played=true
+ const day=Math.floor(Date.now()/86400000), [prev,n]=read('arcadeDays',[-1,0])
+ const streak=day===prev?n:day===prev+1?n+1:1
+ save('arcadeDays',[day,streak]);strip.lastChild.textContent=streak+' day streak'
+ }
+ work.addEventListener('pointerdown',record)
+ work.addEventListener('keydown',record)
+ const previous=cleanup
+ cleanup=()=>{previous();clock.freeze(true);clock.jobs.clear();window.removeEventListener('keydown',key,true);document.removeEventListener('visibilitychange',hide)}
 }

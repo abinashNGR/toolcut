@@ -168,4 +168,27 @@ with sync_playwright() as p:
    t.reload();assert 'Round 2 ' in t.inner_text('.questPanel small')
   assert not errors,errors
 
+  t.goto(url+'games/reaction-test/')
+  t.evaluate("window.fired=false;playClock.freeze(true);playClock.delay(()=>window.fired=true,50)")
+  t.wait_for_timeout(120);assert not t.evaluate('window.fired')
+  t.evaluate("playClock.freeze(false)");t.wait_for_function('window.fired')
+  t.goto(url+'tools/invoice-generator/')
+  t.fill('#discount5','10');t.fill('#gst5','18');t.get_by_text('Preview',exact=True).click()
+  assert '5416.20' in t.inner_text('output')
+  t.goto(url+'tools/spreadsheet-studio/')
+  t.get_by_label('A4',exact=True).fill('=MAX(A1:A3)');t.get_by_label('A4',exact=True).blur()
+  assert t.get_by_label('A4',exact=True).input_value()=='50'
+  t.select_option('#sort5','Descending');t.fill('#filter5','50')
+  assert t.locator('#sheet tr:visible').count()==3
+  t.goto(url+'tools/flow-map/');t.fill('textarea','<Flow><label>A</label></Flow>')
+  t.get_by_text('Compare Flow XML',exact=True).click()
+  t.fill('#nextFlow','<Flow><label>B</label></Flow>');t.get_by_text('Compare versions',exact=True).click()
+  assert 'Changed label' in t.inner_text('output')
+  t.goto(url+'tools/apex-review/');t.fill('textarea','update rows;')
+  t.get_by_text('Analyze governor usage',exact=True).click()
+  t.wait_for_function("document.querySelector('output').textContent.includes('DML · 1')")
+  t.goto(url);t.click('.start5 summary');t.fill('.start5 textarea','{"a":1}')
+  assert 'JSON Formatter' in t.inner_text('.start5')
+  assert t.evaluate('Object.entries(backupData().data).every(([k,v])=>validSetting(k,v))')
+  assert not errors,errors
   b.close()
