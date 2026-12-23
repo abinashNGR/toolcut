@@ -26,6 +26,26 @@ with sync_playwright() as p:
   def snapshot():
    return Image.open(io.BytesIO(t.screenshot(animations='disabled'))).convert('RGB')
   first=snapshot()
+  assert t.evaluate("getComputedStyle(document.querySelector('.card')).transitionDuration")=='0s'
+  t.set_viewport_size({'width':320,'height':720})
+  t.fill('#search','a');t.wait_for_selector('.more-results')
+  assert t.evaluate("document.documentElement.scrollWidth<=innerWidth")
+  assert t.locator('.jump').bounding_box()['height'] < 95
+  assert t.locator('article').count()==24
+  t.locator('.more-results').click()
+  assert t.locator('article').count()==48
+  t.fill('#search','pdf');t.press('#search','ArrowDown')
+  assert t.evaluate("document.activeElement.matches('.jump a')")
+  t.press('#search','Escape')
+  t.wait_for_selector('.launch')
+  t.get_by_role('button',name='Browse categories').click()
+  assert t.evaluate("document.getAnimations().length===0")
+  t.keyboard.press('Escape')
+  t.wait_for_selector('#sidebar',state='hidden')
+  t.emulate_media(reduced_motion='no-preference')
+  assert t.evaluate("getComputedStyle(document.querySelector('.card')).transitionDuration")!='0s'
+  t.emulate_media(reduced_motion='reduce')
+  t.set_viewport_size({'width':390,'height':844})
   t.fill('#search','json formater');t.press('#search','Enter')
   t.wait_for_url('**/tools/json-formatter/')
   t.fill('textarea','{"a":1}');t.get_by_role('button',name='Format',exact=True).click()
@@ -65,5 +85,32 @@ with sync_playwright() as p:
    if item=='log-timeline':assert '4 ms' in out
    if item=='deployment-manifest':ET.fromstring(out)
    assert t.evaluate("""Array.from(document.querySelectorAll('#work input,#work textarea,#work select')).every(el=>el.labels?.length||el.getAttribute('aria-label'))"""),item
+  def run_tool(name,value):
+   t.goto(url+'tools/'+name+'/');t.fill('textarea',value)
+   t.locator('#work .action').first.click()
+   return t.inner_text('output')
+  import csv,json
+  record={'info':{'name':'A, "quoted" value'},'ids':[1,2]}
+  fields=list(csv.reader(io.StringIO(run_tool('json-to-csv',json.dumps([record])))))
+  assert [json.loads(x) for x in fields[1]]==list(record.values())
+  rule='objects/Account/validationRules/Check_Name.validationRule-meta.xml'
+  manifest=run_tool('deployment-manifest',rule+'\n'+rule.replace('/','\\'))
+  assert manifest.count('Account.Check_Name')==1 and 'ValidationRule' in manifest and 'CustomObject' not in manifest
+  assert 'Unsupported' in run_tool('deployment-manifest','objects/Account/unknown/file.xml')
+  t.goto(url+'tools/scientific-calculator/')
+  for expr,expected in [('log10(100)','2'),('1 2 + 3','Invalid expression'),('-2^2','-4'),('2^3^2','512'),('2e-2 * 100','2')]:
+   t.fill('#expr',expr);t.locator('#work .action').first.click()
+   assert t.inner_text('output').split('.')[0]==expected,(expr,t.inner_text('output'))
+  t.goto(url+'tools/visual-soql-builder/')
+  t.get_by_text('Add filter',exact=True).click()
+  t.fill('#column0','Amount');t.select_option('#op0','LIKE');t.select_option('#kind0','Null')
+  t.get_by_text('Build',exact=True).click()
+  assert 'LIKE requires' in t.inner_text('output')
+  t.select_option('#op0','!=');t.get_by_text('Build',exact=True).click()
+  assert 'Amount != null' in t.inner_text('output')
+  t.goto(url+'tools/loan-comparison/')
+  for rate in ['0','0.00000000001']:
+   t.fill('#num1',rate);t.locator('#work .action').first.click()
+   assert '500000.00' in t.inner_text('output').splitlines()[0].replace(',','')
   assert not errors,errors
   b.close()

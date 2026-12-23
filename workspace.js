@@ -1,3 +1,17 @@
+function softReveal(el, scale = 1) {
+  if (!el?.animate || matchMedia("(prefers-reduced-motion: reduce)").matches)
+    return;
+  el.animate(
+    [
+      {
+        opacity: 0.56,
+        transform: scale === 1 ? "none" : "scale(" + scale + ")",
+      },
+      { opacity: 1, transform: "none" },
+    ],
+    { duration: 170, easing: "cubic-bezier(.2,.75,.3,1)" },
+  );
+}
 let toastTimer;
 function toast(text) {
   const el = $("#toast");
@@ -18,7 +32,10 @@ function startWorkspace() {
     save("list", list);
   };
   layout(read("list", false));
-  $("#view").onclick = () => layout(!document.body.classList.contains("list"));
+  $("#view").onclick = () => {
+    layout(!document.body.classList.contains("list"));
+    softReveal(main);
+  };
   drawer.innerHTML =
     '<div class="brand"><h2>ToolCut</h2><button aria-label="Close menu">×</button></div><a href="#dashboard">My dashboard</a><a href="salesforce/">Salesforce workspace</a><a href="#games">Games <b>' +
     games.length +
@@ -49,10 +66,16 @@ function startWorkspace() {
     '</div><p id="offline"></p>';
   const accent = (name) => {
     document.body.dataset.accent = name;
+    drawer
+      .querySelectorAll(".swatch")
+      .forEach((button) =>
+        button.setAttribute("aria-pressed", button.dataset.name === name),
+      );
     save("accent", name);
   };
   accent(read("accent", "Violet"));
   menu.onclick = () => {
+    drawer.setAttribute("aria-label", "Tool categories and settings");
     drawer.showModal();
     menu.setAttribute("aria-expanded", "true");
   };
@@ -146,6 +169,7 @@ function runAsync(fn) {
   return async (e) => {
     const btn = e.currentTarget;
     btn.disabled = true;
+    btn.setAttribute("aria-busy", "true");
     const out = $("output");
     out.textContent = "Working…";
     try {
@@ -154,6 +178,7 @@ function runAsync(fn) {
     } catch (err) {
       out.textContent = err.message || String(err);
     } finally {
+      btn.removeAttribute("aria-busy");
       btn.disabled = false;
     }
   };

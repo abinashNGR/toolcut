@@ -16,46 +16,51 @@ export function register(add) {
   };
   const tool = (name, desc, html, fn) =>
     add("Studio", name, desc, () =>
-      fileTask(html, "Create", () => fn(files())),
+      fileTask(html, "Create", (task) => fn(files(), task)),
     );
   const pdf = picker(".pdf");
   tool(
     "PDF to PowerPoint",
     "Create one image slide per page, up to 30 pages.",
     pdf,
-    async () => {
+    async ([file], { signal, progress }) => {
       await loadScript(cdn + "pptxgenjs@3.12.0/dist/pptxgen.bundle.js");
+      signal.throwIfAborted();
       return withPDF(async (doc) => {
         checkInput(doc.numPages <= 30, "Choose up to 30 pages.");
         const deck = new PptxGenJS();
         deck.layout = "LAYOUT_WIDE";
         for (let i = 1; i <= doc.numPages; i++) {
-          const c = await raster(await doc.getPage(i), 1.4),
+          signal.throwIfAborted();
+          const page = await doc.getPage(i),
+            c = await raster(page, 1.4),
             scale = Math.min(13.33 / c.width, 7.5 / c.height),
             w = c.width * scale,
             h = c.height * scale;
-          deck
-            .addSlide()
-            .addImage({
-              data: c.toDataURL("image/jpeg", 0.86),
-              x: (13.33 - w) / 2,
-              y: (7.5 - h) / 2,
-              w,
-              h,
-            });
+          deck.addSlide().addImage({
+            data: c.toDataURL("image/jpeg", 0.86),
+            x: (13.33 - w) / 2,
+            y: (7.5 - h) / 2,
+            w,
+            h,
+          });
+          c.width = c.height = 0;
+          page.cleanup();
+          progress(i, doc.numPages, "pages");
         }
         return [await deck.write({ outputType: "blob" }), "slides.pptx"];
-      });
+      }, file);
     },
   );
   tool(
     "Scanned PDF OCR",
     "Extract English text from up to ten scanned pages.",
     pdf,
-    async () =>
+    async ([file], { signal, progress }) =>
       withPDF(async (doc) => {
         checkInput(doc.numPages <= 10, "Split into batches of ten pages.");
         await loadScript(cdn + "tesseract.js@5.1.1/dist/tesseract.min.js");
+        signal.throwIfAborted();
         const worker = await Tesseract.createWorker("eng", 1, {
           workerPath: cdn + "tesseract.js@5.1.1/dist/worker.min.js",
           corePath: cdn + "tesseract.js-core@5.1.1",
@@ -64,16 +69,23 @@ export function register(add) {
         try {
           const rows = [];
           for (let n = 1; n <= doc.numPages; n++) {
-            rows.push(
-              (await worker.recognize(await raster(await doc.getPage(n), 2)))
-                .data.text,
-            );
+            signal.throwIfAborted();
+            const page = await doc.getPage(n),
+              canvas = await raster(page, 2);
+            try {
+              signal.throwIfAborted();
+              rows.push((await worker.recognize(canvas)).data.text);
+            } finally {
+              canvas.width = canvas.height = 0;
+              page.cleanup();
+            }
+            progress(n, doc.numPages, "pages");
           }
           return [new Blob([rows.join("\n\n")]), "scanned.txt"];
         } finally {
           await worker.terminate();
         }
-      }),
+      }, file),
   );
   async function office(file, word) {
     const Zip = await library("JSZip", "zip"),
@@ -99,13 +111,56 @@ export function register(add) {
     const table = zip.file("xl/sharedStrings.xml")
       ? tags(await xml("xl/sharedStrings.xml"), "si").map((t) => t.textContent)
       : [];
-    const rows = {};
+    const rows = Object.create(null);
     for (const cell of tags(await xml("xl/worksheets/sheet1.xml"), "c")) {
       const ref = cell.getAttribute("r"),
-        v = cell.textContent;
-      rows[ref] = cell.getAttribute("t") === "s" ? table[Number(v)] : v;
+        type = cell.getAttribute("t") || "n";
+      const formula = tags(cell, "f")[0],
+        v = tags(cell, "v")[0]?.textContent;
+      let value = v ?? null;
+      if (type === "s") {
+        checkInput(
+          v != null && /^\d+$/.test(v) && Number(v) < table.length,
+          "Invalid shared string at " + ref,
+        );
+        value = table[Number(v)];
+      }
+      if (type === "inlineStr")
+        value = tags(cell, "t")
+          .map((t) => t.textContent)
+          .join("");
+      const kind = ["inlineStr", "s", "str"].includes(type) ? "text" : type;
+      rows[ref] = JSON.stringify([
+        kind,
+        value,
+        formula?.textContent ?? null,
+        formula?.getAttribute("si") ?? null,
+      ]);
     }
     return rows;
+  }
+  function display(value, ext) {
+    if (value === undefined) return "—";
+    if (ext !== "xlsx") return value;
+    const [kind, stored, formula, shared] = JSON.parse(value);
+    const result =
+      stored === null
+        ? "no cached value"
+        : kind === "text"
+          ? JSON.stringify(stored)
+          : kind === "b"
+            ? stored === "1"
+              ? "TRUE"
+              : "FALSE"
+            : stored;
+    return formula === null
+      ? result
+      : "=" +
+          formula +
+          (shared === null ? "" : " [shared " + shared + "]") +
+          " (cached " +
+          result +
+          ")";
   }
   for (const [name, ext, desc] of [
     ["Compare PDFs", "pdf", "selectable text lines"],
@@ -138,9 +193,9 @@ export function register(add) {
                   (k) =>
                     (ext === "xlsx" ? k : Number(k) + 1) +
                     " · " +
-                    (a[k] ?? "—") +
+                    display(a[k], ext) +
                     " → " +
-                    (b[k] ?? "—"),
+                    display(b[k], ext),
                 )
                 .join("\n") || "No differences in extracted content."
             );
@@ -153,11 +208,20 @@ export function register(add) {
     "CSV Editor",
     "Load a CSV, edit cells and download a revised copy.",
     () => {
-      let rows = [];
+      let rows = [],
+        version = 0;
+      function clearSheet() {
+        version++;
+        rows = [];
+        sheet.replaceChildren();
+        saveCSV.disabled = true;
+      }
       setup(picker(".csv") + '<div id="sheet"></div>', {
         Load: runAsync(async () => {
-          await loadScript(cdn + "papaparse@5.5.3/papaparse.min.js");
+          clearSheet();
+          const ticket = version;
           const source = files()[0];
+          await loadScript(cdn + "papaparse@5.5.3/papaparse.min.js");
           checkInput(source.size <= 2000000, "Use a CSV up to 2 MB.");
           const parsed = Papa.parse(await source.text(), {
             delimiter: ",",
@@ -167,6 +231,9 @@ export function register(add) {
             !parsed.errors.length && parsed.data.flat().length <= 5000,
             "Use valid CSV up to 5000 cells.",
           );
+          if (ticket !== version || !sheet.isConnected)
+            return "Selection changed. Load again.";
+          checkInput(parsed.data.length, "Choose a non-empty CSV.");
           rows = parsed.data;
           const table = document.createElement("table");
           rows.forEach((row, i) => {
@@ -182,7 +249,8 @@ export function register(add) {
               tr.insertCell().append(el);
             });
           });
-          $("#sheet").replaceChildren(table);
+          sheet.replaceChildren(table);
+          saveCSV.disabled = false;
           return rows.length + " rows";
         }),
         "Export CSV": () => {
@@ -193,6 +261,13 @@ export function register(add) {
             );
           else show("Load a CSV first.");
         },
+      });
+      const sheet = $("#sheet"),
+        saveCSV = $("#work .action:last-child");
+      clearSheet();
+      $("#work input[type=file]").addEventListener("change", () => {
+        clearSheet();
+        show("Choose Load to edit this file.");
       });
     },
   );
@@ -289,13 +364,12 @@ export function register(add) {
           numeric("JPEG quality %", "quality", 82) +
           choice("Export", "destination", ["ZIP", "PDF"]),
         "Process",
-        async () => {
+        async ({ signal, progress }) => {
           const fs = files(),
             steps = stages.filter((x) => enabled.has(x)),
             width = integer("width", 1, 5000),
             quality = integer("quality", 1, 100) / 100,
-            toPDF = val("destination") === "PDF",
-            root = $(".flow");
+            toPDF = val("destination") === "PDF";
           checkInput(fs.length <= 20, "Choose up to 20 files.");
           const out = toPDF
             ? await (
@@ -304,12 +378,26 @@ export function register(add) {
             : new (await library("JSZip", "zip"))();
           let preview;
           for (const [i, f] of fs.entries()) {
-            if (!root.isConnected) throw Error("Cancelled");
+            signal.throwIfAborted();
             const im = await createImageBitmap(f);
-            let c = resize(im, im.width, im.height);
-            im.close();
+            let c;
+            try {
+              c = resize(
+                im,
+                im.width,
+                im.height,
+                0,
+                0,
+                im.width,
+                im.height,
+                true,
+              );
+            } finally {
+              im.close();
+            }
             let jpeg = false;
             for (const step of steps) {
+              signal.throwIfAborted();
               if (step === stagesByName[0]) {
                 await isolate(c);
                 jpeg = false;
@@ -319,6 +407,11 @@ export function register(add) {
                   c,
                   width,
                   Math.max(1, Math.round((c.height * width) / c.width)),
+                  0,
+                  0,
+                  c.width,
+                  c.height,
+                  true,
                 );
               if (step === "Compress JPEG") {
                 c = resize(c, c.width, c.height);
@@ -341,14 +434,12 @@ export function register(add) {
                 image = jpeg
                   ? await out.embedJpg(bytes)
                   : await out.embedPng(bytes);
-              out
-                .addPage([c.width, c.height])
-                .drawImage(image, {
-                  x: 0,
-                  y: 0,
-                  width: c.width,
-                  height: c.height,
-                });
+              out.addPage([c.width, c.height]).drawImage(image, {
+                x: 0,
+                y: 0,
+                width: c.width,
+                height: c.height,
+              });
             } else
               out.file(
                 i +
@@ -358,8 +449,21 @@ export function register(add) {
                   (jpeg ? ".jpg" : ".png"),
                 blob,
               );
-            if (i === 0) preview = c;
-            if (root.isConnected) show(i + 1 + " of " + fs.length);
+            if (i === 0) {
+              const scale = Math.min(1, 840 / Math.max(c.width, c.height));
+              preview = resize(
+                c,
+                Math.max(1, Math.round(c.width * scale)),
+                Math.max(1, Math.round(c.height * scale)),
+                0,
+                0,
+                c.width,
+                c.height,
+                true,
+              );
+            }
+            c.width = c.height = 0;
+            progress(i + 1, fs.length);
           }
           return toPDF
             ? [

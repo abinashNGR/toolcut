@@ -310,12 +310,26 @@ export function register(add, games) {
         fileTask(
           photoSource.replace('type="file"', 'type="file" multiple'),
           "Compress",
-          async () => {
+          async ({ signal, progress }) => {
             selectedFile();
-            const files = [...$("#work input").files],
-              Zip = await library("JSZip", "zip"),
+            const files = [...$("#work input").files];
+            checkInput(
+              files.length <= 100 &&
+                files.reduce((bytes, f) => bytes + f.size, 0) <=
+                  200 * 1024 * 1024,
+              "Choose up to 100 images, 200 MB combined.",
+            );
+            if (window.Worker && window.OffscreenCanvas) {
+              try {
+                return await compressBatch(files, signal, progress);
+              } catch (error) {
+                if (signal.aborted || !error.fallback) throw error;
+              }
+            }
+            const Zip = await library("JSZip", "zip"),
               zip = new Zip();
             for (const [i, file] of files.entries()) {
+              signal.throwIfAborted();
               const img = await createImageBitmap(file);
               try {
                 const scale = Math.min(
@@ -336,6 +350,7 @@ export function register(add, games) {
               } finally {
                 img.close();
               }
+              progress(i + 1, files.length);
             }
             return [await zip.generateAsync({ type: "blob" }), "photos.zip"];
           },
@@ -528,4 +543,39 @@ export async function pdfRows(doc) {
     "No selectable text found. Use PDF to JPG followed by Image to Text for scans.",
   );
   return rows;
+}
+
+function compressBatch(files, signal, progress) {
+  return new Promise((resolve, reject) => {
+    signal.throwIfAborted();
+    let worker;
+    const fallback = () =>
+      finish(
+        reject,
+        Object.assign(new Error("Worker unavailable"), { fallback: true }),
+      );
+    const abort = () => finish(reject, signal.reason);
+    function finish(done, value) {
+      worker?.terminate();
+      signal.removeEventListener("abort", abort);
+      done(value);
+    }
+    try {
+      worker = new Worker(new URL("compress-worker.js", document.baseURI));
+    } catch {
+      return fallback();
+    }
+    signal.addEventListener("abort", abort, { once: true });
+    worker.onerror = (e) => {
+      e.preventDefault();
+      fallback();
+    };
+    worker.onmessage = ({ data }) => {
+      if (data.fallback) return fallback();
+      if (data.error) return finish(reject, Error(data.error));
+      if (data.blob) return finish(resolve, [data.blob, "photos.zip"]);
+      progress(data.count, files.length);
+    };
+    worker.postMessage(files);
+  });
 }

@@ -73,5 +73,7 @@ with sync_playwright() as p:
  errors.remove(url+'games/obsolete-id/')
  visit('json-formatter');t.fill('textarea','{"a":7}');hit('Format');assert '"a": 7' in result()
  visit('chess','games');t.wait_for_function("document.querySelector('output').textContent.includes('White')")
+ visit('bulk-image-compressor')
+ assert t.evaluate("caches.match(new URL('compress-worker.js',document.baseURI)).then(Boolean)")
  t.context.set_offline(False)
  print('Phase 5 interactions and offline checks',errors);assert not errors,errors

@@ -36,6 +36,8 @@ with sync_playwright() as p:
   assert t.locator('#work').count(), (link,errors)
   assert t.locator('link[rel=canonical]').get_attribute('href').endswith('/toolcut/'+link)
   assert not t.evaluate('document.documentElement.scrollWidth>innerWidth'),link
+  unnamed=t.evaluate("""[...document.querySelectorAll('#work input,#work select,#work textarea,#work button')].filter(el=>el.getClientRects().length&&!el.textContent.trim()&&!el.labels?.length&&!el.getAttribute('aria-label')&&!el.getAttribute('aria-labelledby')&&!el.title).map(el=>el.outerHTML.slice(0,100))""")
+  assert not unnamed,(link,unnamed)
   if link.startswith('tools/') and t.evaluate("!['basic','utilities'].includes(itemById.get(document.body.dataset.page)[6])") and not t.locator('input[type=file]').count() and link not in ('tools/voice-recorder/','tools/screen-recorder/'):
    if t.locator('textarea').count(): t.fill('textarea','hello world')
    for e in t.locator('#work .action').all():

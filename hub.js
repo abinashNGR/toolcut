@@ -97,6 +97,16 @@ export function register(add, games) {
                 const i = row.querySelector("input").id.slice(6);
                 const value = val("value" + i),
                   type = val("kind" + i);
+                const op = val("op" + i);
+                checkInput(
+                  op !== "LIKE" || type === "String",
+                  "LIKE requires a string value.",
+                );
+                checkInput(
+                  !["Boolean", "Null"].includes(type) ||
+                    ["=", "!="].includes(op),
+                  "Use = or != for Boolean and Null values.",
+                );
                 if (type === "Date literal")
                   checkInput(
                     /^(TODAY|YESTERDAY|TOMORROW|(?:LAST|THIS|NEXT)_(?:WEEK|MONTH|QUARTER|YEAR)|(?:LAST|NEXT)_N_(?:DAYS|WEEKS|MONTHS|QUARTERS|YEARS):[1-9]\d*)$/i.test(

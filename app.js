@@ -30,6 +30,7 @@ let favorites = read("favorites", []),
   recent = read("recent", []);
 function theme(dark) {
   document.body.classList.toggle("dark", dark);
+  $("#theme").setAttribute("aria-pressed", dark);
   $("#theme").innerHTML = icon(dark ? "sun" : "moon");
   save("dark", dark);
 }
@@ -79,20 +80,19 @@ function cleanHistory(key, list) {
   if (!Array.isArray(list) || list.length !== next.length) save(key, next);
   return next;
 }
+function cardMarkup(item) {
+  const [name, desc, id, tone] = item,
+    game = games.includes(item);
+  return `<article class="card ${game ? "play" : ""}" style="--tone:${tone}">
+ ${game ? gameArt(item) : '<div class="icon" style="color:' + tone + '">' + icon(id) + "</div>"}
+ <strong><a href="${hrefFor(item)}">${name}</a></strong><small>${desc}</small>
+ <button class="save" data-id="${slug(item)}" aria-label="Favorite ${name}" aria-pressed="${favorites.includes(slug(item))}">${icon("bookmark")}</button></article>`;
+}
 function cards(title, list, symbol, link = "") {
   main.insertAdjacentHTML(
     "beforeend",
     `<div class="heading"><h2>${icon(symbol)}${title}</h2>${link ? `<a class="all" href="#${link}">View all ${link === "tools/Salesforce" ? "Salesforce tools" : link} ${icon("arrow")}</a>` : ""}</div>
- <div class="grid">${list
-   .map((item) => {
-     const [name, desc, id, tone] = item,
-       game = games.includes(item);
-     return `<article class="card ${game ? "play" : ""}" style="--tone:${tone}">
- ${game ? gameArt(item) : '<div class="icon" style="color:' + tone + '">' + icon(id) + "</div>"}
- <strong><a href="${hrefFor(item)}">${name}</a></strong><small>${desc}</small>
- <button class="save" data-id="${slug(item)}" aria-label="Favorite ${name}" aria-pressed="${favorites.includes(slug(item))}">${icon("bookmark")}</button></article>`;
-   })
-   .join("")}</div>`,
+ <div class="grid">${list.map(cardMarkup).join("")}</div>`,
   );
   if (!list.length)
     main.insertAdjacentHTML(
@@ -107,6 +107,7 @@ main.addEventListener("click", (e) => {
   favorites = favorites.includes(id)
     ? favorites.filter((x) => x !== id)
     : [...favorites, id];
+  softReveal(btn.querySelector("svg"), 0.7);
   if (save("favorites", favorites))
     toast(
       favorites.includes(id) ? "Saved to favorites" : "Removed from favorites",
@@ -132,7 +133,9 @@ const localOnly = new Set([
   "carrom-pocket",
 ]);
 const multiplayer = (x) => shared.has(slug(x)) || localOnly.has(slug(x));
+let searchTimer;
 function render() {
+  clearTimeout(searchTimer);
   cleanup();
   cleanup = () => {};
   main.replaceChildren();
@@ -162,7 +165,36 @@ function render() {
   $("#hero").hidden = !!item;
   if (q) {
     const matches = rankItems(q);
-    cards("Search results", matches, "search");
+    const batch = 24;
+    let visible = Math.min(batch, matches.length);
+    cards("Search results", matches.slice(0, visible), "search");
+    const grid = main.querySelector(".grid");
+    const count = document.createElement("span");
+    count.className = "match-count";
+    count.setAttribute("role", "status");
+    count.textContent =
+      matches.length + " " + (matches.length === 1 ? "match" : "matches");
+    main.querySelector(".heading").append(count);
+    if (visible < matches.length) {
+      const more = document.createElement("button");
+      more.className = "more-results";
+      const label = () =>
+        (more.textContent =
+          "Show " + Math.min(batch, matches.length - visible) + " more");
+      label();
+      more.onclick = () => {
+        const next = matches.slice(visible, visible + batch);
+        const first = visible;
+        grid.insertAdjacentHTML("beforeend", next.map(cardMarkup).join(""));
+        visible += next.length;
+        count.textContent = visible + " of " + matches.length + " matches";
+        if (more.matches(":focus-visible") || visible === matches.length)
+          grid.children[first].querySelector("a").focus();
+        if (visible === matches.length) more.remove();
+        else label();
+      };
+      main.append(more);
+    }
     if (matches.length) {
       const strip = document.createElement("div");
       strip.className = "jump";
@@ -393,7 +425,13 @@ function render() {
       "clock",
     );
 }
-search.oninput = render;
+search.oninput = (event) => {
+  clearTimeout(searchTimer);
+  if (event.isComposing) return;
+  if (!search.value.trim()) return render();
+  searchTimer = setTimeout(render, 85);
+};
+search.oncompositionend = () => search.oninput({ isComposing: false });
 document.querySelector("header").addEventListener("click", (e) => {
   if (e.target.closest("a") && search.value) {
     search.value = "";
@@ -404,6 +442,7 @@ window.onhashchange = () => {
   search.value = "";
   render();
   window.scrollTo(0, 0);
+  softReveal(main);
 };
 document.addEventListener("keydown", (e) => {
   if (
@@ -422,7 +461,21 @@ document.addEventListener("keydown", (e) => {
     search.focus();
     search.select();
   }
-  if (e.key === "Enter" && e.target === search) $(".card a")?.click();
+  if (e.target === search && !e.isComposing) {
+    if (e.key === "Enter" && search.value.trim()) {
+      e.preventDefault();
+      render();
+      main.querySelector(".card a")?.click();
+    } else if (e.key === "Escape" && search.value) {
+      e.preventDefault();
+      search.value = "";
+      render();
+    } else if (e.key === "ArrowDown" && search.value.trim()) {
+      e.preventDefault();
+      render();
+      main.querySelector(".jump a")?.focus();
+    }
+  }
 });
 const show = (value) => ($("output").textContent = value);
 function setup(html, actions = {}) {

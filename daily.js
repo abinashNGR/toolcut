@@ -642,11 +642,13 @@ function ledger(key, label, currency) {
   paint();
 }
 function evaluateMath(s) {
-  const tokens = s.replace(/\s+/g, "").match(/\d*\.?\d+|[a-z]+|./gi) || [];
+  checkInput(s.length<=4096,"Use an expression up to 4096 characters.");
+  const tokens = s.toLowerCase().match(/(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?|[a-z]+\d*|\S/g) || [];
   let i = 0;
   function primary() {
     const t = tokens[i++];
     if (t === "-") return -power();
+    if (t === "+") return power();
     if (t === "pi") return Math.PI;
     if (t === "e") return Math.E;
     if (t === "(") {
@@ -687,7 +689,7 @@ function evaluateMath(s) {
     return v;
   }
   const n = sum();
-  checkInput(i === tokens.length && Number.isFinite(n), "Invalid expression.");
+  checkInput(i === tokens.length && Number.isFinite(n), "Invalid expression. Check operators and parentheses.");
   return Number(n.toPrecision(12));
 }
 

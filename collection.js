@@ -290,7 +290,7 @@ function registerCollection() {
       ]
         .map((row) =>
           row
-            .map((v) => '"' + String(v ?? "").replaceAll('"', '""') + '"')
+            .map((v) => '"' + (v && typeof v === "object" ? JSON.stringify(v) : String(v ?? "")).replaceAll('"', '""') + '"')
             .join(","),
         )
         .join("\n");

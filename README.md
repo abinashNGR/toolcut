@@ -66,3 +66,13 @@ SOQL Playground is a local sample query interpreter. Apex Loop Practice simulate
 Game records, pins, recent items and boards stay in this browser. The dashboard shows the best scores from the last 200 new arcade rounds. UTC daily streaks count positive scores on the featured game. Use the dashboard for recent history and shortcut settings.
 
 Run python tests/release.py with FFmpeg installed for real file round trips and simulated recording sources. Install Playwright engines with python -m playwright install --with-deps chromium firefox webkit. Run ENGINES=chromium,firefox,webkit python tests/browsers.py for the cross-browser subset. It checks search, visual stability across reloads, basic form labeling, dashboard controls, the new games and the additional planning and developer tools. The full catalog scan and media suites run in Chromium.
+
+## ToolCut 3.2 stability release
+
+Search refreshes after 85 ms and shows up to 24 matches per batch. Enter opens the best match immediately, Down focuses the suggestions and Escape clears the query. The site follows the device's reduced motion setting for interface effects.
+
+Bulk Image Compressor processes up to 100 images and 200 MB combined, one bitmap at a time. It uses a worker for encoding and ZIP creation when supported, with a main-thread fallback. Cancel terminates the compression worker. In other workflows an active codec can finish before processing stops. Previously used versions of selected scripts can be cached for offline use. OCR and portrait models may still need a network connection.
+
+Excel comparison uses the first worksheet file and compares cell types, cached values and formulas separately. It does not recalculate workbooks. Selecting a new CSV clears the old editor, so export edits before changing files. JSON to CSV serializes nested arrays and objects as JSON inside a quoted cell. JPEG exports flatten transparency onto white. Use PNG output by turning off JPEG compression in Image Workflow to keep alpha.
+
+The regression suite includes checks for invalid imports, image transparency, spreadsheet formula comparisons, batch cancellation, parser and calculator edge cases, Salesforce metadata paths, keyboard search, motion preferences and visible control labels.

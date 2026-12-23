@@ -43,7 +43,7 @@ export function register(add) {
   const emi = (p, r, n) => {
     months(n);
     r /= 1200;
-    return r ? (p * r) / (1 - (1 + r) ** -n) : p / n;
+    return r ? (p * r) / -Math.expm1(-n * Math.log1p(r)) : p / n;
   };
   calculator(
     "Loan Comparison",

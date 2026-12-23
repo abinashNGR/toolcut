@@ -89,5 +89,35 @@ with sync_playwright() as p:
   visit('csv-editor');upload(csv);hit('Load');t.locator('#sheet input').last.fill('3')
   with t.expect_download() as d:hit('Export CSV')
   assert '1,3' in d.value.path().read_text()
+  invalid=tmp/'bad.csv';invalid.write_text('name,value\n"unclosed,4')
+  upload(invalid)
+  export=t.get_by_role('button',name='Export CSV',exact=True)
+  assert export.is_disabled() and not t.locator('#sheet input').count()
+  hit('Load');t.wait_for_function("document.querySelector('output').textContent.includes('valid CSV')")
+  assert export.is_disabled() and not t.locator('#sheet input').count()
+  upload(csv);hit('Load');t.wait_for_selector('#sheet input');assert export.is_enabled()
+  a,b=tmp/'formula.xlsx',tmp/'constant.xlsx'
+  for path,cell in [(a,'<f>2</f><v>2</v>'),(b,'<v>22</v>')]:
+   with zipfile.ZipFile(path,'w') as z:
+    z.writestr('xl/worksheets/sheet1.xml','<worksheet><sheetData><row><c r="A1">'+cell+'</c></row></sheetData></worksheet>')
+  visit('compare-excel');upload([a,b]);hit('Compare')
+  t.wait_for_function("!document.querySelector('#work .action').disabled")
+  assert 'A1' in result() and 'cached 2' in result() and '→ 22' in result(),result()
+  import io
+  alpha=tmp/'alpha.png';Image.new('RGBA',(400,240),(30,60,90,0)).save(alpha)
+  visit('image-workflow');upload(alpha);t.get_by_label('Compress JPEG').uncheck()
+  t.fill('#width','200');hit('Process')
+  with zipfile.ZipFile(download()) as z:
+   processed=Image.open(io.BytesIO(z.read(z.namelist()[0])))
+   assert processed.size==(200,120) and processed.convert('RGBA').getpixel((0,0))[3]==0
+  upload(im);assert not t.locator('#result a').count()
+  visit('bulk-image-compressor')
+  upload([im]*25)
+  t.evaluate("""() => {document.querySelector('#work .action').click();document.querySelector('#result button').click()}""")
+  assert not t.locator('#result a, #result progress').count()
+  upload([im]*8);hit('Compress')
+  with zipfile.ZipFile(download()) as z:
+   assert len(z.namelist())==8
+   for key in z.namelist():Image.open(io.BytesIO(z.read(key))).verify()
   assert not errors,errors
 

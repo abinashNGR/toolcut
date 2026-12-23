@@ -206,7 +206,7 @@ import { createHash } from "node:crypto";
 const assets = [...template.matchAll(/<script defer src="([^"]+)"/g)].map(
   (match) => match[1],
 );
-assets.push("arena.js", ...units.map((x) => x + ".js"));
+assets.push("compress-worker.js", "arena.js", ...units.map((x) => x + ".js"));
 const hash = createHash("sha256");
 for (const path of [
   "index.html",

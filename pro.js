@@ -197,24 +197,42 @@ export function register(add) {
     "classes/Loan.cls\nobjects/Account/fields/Score__c.field-meta.xml\nlwc/loanPanel/loanPanel.js",
     (s) => {
       const groups = new Map();
-      for (const path of s.split(/\r?\n/).filter(Boolean)) {
-        const m = path.match(
-          /(?:^|\/)(classes|triggers|lwc|aura|flows|permissionsets|objects)\/([\w-]+)(?:\/fields\/([\w-]+))?(?=\.|\/|$)/,
-        );
-        checkInput(m, "Unsupported path " + path);
-        const type = m[3]
-          ? "CustomField"
-          : {
-              classes: "ApexClass",
-              triggers: "ApexTrigger",
-              lwc: "LightningComponentBundle",
-              aura: "AuraDefinitionBundle",
-              flows: "Flow",
-              permissionsets: "PermissionSet",
-              objects: "CustomObject",
-            }[m[1]];
+      const rules = [
+        [/(?:^|\/)classes\/(\w+)\.cls(?:-meta\.xml)?$/, "ApexClass"],
+        [/(?:^|\/)triggers\/(\w+)\.trigger(?:-meta\.xml)?$/, "ApexTrigger"],
+        [/(?:^|\/)lwc\/([\w-]+)(?:\/[\w.-]+)?$/, "LightningComponentBundle"],
+        [/(?:^|\/)aura\/([\w-]+)(?:\/[\w.-]+)?$/, "AuraDefinitionBundle"],
+        [/(?:^|\/)flows\/(\w+)\.flow-meta\.xml$/, "Flow"],
+        [
+          /(?:^|\/)permissionsets\/(\w+)\.permissionset-meta\.xml$/,
+          "PermissionSet",
+        ],
+        [/(?:^|\/)objects\/(\w+)\/\1\.object-meta\.xml$/, "CustomObject"],
+        [
+          /(?:^|\/)objects\/(\w+)\/fields\/(\w+)\.field-meta\.xml$/,
+          "CustomField",
+        ],
+        [
+          /(?:^|\/)objects\/(\w+)\/validationRules\/(\w+)\.validationRule-meta\.xml$/,
+          "ValidationRule",
+        ],
+        [
+          /(?:^|\/)objects\/(\w+)\/recordTypes\/(\w+)\.recordType-meta\.xml$/,
+          "RecordType",
+        ],
+        [
+          /(?:^|\/)objects\/(\w+)\/listViews\/(\w+)\.listView-meta\.xml$/,
+          "ListView",
+        ],
+      ];
+      for (const raw of s.split(/\r?\n/)) {
+        const path = raw.trim().replaceAll("\\", "/");
+        if (!path) continue;
+        const rule = rules.find(([pattern]) => pattern.test(path));
+        checkInput(rule, "Unsupported metadata path: " + path);
+        const [pattern, type] = rule;
         if (!groups.has(type)) groups.set(type, new Set());
-        groups.get(type).add(m[2] + (m[3] ? "." + m[3] : ""));
+        groups.get(type).add(path.match(pattern).slice(1).join("."));
       }
       return (
         '<Package xmlns="http://soap.sforce.com/2006/04/metadata">\n' +

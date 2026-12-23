@@ -57,23 +57,53 @@ function library(name, src) {
 }
 function fileTask(html, label, fn) {
   let url,
+    controller,
     active = true;
+  const resetURL = () => {
+    if (url) URL.revokeObjectURL(url);
+    url = null;
+  };
+  function invalidate() {
+    controller?.abort();
+    resetURL();
+    if (active) {
+      $("#result").replaceChildren();
+      show("");
+    }
+  }
   setup(html + '<div id="result"></div>', {
     [label]: async (e) => {
       const btn = e.currentTarget,
         result = $("#result");
+      invalidate();
+      controller = new AbortController();
+      const { signal } = controller;
       btn.disabled = true;
-      result.replaceChildren();
+      btn.setAttribute("aria-busy", "true");
       result.innerHTML =
         '<progress aria-label="Processing"></progress> <button>Cancel</button>';
       result.querySelector("button").onclick = render;
+      const progress = (current, total, unit = "files") => {
+        signal.throwIfAborted();
+        const meter = result.querySelector("progress");
+        meter.max = total;
+        meter.value = current;
+        show(
+          current +
+            " of " +
+            total +
+            " " +
+            unit +
+            (current === total ? " · Finishing…" : ""),
+        );
+      };
       const bytes = Array.from($("#work").querySelectorAll("input[type=file]"))
         .flatMap((el) => Array.from(el.files))
         .reduce((n, f) => n + f.size, 0);
       show("Processing…");
       try {
-        const [blob, name, preview] = await fn();
-        if (!active) return;
+        const [blob, name, preview] = await fn({ signal, progress });
+        if (!active || signal.aborted) return;
         if (!blob) throw Error("Unable to create the file.");
         if (url) URL.revokeObjectURL(url);
         const a = document.createElement("a");
@@ -102,16 +132,20 @@ function fileTask(html, label, fn) {
             " KB",
         );
       } catch (err) {
-        if (active) result.replaceChildren();
-        if (active) show(err.message || "Unable to open file.");
+        if (!active || signal.aborted) return;
+        result.replaceChildren();
+        show(err.message || "Unable to open file.");
       } finally {
+        btn.removeAttribute("aria-busy");
         btn.disabled = false;
       }
     },
   });
+  for (const field of $("#work").querySelectorAll("input[type=file]"))
+    field.addEventListener("change", invalidate);
   cleanup = () => {
     active = false;
-    if (url) URL.revokeObjectURL(url);
+    invalidate();
   };
 }
 const canvasBlob = (c, type = "image/png") =>
@@ -124,6 +158,7 @@ function resize(
   y = 0,
   width = image.width,
   height = image.height,
+  preserveAlpha = false,
 ) {
   if (
     ![w, h].every((n) => Number.isInteger(n) && n > 0 && n <= 12000) ||
@@ -134,8 +169,10 @@ function resize(
   c.width = w;
   c.height = h;
   const ctx = c.getContext("2d");
-  ctx.fillStyle = "#fff";
-  ctx.fillRect(0, 0, w, h);
+  if (!preserveAlpha) {
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, w, h);
+  }
   ctx.drawImage(image, x, y, width, height, 0, 0, w, h);
   return c;
 }
