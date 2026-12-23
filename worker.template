@@ -1,6 +1,6 @@
 const cacheName='toolcut-__VERSION__';
 const routes=__ROUTES__;
-const shell=['./','./directory/','./salesforce/','style.css','workspace.css','favicon.svg','studio.svg','site.webmanifest','app192.png','app512.png','vendor/chess.js','vendor/pdf-lib.min.js','vendor/qrcode.js','vendor/zip.js',__SCRIPTS__];
+const shell=['./','./directory/','./salesforce/','style.css','workspace.css','four.css','favicon.svg','studio.svg','site.webmanifest','app192.png','app512.png','vendor/chess.js','vendor/pdf-lib.min.js','vendor/qrcode.js','vendor/zip.js',__SCRIPTS__];
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const cache=await caches.open(cacheName);
  await cache.addAll(shell.map(x=>new Request(new URL(x,self.registration.scope),{cache:'reload'})));

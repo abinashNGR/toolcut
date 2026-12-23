@@ -389,50 +389,7 @@ export function register(add, games) {
     transform(
       "Apex Formatter",
       "Indent Apex blocks while ignoring braces in strings and comments.",
-      (s) => {
-        let n = 0,
-          comment = false;
-        return s
-          .split("\n")
-          .map((line) => {
-            let code = "";
-            for (let i = 0; i < line.length; i++) {
-              if (comment) {
-                if (line.startsWith("*/", i)) {
-                  comment = false;
-                  i++;
-                }
-                continue;
-              }
-              if (line.startsWith("//", i)) break;
-              if (line.startsWith("/*", i)) {
-                comment = true;
-                i++;
-                continue;
-              }
-              if (line[i] === "'") {
-                while (++i < line.length) {
-                  if (line[i] === "\\") i++;
-                  else if (line[i] === "'") break;
-                }
-                continue;
-              }
-              code += line[i];
-            }
-            const result =
-              "    ".repeat(
-                Math.max(0, n - Number(code.trim().startsWith("}"))),
-              ) + line.trim();
-            n = Math.max(
-              0,
-              n +
-                (code.match(/{/g) || []).length -
-                (code.match(/}/g) || []).length,
-            );
-            return result;
-          })
-          .join("\n");
-      },
+      formatApex,
     );
     sf(
       "Record URL Builder",
@@ -625,3 +582,48 @@ export function bulkData(name, data, api, escape) {
     "\n};\ninsert records;"
   );
 }
+
+export function formatApex(s) {
+        let n = 0,
+          comment = false;
+        return s
+          .split("\n")
+          .map((line) => {
+            let code = "";
+            for (let i = 0; i < line.length; i++) {
+              if (comment) {
+                if (line.startsWith("*/", i)) {
+                  comment = false;
+                  i++;
+                }
+                continue;
+              }
+              if (line.startsWith("//", i)) break;
+              if (line.startsWith("/*", i)) {
+                comment = true;
+                i++;
+                continue;
+              }
+              if (line[i] === "'") {
+                while (++i < line.length) {
+                  if (line[i] === "\\") i++;
+                  else if (line[i] === "'") break;
+                }
+                continue;
+              }
+              code += line[i];
+            }
+            const result =
+              "    ".repeat(
+                Math.max(0, n - Number(code.trim().startsWith("}"))),
+              ) + line.trim();
+            n = Math.max(
+              0,
+              n +
+                (code.match(/{/g) || []).length -
+                (code.match(/}/g) || []).length,
+            );
+            return result;
+          })
+          .join("\n");
+      }

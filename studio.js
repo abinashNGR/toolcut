@@ -293,24 +293,6 @@ export function register(add) {
         }),
       }),
   );
-  async function isolate(c) {
-    const base = cdn + "@mediapipe/selfie_segmentation@0.1.1675465747/";
-    await loadScript(base + "selfie_segmentation.js");
-    const model = new SelfieSegmentation({ locateFile: (f) => base + f });
-    model.setOptions({ modelSelection: 0 });
-    model.onResults((r) => {
-      const g = c.getContext("2d");
-      g.save();
-      g.globalCompositeOperation = "destination-in";
-      g.drawImage(r.segmentationMask, 0, 0, c.width, c.height);
-      g.restore();
-    });
-    try {
-      await model.send({ image: c });
-    } finally {
-      await model.close();
-    }
-  }
   const color = field("Background", "back", "#c0e7ff", "color");
   tool(
     "Background Replacement",
@@ -514,3 +496,22 @@ export function register(add) {
     },
   );
 }
+
+export async function isolate(c) {
+    const base = cdn + "@mediapipe/selfie_segmentation@0.1.1675465747/";
+    await loadScript(base + "selfie_segmentation.js");
+    const model = new SelfieSegmentation({ locateFile: (f) => base + f });
+    model.setOptions({ modelSelection: 0 });
+    model.onResults((r) => {
+      const g = c.getContext("2d");
+      g.save();
+      g.globalCompositeOperation = "destination-in";
+      g.drawImage(r.segmentationMask, 0, 0, c.width, c.height);
+      g.restore();
+    });
+    try {
+      await model.send({ image: c });
+    } finally {
+      await model.close();
+    }
+  }

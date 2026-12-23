@@ -1,0 +1,88 @@
+header{background:color-mix(in srgb,var(--paper) 90%,transparent);backdrop-filter:blur(18px) saturate(145%)}
+.landing .intro{background:radial-gradient(ellipse at 89% 100%,#b7f2e1,transparent 44%),linear-gradient(120deg,#ede9ff,#ebf2ff)}
+.quick,.benchHead,.benchTabs,#benchTools,.benchHead>div,.editorBar,.flowStep,.gameHero,.questChoices,.v4row{display:flex;flex-wrap:wrap;align-items:center;gap:9px}
+.quick{margin:20px 0;justify-content:center}
+.quick a,.toDesk,.gameHero a,.bench button,.bench select,.v4 button,.v4row button,.flowStep button,.questChoices button{border-radius:11px;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:10px 14px;font:600 14px/1.3 system-ui;cursor:pointer;max-width:100%}
+.quick a:first-child,.toDesk,#openTool,.bench [aria-pressed=true],.questChoices button,.flowStep.current{background:var(--purple);color:var(--paper);border-color:transparent}
+.bench small,.gameHero small{font-size:11px;font-weight:700;letter-spacing:.12em}
+.benchHead>div{margin-right:auto;display:block}
+.bench h1,.gameHero h1{margin:3px 0;font-size:clamp(24px,3vw,36px);letter-spacing:-.05em}
+.inBench main.wrap{width:96%;max-width:1680px;margin-top:24px}
+.benchTabs{flex-wrap:nowrap;overflow:auto;padding:5px 3px;margin:15px 0 6px}
+.benchTabs span{flex:none;display:flex;align-items:center;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+.benchTabs button{border:0}
+.benchTabs span button+button{padding-inline:9px}
+.bench button:hover:not(:disabled),.quick a:hover,.v4 button:hover,.flowStep button:hover{border-color:var(--purple);box-shadow:0 2px 12px #43398816}
+.bench button:disabled{opacity:.55;cursor:not-allowed}
+#benchTools{padding:5px 0 14px}
+#benchTools label{margin-left:auto;font-size:14px}
+.panes{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.panes.dual{grid-template-columns:repeat(2,minmax(0,1fr))}
+.slot{height:max(530px,calc(100dvh - 305px));background:var(--paper);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.slot.current{border-color:color-mix(in srgb,var(--purple) 55%,var(--line))}
+.slot iframe{border:0;width:100%;height:100%}
+.loading{background:linear-gradient(110deg,var(--paper) 25%,var(--hero),var(--paper) 75%);background-size:240% 100%}
+.loading iframe{opacity:0}
+.focused :is(header,footer,.benchHead>div),.embedded :is(header,footer,#hero,.panel>.all,.expand),.embedded main>:not(.panel){display:none!important}
+.focused .slot{height:calc(100dvh - 200px)}
+.embedded main.wrap{width:100%;padding:0;margin:0}
+.embedded .panel{border:0;box-shadow:none;padding:17px;max-width:none}
+.embedded .split{grid-template-columns:minmax(0,1fr)}
+.bench dialog{width:min(94vw,540px);max-height:80dvh;color:var(--ink);background:var(--paper);border:1px solid var(--line);padding:20px;border-radius:20px}
+.bench dialog::backdrop{background:#17143377;backdrop-filter:blur(4px)}
+.bench dialog div{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.bench dialog input{border-radius:10px;color:var(--ink);background:var(--bg);border:1px solid var(--line);padding:12px;margin:12px 0;width:100%}
+.bench dialog section{max-height:46vh;overflow:auto;padding:4px}
+.bench dialog section button{display:block;width:100%;text-align:left;margin-block:3px;overflow-wrap:anywhere}
+.bench dialog section button+button{width:auto}
+.gameHero{flex-direction:column;align-items:flex-start;padding:28px;border-radius:24px;background:radial-gradient(circle at 85% 10%,#7956df,transparent 40%),linear-gradient(115deg,#161833,#343171);color:white;margin:12px auto}
+.gameHero p,.gameHero small{color:#e0defb;margin:0 0 8px}
+.gameHero a{color:#28215a;background:white}
+.v4,.flowStep,.questPanel{border:1px solid var(--line);border-radius:14px;padding:14px;margin-block:12px;overflow-wrap:anywhere;max-width:100%}
+.v4 canvas,.questPanel canvas{display:block;max-width:100%;height:auto;touch-action:none;border-radius:9px}
+.v4 video{max-width:100%;max-height:50vh}
+.v4 pre,.v4 [contenteditable]{white-space:pre-wrap;overflow:auto;max-height:480px;padding:16px;background:var(--bg);border-radius:12px}
+.v4 [contenteditable]{min-height:220px}
+.v4 table{border-collapse:collapse}
+.v4 td,.v4 th{border:1px solid var(--line);padding:3px}
+.v4 table input{min-width:94px}
+.v4 h2,.questPanel h2{font-size:1.25rem;margin-block:14px}
+.v4 .node{background:var(--hero);border-radius:12px;padding:12px;margin:6px;display:inline-block}
+.flowStep{cursor:grab}.flowStep strong{margin:0 auto 0 0;font-size:15px}
+.flowStep.done{border-left:5px solid #24aa84}
+.flowStep.failed{border-left:5px solid #d53d57}
+.questPanel{text-align:center;padding:26px;background:linear-gradient(125deg,var(--hero),var(--paper))}
+.questChoices{justify-content:center}
+.questChoices button{min-width:90px;font-size:17px;min-height:48px}
+.questPanel progress{max-width:100%;accent-color:var(--purple)}
+.editorBar{margin-block:10px}
+.v4 :is(input,select,textarea){min-width:0;max-width:100%}
+.v4 mark{background:var(--hero);color:var(--purple)}
+.panel:has(.v4) .split{display:block}
+.panel:has(.v4) .split output:empty{display:none}
+.panel:has(.v4) .split output{min-height:0;margin-top:10px}
+@keyframes sweep{to{background-position:-240% 0}}
+@keyframes bob{50%{transform:translateY(-3px) rotate(-2deg)}}
+@media(prefers-reduced-motion:no-preference){
+.loading{animation:sweep 1.6s linear infinite}
+@media(hover:hover){.play:hover .preview{animation:bob 1.4s ease-in-out infinite}}
+.bench dialog[open],.questPanel h2,.gameHero{animation:surface-in .18s ease-out}
+.slot iframe,.quick a,.bench button,.questChoices button{transition:opacity .16s ease,background-color .16s,border-color .16s,transform .16s}
+.questChoices button:active{transform:scale(.95)}
+}
+@media(max-width:820px){
+.panes.dual{grid-template-columns:minmax(0,1fr)}
+.dual .slot{height:50dvh;min-height:310px}
+body:not(.embedded,.focused){padding-bottom:calc(67px + env(safe-area-inset-bottom))}
+header{backdrop-filter:none;background:var(--paper)}
+header .bar nav{display:flex;position:fixed;left:0;bottom:0;right:0;z-index:6;width:100%;height:auto;padding:6px 5px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;gap:0;border-top:1px solid var(--line);background:var(--paper)}
+header .bar nav a{display:flex;justify-content:center;border:0;padding:10px 3px;font-size:clamp(11px,2.8vw,14px);min-height:43px;border-radius:10px}
+header .bar nav a.active{background:var(--hero);color:var(--purple)}
+#toast.on{bottom:86px}
+html{scroll-padding-bottom:75px;scroll-padding-top:72px}
+.benchHead>div{width:100%}
+#benchTools label{margin:0}
+.bench button,.bench select,.quick a,.v4 button{padding:10px;font-size:13px}
+.quick{justify-content:flex-start}
+}
+

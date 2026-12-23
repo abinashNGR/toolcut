@@ -1,0 +1,134 @@
+function workbench(){
+ const shelf=document.createElement('section')
+ shelf.className='bench'
+ shelf.innerHTML='<div class="benchHead"><div><small>TOOLCUT / WORKSPACE</small><h1>My workspace</h1></div><button id="openTool">＋ Add tool</button><button id="splitView">Split view</button><button id="focusView">Focus</button><button id="brOptions">Sessions</button></div><div class="benchTabs" aria-label="Open tools"></div><div id="benchTools"><button id="send">Send result →</button><select id="destinationTab" aria-label="Destination tool"></select><label><input type="checkbox" id="persist"> Save text drafts on this device</label></div><div class="panes"></div><dialog class="palette"><div><h2>Open a tool</h2><button aria-label="Close tool picker">×</button></div><input type="search" aria-label="Find tool" placeholder="Search 300 tools"><section></section></dialog><dialog class="sessions"><div><h2>Sessions & collections</h2><button aria-label="Close sessions">×</button></div><p>Save sets of tools. Files and results stay in the current tabs. Drafts include plain text areas only, up to 50,000 characters each. Avoid saving sensitive information.</p><input placeholder="Collection name" aria-label="Collection name"><button id="collect">Save collection</button><section></section><button id="clearBench">Clear session history and drafts</button></dialog>'
+ main.append(shelf)
+ const panes=$('.panes'),tabs=[],bar=$('.benchTabs'),choice=$('#destinationTab'),picker=$('.palette'),options=$('.sessions'),query=picker.querySelector('input'),persist=$('#persist')
+ let selected,other,split=false,timer,closed=false
+ const valid=id=>tools.includes(itemById.get(id))
+ const clean=ids=>Array.isArray(ids)?[...new Set(ids.filter(valid))].slice(0,8):[]
+ const sets=read('benchSets',[]).filter(a=>a&&typeof a.title==='string'&&clean(a.ids).length)
+ let old=read('benchHistory',[]).map(clean).filter(x=>x.length)
+ persist.checked=read('benchConsent',false)===true
+ function button(title,fn){const b=document.createElement('button');b.textContent=title;b.onclick=fn;return b}
+ function inside(t){return t?.frame.contentDocument}
+ function saveDraft(t){
+ if(!persist.checked||!t.ready)return
+ const el=inside(t)?.querySelector('#work textarea:not([readonly])')
+ if(!el||el.type==='password')return
+ if(el.value.length>50000){save('draft-'+t.id,null);toast('Draft too long to save');return}
+ save('draft-'+t.id,el.value)
+ }
+ function open(id){
+ if(!valid(id))return
+ const found=tabs.find(t=>t.id===id)
+ if(found)return activate(found)
+ if(tabs.length>=8)return toast('Close a tab before opening another.')
+ const item=itemById.get(id),frame=document.createElement('iframe'),box=document.createElement('div'),t={id,title:item[0],frame,box}
+ box.className='slot loading';frame.title=t.title
+ frame.onload=()=>{
+ if(closed||!tabs.includes(t))return
+ const doc=inside(t);box.classList.remove('loading')
+ if(!doc?.querySelector('#work'))return toast('Could not open '+t.title)
+ t.ready=true
+ const area=doc.querySelector('#work textarea:not([readonly])'),draft=read('draft-'+id,null)
+ if(area&&persist.checked&&typeof draft==='string'){area.value=draft;area.dispatchEvent(new Event('input',{bubbles:true}))}
+ doc.addEventListener('input',()=>{clearTimeout(t.timeout);t.timeout=setTimeout(()=>saveDraft(t),450)})
+ doc.addEventListener('keydown',hotkey)
+ doc.addEventListener('pointerdown',()=>{if(selected!==t){selected=t;other=tabs.find(x=>x!==t&&!x.box.hidden);paint(false)}})
+ }
+ frame.src=hrefFor(item)+'?embedded=1'
+ box.append(frame);panes.append(box);tabs.push(t);activate(t)
+ }
+ function activate(t){if(t!==selected){other=selected;selected=t}paint()}
+ function remember(){
+ if(!read('historyEnabled',true))return
+ const ids=tabs.map(t=>t.id)
+ save('lastBench',ids)
+ if(ids.length){const history=[ids,...old.filter(x=>x.join()!==ids.join())].slice(0,6);save('benchHistory',history)}
+ }
+ function paint(reorder=true){
+ bar.replaceChildren();choice.replaceChildren()
+ if(!tabs.includes(other)||selected===other)other=tabs.find(t=>t!==selected)
+ const dual=!!(split&&other)
+ panes.classList.toggle('dual',dual)
+ for(const t of tabs){
+ const wrap=document.createElement('span'),tab=button(t.title,()=>activate(t)),close=button('×',()=>{
+ saveDraft(t);clearTimeout(t.timeout);tabs.splice(tabs.indexOf(t),1);t.box.remove()
+ if(selected===t)selected=tabs.includes(other)?other:tabs[0]
+ paint()
+ })
+ close.setAttribute('aria-label','Close '+t.title)
+ tab.setAttribute('aria-pressed',selected===t)
+ wrap.append(tab,close);bar.append(wrap)
+ t.box.hidden=t!==selected&&!(dual&&t===other);t.box.classList.toggle('current',selected===t)
+ if(reorder)t.box.style.order=t===selected?0:1
+ if(t!==selected)choice.add(new Option(t.title,t.id))
+ const doc=inside(t)
+ if(doc?.body){doc.body.classList.toggle('dark',document.body.classList.contains('dark'));doc.body.dataset.accent=document.body.dataset.accent}
+ }
+ if(other)choice.value=other.id
+ $('#send').disabled=tabs.length<2;choice.disabled=tabs.length<2
+ $('#splitView').setAttribute('aria-pressed',dual)
+ panes.querySelector('.emptyBench')?.remove()
+ if(!tabs.length){const empty=button('＋ Choose a tool to begin',launch);empty.className='emptyBench';panes.append(empty)}
+ remember()
+ }
+ function launch(){
+ query.value='';suggest();picker.showModal();query.focus()
+ }
+ function suggest(){
+ const list=picker.querySelector('section');list.replaceChildren()
+ const results=query.value.trim()?rankItems(query.value.toLowerCase().trim()).filter(x=>tools.includes(x)):tools
+ for(const item of results)list.append(button(item[0]+' · '+item[5],()=>{picker.close();open(slug(item))}))
+ if(!results.length)list.textContent='No matching tools.'
+ }
+ function hotkey(e){if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();e.stopImmediatePropagation();if(!options.open&&!picker.open)launch()}}
+ document.addEventListener('keydown',hotkey,true)
+ query.oninput=suggest;query.onkeydown=e=>{if(e.key==='Enter')picker.querySelector('section button')?.click()}
+ for(const d of [picker,options])d.querySelector('button').onclick=()=>d.close()
+ $('#openTool').onclick=launch
+ $('#splitView').onclick=()=>{split=!split||tabs.length<2;if(tabs.length<2)launch();paint()}
+ $('#focusView').onclick=()=>$('#focusView').setAttribute('aria-pressed',document.body.classList.toggle('focused'))
+ $('#send').onclick=()=>{
+ const dest=tabs.find(t=>t.id===choice.value),src=inside(selected),target=inside(dest)
+ if(!dest?.ready||!selected?.ready)return toast('Wait for both tools to load.')
+ const link=src.querySelector('#result a[download],#download[download][href]'),file=target.querySelector('#work input[type=file]')
+ const field=target.querySelector('#work textarea:not([readonly])'),text=src.querySelector('output')?.textContent||src.querySelector('#work textarea')?.value
+ if(file&&link){
+ const source=link.href
+ if(!source.startsWith('blob:'))return toast('Download this file to transfer it manually.')
+ fetch(source).then(r=>r.blob()).then(blob=>{
+ const f=new File([blob],link.download,{type:blob.type}),dt=new DataTransfer()
+ if(file.accept&&!file.accept.split(',').some(v=>{const k=v.trim().toLowerCase();return k.startsWith('.')?f.name.toLowerCase().endsWith(k):k.endsWith('/*')?f.type.startsWith(k.slice(0,-1)):f.type===k}))return toast('File type is incompatible.')
+ if(!file.isConnected||!tabs.includes(dest)||file.files.length&&!confirm('Replace the selected files?'))return
+ dt.items.add(f);file.files=dt.files;file.dispatchEvent(new Event('change',{bubbles:true}));activate(dest);toast('File transferred')
+ }).catch(()=>toast('File transfer unavailable. Download and select the file.'))
+ }else if(field&&text){
+ if(field.value&&!confirm('Replace the text in '+dest.title+'?'))return
+ field.value=text;field.dispatchEvent(new Event('input',{bubbles:true}));activate(dest);field.focus();toast('Text transferred')
+ }else toast('Run the source tool and choose a compatible text or file destination.')
+ }
+ function forgetDrafts(){for(const t of tools){const k='draft-'+slug(t);try{localStorage.removeItem(k);pendingData.delete(k)}catch{toast('Storage unavailable')}}}
+ persist.onchange=()=>{if(persist.checked&&!confirm('Save plain textarea contents locally, including pasted text? Do not use for confidential data.'))persist.checked=false
+ save('benchConsent',persist.checked);if(persist.checked)tabs.forEach(saveDraft);else forgetDrafts()}
+ function listSets(){
+ const list=options.querySelector('section');list.replaceChildren()
+ function row(label,ids,remove){
+ const r=document.createElement('div');r.append(button(label,()=>{options.close();clean(ids).forEach(open)}));if(remove)r.append(button('Remove',remove));list.append(r)
+ }
+ sets.forEach((s,i)=>row(s.title,s.ids,()=>{sets.splice(i,1);save('benchSets',sets);listSets()}))
+ if(read('historyEnabled',true))old.forEach(ids=>row(ids.map(id=>itemById.get(id)[0]).join(' + '),ids))
+ }
+ $('#collect').onclick=()=>{const n=options.querySelector('input');if(!n.value.trim()||!tabs.length)return toast('Name the collection and open at least one tool.');sets.unshift({title:n.value.trim(),ids:tabs.map(t=>t.id)});save('benchSets',sets);n.value='';listSets()}
+ $('#brOptions').onclick=()=>{listSets();options.showModal()}
+ $('#clearBench').onclick=()=>{old=[];save('benchHistory',[]);save('lastBench',[]);persist.checked=false;persist.onchange();listSets()}
+ const observer=new MutationObserver(()=>paint(false));observer.observe(document.body,{attributes:true,attributeFilter:['class','data-accent']})
+ const flush=()=>tabs.forEach(saveDraft);window.addEventListener('pagehide',flush)
+ cleanup=()=>{closed=true;flush();observer.disconnect();document.body.classList.remove('focused');document.removeEventListener('keydown',hotkey,true);window.removeEventListener('pagehide',flush);tabs.forEach(t=>clearTimeout(t.timeout))}
+ const previous=read('historyEnabled',true)?clean(read('lastBench',[])):[]
+ const requested=new URLSearchParams(location.search).get('tool')
+ const initial=previous.length?previous:['json-formatter','json-to-apex']
+ initial.forEach(open);if(valid(requested))open(requested)
+}
+

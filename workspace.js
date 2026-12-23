@@ -37,7 +37,7 @@ function startWorkspace() {
     softReveal(main);
   };
   drawer.innerHTML =
-    '<div class="brand"><h2>ToolCut</h2><button aria-label="Close menu">×</button></div><a href="#dashboard">My dashboard</a><a href="salesforce/">Salesforce workspace</a><a href="#games">Games <b>' +
+    '<div class="brand"><h2>ToolCut</h2><button aria-label="Close menu">×</button></div><a href="#workspace">Smart workspace</a><a href="#dashboard">My dashboard</a><a href="salesforce/">Salesforce workspace</a><a href="#games">Games <b>' +
     games.length +
     "</b></a><h3>Tool categories</h3>" +
     Object.entries(groups)
@@ -437,7 +437,7 @@ function dashboardSettings() {
   };
   $("#wipe").onclick = () => {
     recent = [];
-    save("recent", []);
+    save("recent", []);save("benchHistory",[]);save("lastBench",[]);
     render();
   };
   $("#hotkey").value = read("shortcut", "k").toUpperCase();

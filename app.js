@@ -162,7 +162,11 @@ function render() {
     $(".intro p").hidden =
     $(".intro img").hidden =
       page !== "home" || !!q;
-  $("#hero").hidden = !!item;
+  const embedded=window!==window.parent&&location.search==="?embedded=1";
+  document.body.classList.toggle("embedded",embedded)
+  document.body.classList.toggle("inBench",page==="workspace")
+  $("#hero").hidden = !!item||page==="workspace";
+  if(page==="workspace"&&!embedded)return workbench();
   if (q) {
     const matches = rankItems(q);
     const batch = 24;
@@ -215,13 +219,16 @@ function render() {
       return;
     }
 
-    recent = read("historyEnabled", true)
+    if(!embedded)recent = read("historyEnabled", true)
       ? [page, ...recent.filter((x) => x !== page)].slice(0, 12)
       : [];
-    save("recent", recent);
+    if(!embedded)save("recent", recent);
     main.innerHTML = `<section class="panel"><a class="all" href="#${games.includes(item) ? "games" : "tools"}">← Back to ${games.includes(item) ? "games" : "tools"}</a><div class="heading"><h1>${icon(item[2])}${item[0]}</h1></div><p>${item[1]}</p><div id="work"></div><output aria-live="polite"></output></section>`;
     item[4]();
     enhanceWorkspace(item);
+    if(!embedded&&!games.includes(item)){
+      const open=document.createElement("a");open.href="./?tool="+page+"#workspace";open.className="toDesk";open.textContent="Open in workspace ↗";$(".workbar").prepend(open)
+    }
     if ($("#work input[type=file]")) {
       const el = $("#work input[type=file]");
       el.classList.add("upload");
@@ -290,7 +297,9 @@ function render() {
     return cards(list === tools ? "All Tools" : category, list, "grid");
   }
   if (page.split("/")[0] === "games") {
+    main.insertAdjacentHTML("beforeend",'<div class="gameHero"><small>TOOLCUT ARCADE · 40 GAMES</small><h1>Ready to play?</h1><p>Try a quick puzzle or pick up a saved quest.</p><a href="games/fraction-trail/">Play Fraction Trail →</a> <a href="#dashboard">My scores</a></div>')
     const modes = {
+      "Quests":games.filter(x=>x[6]==="quests"),
       "All games": games,
       "3D": games.filter((x) => x[0].includes("3D")),
       "Two players": games.filter(multiplayer),
@@ -354,6 +363,7 @@ function render() {
       "bookmark",
     );
   homeLinks();
+  main.insertAdjacentHTML("beforeend",'<div class="quick"><a href="#workspace">＋ Open workspace</a><a href="tools/workflow-builder/">Build a workflow</a><a href="#tools/Editors">Editors</a><a href="#tools/Construction">Construction</a></div>')
   browse();
   const pins = read("pins", [])
     .map((x) => itemById.get(x))

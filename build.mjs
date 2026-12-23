@@ -26,8 +26,10 @@ const units = [
   "hub",
   "daily",
   "play",
+  "editors","pipeline","sfstudio","extras","quests",
 ];
 const palette = {
+  Editors:["image","#bd4278"],Construction:["grid","#117068"],
   Studio: ["image", "#0c887d"],
   Media: ["bolt", "#b54c35"],
   Developer: ["code", "#8651ed"],
@@ -211,7 +213,7 @@ const hash = createHash("sha256");
 for (const path of [
   "index.html",
   "style.css",
-  "workspace.css",
+  "workspace.css","four.css",
   "site.webmanifest",
   "studio.svg",
   "sitemap.xml",
