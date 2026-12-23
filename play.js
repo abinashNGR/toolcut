@@ -107,6 +107,14 @@ export function register(add, games) {
     };
     const sq = (i) => "abcdefgh"[i % 8] + (8 - Math.floor(i / 8));
     function paint() {
+      const history = game.history({ verbose: true }),
+        latest = history.at(-1);
+      const moves = $("#moves5");
+      moves.textContent =
+        history
+          .map((m, i) => (i % 2 ? "" : 1 + i / 2 + ". ") + m.san)
+          .join(" ") || "Select a piece to see legal moves.";
+      moves.scrollTop = moves.scrollHeight;
       const targets = selected
         ? game.moves({ square: selected, verbose: true }).map((x) => x.to)
         : [];
@@ -116,6 +124,8 @@ export function register(add, games) {
         b.textContent = p ? codes[p.color + p.type] : "";
         b.setAttribute("aria-label", s + " " + b.textContent);
         b.className = ((i % 2) + Math.floor(i / 8)) % 2 ? "black" : "white";
+        if (latest && (s === latest.from || s === latest.to))
+          b.classList.add("moved5");
         if (selected === s || targets.includes(s)) b.classList.add("picked");
       });
       const side = game.turn() === "w" ? "White" : "Black";
@@ -189,6 +199,17 @@ export function register(add, games) {
         ]),
     );
     $(".tiles").classList.add("chess");
+    $(".tiles").insertAdjacentHTML(
+      "afterend",
+      '<p id="moves5"></p><button id="pgn5">Save game (PGN)</button>',
+    );
+    $("#pgn5").onclick = () => {
+      if (game)
+        downloadBlob(
+          new Blob([game.pgn()], { type: "application/x-chess-pgn" }),
+          "game.pgn",
+        );
+    };
     library("Chess", "chess")
       .then((Chess) => {
         if (!cells[0].isConnected) return;
@@ -322,7 +343,8 @@ export function register(add, games) {
           const a = (Number(val("aim")) * Math.PI) / 180;
           striker.vx = Math.sin(a) * val("force");
           striker.vy = -Math.cos(a) * val("force");
-          lastShot=playClock.now()-1000/60;tick(lastShot+1000/60);
+          lastShot = playClock.now() - 1000 / 60;
+          tick(lastShot + 1000 / 60);
         },
       },
     );
@@ -352,14 +374,18 @@ export function register(add, games) {
       g.fillText("P1 · " + score[0], 25, 65);
       g.fillText("P2 · " + score[1], 535, 65);
     }
-    let lastShot; function tick(now) {
- const dt=Math.min(3,Math.max(0,(now-lastShot)*.06)); lastShot=now;const steps=Math.ceil(dt*3);for (let step = 0; step < steps; step++) {
+    let lastShot;
+    function tick(now) {
+      const dt = Math.min(3, Math.max(0, (now - lastShot) * 0.06));
+      lastShot = now;
+      const steps = Math.ceil(dt * 3);
+      for (let step = 0; step < steps; step++) {
         const all = [striker, ...pieces];
         for (const b of all) {
-          b.x += b.vx * dt / steps;
-          b.y += b.vy * dt / steps;
-          b.vx *= 0.993 ** (3*dt/steps);
-          b.vy *= 0.993 ** (3*dt/steps);
+          b.x += (b.vx * dt) / steps;
+          b.y += (b.vy * dt) / steps;
+          b.vx *= 0.993 ** ((3 * dt) / steps);
+          b.vy *= 0.993 ** ((3 * dt) / steps);
           if (pockets.some(([x, y]) => Math.hypot(b.x - x, b.y - y) < 18)) {
             if (b === striker) {
               b.x = 320;

@@ -245,7 +245,11 @@ function workspaceTools(item, work, panel) {
       const osc = gameAudio.createOscillator(),
         gain = gameAudio.createGain(),
         t = gameAudio.currentTime;
-      osc.frequency.value=260+slug(item).length*17+(e.target.closest("button").textContent.length%6)*35;osc.type=item[6]==="arcade"?"triangle":"sine";
+      osc.frequency.value =
+        260 +
+        slug(item).length * 17 +
+        (e.target.closest("button").textContent.length % 6) * 35;
+      osc.type = item[6] === "arcade" ? "triangle" : "sine";
       gain.gain.setValueAtTime(0.045, t);
       gain.gain.exponentialRampToValueAtTime(0.001, t + 0.085);
       osc.connect(gain).connect(gameAudio.destination);
@@ -263,6 +267,23 @@ function workspaceTools(item, work, panel) {
       const rows = [
         ...output.textContent.matchAll(/^([A-Z_0-9]+) × (\d+)$/gm),
       ].slice(0, 6);
+      const metrics = [
+        ...output.textContent.matchAll(
+          /(Number of [\w ]+|Maximum CPU time|Maximum heap size):\s*(\d+)\s+out of\s+(\d+)/gi,
+        ),
+      ];
+      for (const [, name, used, max] of metrics.slice(-15)) {
+        if (!+max) continue;
+        const meter = document.createElement("meter"),
+          line = document.createElement("div");
+        meter.max = +max;
+        meter.high = max * 0.8;
+        meter.optimum = 0;
+        meter.value = +used;
+        meter.setAttribute("aria-label", name);
+        line.append(name + " · " + used + " / " + max + " ", meter);
+        chart.append(line);
+      }
       for (const [, name, value] of rows) {
         const row = document.createElement("div"),
           meter = document.createElement("meter");
@@ -438,7 +459,11 @@ function dashboardSettings() {
   };
   $("#wipe").onclick = () => {
     recent = [];
-    save("recent", []);save("visits",{});save("arcadeDays",[-1,0]);save("benchHistory",[]);save("lastBench",[]);
+    save("recent", []);
+    save("visits", {});
+    save("arcadeDays", [-1, 0]);
+    save("benchHistory", []);
+    save("lastBench", []);
     render();
   };
   $("#hotkey").value = read("shortcut", "k").toUpperCase();
@@ -491,71 +516,214 @@ function dashboardSettings() {
   }
 }
 
-function upgradeTool(item){
- const panel=$('.panel'),file=$('#work input[type=file]')
- if(file){
- panel.ondragover=e=>{if(e.dataTransfer.types.includes('Files'))e.preventDefault()}
- panel.ondrop=e=>{if(e.defaultPrevented||!e.dataTransfer.files.length)return;e.preventDefault()
- const target=[...panel.querySelectorAll('input[type=file]')].find(el=>el.getClientRects().length)
- if(target)target.ondrop(e)}
- }
- if(slug(item)==='compare-pdfs'){
- const out=$('output')
- const observer=new MutationObserver(()=>{
- const lines=out.textContent.split('\n')
- if(!lines.some(l=>l.includes(' → ')))return
- observer.disconnect()
- out.replaceChildren()
- for(const line of lines){const [a,...b]=line.split(' → ');const old=document.createElement('del'),next=document.createElement('mark');old.textContent=a;next.textContent=b.join(' → ');out.append(old,' → ',next,'\n')}
- observer.observe(out,{childList:true})
- })
- observer.observe(out,{childList:true})
- }
- if(['flow-map','apex-review','layered-image-editor','deployment-manifest'].includes(slug(item))){
- const action=document.createElement('button')
- action.textContent=({'flow-map':'Compare Flow XML','apex-review':'Analyze governor usage','layered-image-editor':'Document scanner','deployment-manifest':'Generate handover document'})[slug(item)]
- action.onclick=runAsync(async()=>{const mod=await import('./extensions.js');return mod.openExtension(slug(item))})
- $('.workbar').prepend(action)
- }
+function upgradeTool(item) {
+  const panel = $(".panel"),
+    file = $("#work input[type=file]");
+  if (file) {
+    panel.ondragover = (e) => {
+      if (e.dataTransfer.types.includes("Files")) e.preventDefault();
+    };
+    panel.ondrop = (e) => {
+      if (e.defaultPrevented || !e.dataTransfer.files.length) return;
+      e.preventDefault();
+      const target = [...panel.querySelectorAll("input[type=file]")].find(
+        (el) => el.getClientRects().length,
+      );
+      if (target) target.ondrop(e);
+    };
+  }
+  if (slug(item) === "compare-pdfs") {
+    const out = $("output");
+    const observer = new MutationObserver(() => {
+      const lines = out.textContent.split("\n");
+      if (!lines.some((l) => l.includes(" → "))) return;
+      observer.disconnect();
+      out.replaceChildren();
+      for (const line of lines) {
+        const [a, ...b] = line.split(" → ");
+        const old = document.createElement("del"),
+          next = document.createElement("mark");
+        old.textContent = a;
+        next.textContent = b.join(" → ");
+        out.append(old, " → ", next, "\n");
+      }
+      observer.observe(out, { childList: true });
+    });
+    observer.observe(out, { childList: true });
+  }
+  if (
+    [
+      "flow-map",
+      "apex-review",
+      "layered-image-editor",
+      "deployment-manifest",
+    ].includes(slug(item))
+  ) {
+    const action = document.createElement("button");
+    action.textContent = {
+      "flow-map": "Compare Flow XML",
+      "apex-review": "Analyze governor usage",
+      "layered-image-editor": "Document scanner",
+      "deployment-manifest": "Generate handover document",
+    }[slug(item)];
+    action.onclick = runAsync(async () => {
+      const mod = await import("./extensions.js");
+      return mod.openExtension(slug(item));
+    });
+    $(".panel > p").after(action);
+  }
 }
-function quickStart(){
- const box=document.createElement('details')
- box.className='start5'
- box.innerHTML='<summary>Quick preview & clipboard tools</summary><div class="deck5"><button>Check clipboard</button><a href="tools/layered-image-editor/">Document scanner</a><a href="tools/pdf-desk/">PDF redaction</a></div><textarea aria-label="Preview text" placeholder="Try text or JSON here"></textarea><pre></pre><a></a>'
- main.append(box)
- const field=box.querySelector('textarea'),link=box.lastChild
- field.oninput=()=>{
- const value=field.value.trim()
- let id='word-counter',preview=(value?value.split(/\s+/).length:0)+' words · '+Array.from(field.value).length+' characters'
- if(value.length<50000&&/^[\[{]/.test(value))try{preview=JSON.stringify(JSON.parse(value),null,2);id='json-formatter'}catch{}
- if(/^select\s/i.test(value))id='soql-to-apex'
- box.querySelector('pre').textContent=preview
- link.textContent='Open '+itemById.get(id)[0]+' ↗';link.href='tools/'+id+'/'
- }
- field.oninput()
- box.querySelector('button').onclick=async()=>{try{field.value=await navigator.clipboard.readText();field.oninput()}catch{toast('Clipboard unavailable. Paste into the preview instead.')}}
+function quickStart() {
+  const box = document.createElement("details");
+  box.className = "start5";
+  box.innerHTML =
+    '<summary>Quick preview & clipboard tools</summary><div class="deck5"><button>Check clipboard</button><a href="tools/layered-image-editor/">Document scanner</a><a href="tools/pdf-desk/">PDF redaction</a></div><textarea aria-label="Preview text" placeholder="Try text or JSON here"></textarea><pre></pre><a></a>';
+  main.append(box);
+  const field = box.querySelector("textarea"),
+    link = box.lastChild;
+  field.oninput = () => {
+    const value = field.value.trim();
+    let id = "word-counter",
+      preview =
+        (value ? value.split(/\s+/).length : 0) +
+        " words · " +
+        Array.from(field.value).length +
+        " characters";
+    if (value.length < 50000 && /^[\[{]/.test(value))
+      try {
+        preview = JSON.stringify(JSON.parse(value), null, 2);
+        id = "json-formatter";
+      } catch {}
+    if (/^select\s/i.test(value)) id = "soql-to-apex";
+    box.querySelector("pre").textContent = preview;
+    link.textContent = "Open " + itemById.get(id)[0] + " ↗";
+    link.href = "tools/" + id + "/";
+  };
+  field.oninput();
+  box.querySelector("button").onclick = async () => {
+    try {
+      field.value = await navigator.clipboard.readText();
+      field.oninput();
+    } catch {
+      toast("Clipboard unavailable. Paste into the preview instead.");
+    }
+  };
 }
-function arrange5(){
- const deck=document.createElement('section');deck.className='start5'
- deck.innerHTML='<h2>My shortcuts</h2><p>Drag to reorder or use the arrow buttons. Pin more from any tool or game.</p><div></div><button id="density5">Compact layout</button>'
- main.prepend(deck)
- const density=$('#density5')
- function sync(){density.setAttribute('aria-pressed',document.body.classList.contains('compact5'))}
- sync();density.onclick=()=>{save('compact5',document.body.classList.toggle('compact5'));sync()}
- let from
- const pins=read('pins',[]).filter(id=>itemById.has(id))
- function move(i,j){if(!Number.isInteger(i)||j<0||j>=pins.length)return;pins.splice(j,0,pins.splice(i,1)[0]);save('pins',pins);draw()}
- function draw(){
- const list=deck.querySelector('div');list.replaceChildren()
- pins.forEach((id,i)=>{
- const row=document.createElement('div');row.draggable=true;row.className='deck5'
- row.innerHTML='<a></a><button>↑</button><button>↓</button>'
- const item=itemById.get(id);row.firstChild.href=hrefFor(item);row.firstChild.textContent=item[0]
- row.ondragstart=e=>{from=i;e.dataTransfer.setData('text/plain',id)}
- row.ondragover=e=>e.preventDefault();row.ondrop=e=>{e.preventDefault();move(from,i)};row.ondragend=()=>from=undefined
- row.querySelectorAll('button').forEach((b,k)=>{b.onclick=()=>move(i,i+(k?1:-1));b.setAttribute('aria-label','Move '+item[0]+(k?' down':' up'))})
- list.append(row)
- })
- }
- draw()
+function arrange5() {
+  const deck = document.createElement("section");
+  deck.className = "start5";
+  deck.innerHTML =
+    '<h2>My shortcuts</h2><p>Drag to reorder or use the arrow buttons. Pin more from any tool or game.</p><div></div><button id="density5">Compact layout</button>';
+  main.prepend(deck);
+  const density = $("#density5");
+  function sync() {
+    density.setAttribute(
+      "aria-pressed",
+      document.body.classList.contains("compact5"),
+    );
+  }
+  sync();
+  density.onclick = () => {
+    save("compact5", document.body.classList.toggle("compact5"));
+    sync();
+  };
+  let from;
+  const pins = read("pins", []).filter((id) => itemById.has(id));
+  function move(i, j) {
+    if (!Number.isInteger(i) || j < 0 || j >= pins.length) return;
+    pins.splice(j, 0, pins.splice(i, 1)[0]);
+    save("pins", pins);
+    draw();
+  }
+  function draw() {
+    const list = deck.querySelector("div");
+    list.replaceChildren();
+    pins.forEach((id, i) => {
+      const row = document.createElement("div");
+      row.draggable = true;
+      row.className = "deck5";
+      row.innerHTML = "<a></a><button>↑</button><button>↓</button>";
+      const item = itemById.get(id);
+      row.firstChild.href = hrefFor(item);
+      row.firstChild.textContent = item[0];
+      row.ondragstart = (e) => {
+        from = i;
+        e.dataTransfer.setData("text/plain", id);
+      };
+      row.ondragover = (e) => e.preventDefault();
+      row.ondrop = (e) => {
+        e.preventDefault();
+        move(from, i);
+      };
+      row.ondragend = () => (from = undefined);
+      row.querySelectorAll("button").forEach((b, k) => {
+        b.onclick = () => move(i, i + (k ? 1 : -1));
+        b.setAttribute("aria-label", "Move " + item[0] + (k ? " down" : " up"));
+      });
+      list.append(row);
+    });
+  }
+  draw();
+}
+
+function orderDashboard() {
+  const widgets = new Map(),
+    stored = read("widgetOrder", []);
+  let current;
+  for (const el of Array.from(main.children)) {
+    const heading = el.matches("h2") ? el : el.querySelector("h2");
+    if (heading) {
+      const key = heading.textContent.trim();
+      current = document.createElement("section");
+      current.className = "widget5";
+      widgets.set(key, current);
+    }
+    if (current) current.append(el);
+  }
+  const order = [...new Set([...stored, ...widgets.keys()])].filter((k) =>
+    widgets.has(k),
+  );
+  let source;
+  function move(from, to) {
+    const i = order.indexOf(from),
+      j = order.indexOf(to);
+    if (i < 0 || j < 0 || i === j) return;
+    order.splice(i, 1);
+    order.splice(j, 0, from);
+    save("widgetOrder", order);
+    const settings = $("#historyOn")?.closest("section") || null;
+    for (const key of order) main.insertBefore(widgets.get(key), settings);
+  }
+  for (const key of order) {
+    const widget = widgets.get(key),
+      handle = document.createElement("div");
+    handle.className = "deck5";
+    handle.draggable = true;
+    handle.innerHTML =
+      "<small>⠿ Move widget</small><button>↑</button><button>↓</button>";
+    handle.ondragstart = (e) => {
+      source = key;
+      e.dataTransfer.setData("text/plain", key);
+    };
+    handle.ondragend = () => (source = null);
+    widget.ondragover = (e) => {
+      if (source) e.preventDefault();
+    };
+    widget.ondrop = (e) => {
+      if (source) {
+        e.preventDefault();
+        move(source, key);
+        source = null;
+      }
+    };
+    handle.querySelectorAll("button").forEach((b, i) => {
+      b.setAttribute("aria-label", "Move " + key + (i ? " down" : " up"));
+      b.onclick = () => {
+        move(key, order[order.indexOf(key) + (i ? 1 : -1)]);
+        b.focus();
+      };
+    });
+    widget.prepend(handle);
+    main.append(widget);
+  }
 }

@@ -254,15 +254,31 @@ export function register(add) {
           stack.add(key);
           try {
             const formula = raw.toUpperCase().replace(/\s/g, ""),
-              m = formula.match(/^=(SUM|AVG|COUNT|MIN|MAX|PRODUCT)\(([A-F])(\d+):\2(\d+)\)$/),
+              m = formula.match(
+                /^=(SUM|AVG|COUNT|MIN|MAX|PRODUCT)\(([A-F])(\d+):\2(\d+)\)$/,
+              ),
               op = formula.match(/^=([A-F]\d+)([+*/-])([A-F]\d+)$/);
             let v = 0;
             if (m) {
               const [, fn, col, a, b] = m;
               if (+a < 1 || +b < +a || +b > 200) throw Error();
-              const nums=[]
- for(let i=+a;i<=+b;i++){const n=get(col+i);if(String(n).trim()!==''&&Number.isFinite(+n))nums.push(+n)}
- v=fn==='COUNT'?nums.length:fn==='MIN'?Math.min(...nums):fn==='MAX'?Math.max(...nums):fn==='PRODUCT'?nums.reduce((a,b)=>a*b,1):nums.reduce((a,b)=>a+b,0)/(fn==='AVG'?nums.length:1)
+              const nums = [];
+              for (let i = +a; i <= +b; i++) {
+                const n = get(col + i);
+                if (String(n).trim() !== "" && Number.isFinite(+n))
+                  nums.push(+n);
+              }
+              v =
+                fn === "COUNT"
+                  ? nums.length
+                  : fn === "MIN"
+                    ? Math.min(...nums)
+                    : fn === "MAX"
+                      ? Math.max(...nums)
+                      : fn === "PRODUCT"
+                        ? nums.reduce((a, b) => a * b, 1)
+                        : nums.reduce((a, b) => a + b, 0) /
+                          (fn === "AVG" ? nums.length : 1);
             } else if (op) {
               const a = +get(op[1]),
                 b = +get(op[3]);
@@ -296,18 +312,33 @@ export function register(add) {
       }))
         cells.get(k).dataset.raw = v;
       values();
- const controls=document.createElement('div')
- controls.innerHTML=choice('Column','col5',[...cols])+choice('Sort displayed rows','sort5',['Original','Ascending','Descending'])+field('Contains','filter5')+'<small>View only. Formulas and CSV keep original row numbers. Try MIN, MAX, COUNT or PRODUCT.</small>'
- table.parentElement.before(controls)
- function sortView(){
- const col=cols.indexOf(val('col5')),term=val('filter5').toLowerCase()
- const rows=Array.from(table.rows).slice(1),mode=val('sort5')
- const value=row=>row.querySelectorAll('input')[col].value
- for(const r of rows)r.hidden=!value(r).toLowerCase().includes(term)
- rows.sort((a,b)=>mode==='Original'?+a.cells[0].textContent- +b.cells[0].textContent:value(a).localeCompare(value(b),undefined,{numeric:true})*(mode==='Ascending'?1:-1))
- for(const r of rows)table.tBodies[0].append(r)
- }
- controls.oninput=sortView
+      const controls = document.createElement("div");
+      controls.innerHTML =
+        choice("Column", "col5", [...cols]) +
+        choice("Sort displayed rows", "sort5", [
+          "Original",
+          "Ascending",
+          "Descending",
+        ]) +
+        field("Contains", "filter5") +
+        "<small>View only. Formulas and CSV keep original row numbers. Try MIN, MAX, COUNT or PRODUCT.</small>";
+      table.parentElement.before(controls);
+      function sortView() {
+        const col = cols.indexOf(val("col5")),
+          term = val("filter5").toLowerCase();
+        const rows = Array.from(table.rows).slice(1),
+          mode = val("sort5");
+        const value = (row) => row.querySelectorAll("input")[col].value;
+        for (const r of rows) r.hidden = !value(r).toLowerCase().includes(term);
+        rows.sort((a, b) =>
+          mode === "Original"
+            ? +a.cells[0].textContent - +b.cells[0].textContent
+            : value(a).localeCompare(value(b), undefined, { numeric: true }) *
+              (mode === "Ascending" ? 1 : -1),
+        );
+        for (const r of rows) table.tBodies[0].append(r);
+      }
+      controls.oninput = sortView;
     },
   );
   for (const [name, photo] of [
@@ -488,9 +519,18 @@ export function register(add) {
         rev = 0;
       setup(
         '<div class="v4"><input type="file" accept=".pdf" aria-label="Open PDF">' +
-          choice("Place on click", "mark", ["Text", "Highlight", "Redact", "Image", "Typed signature"]) +
+          choice("Place on click", "mark", [
+            "Text",
+            "Highlight",
+            "Redact",
+            "Image",
+            "Typed signature",
+          ]) +
           field("Label or typed signature", "caption", "Reviewed") +
- '<details><summary>Image and redaction settings</summary><label>Stamp image<input id="stamp5" type="file" accept="image/png,image/jpeg"></label>'+numeric('Width in points','width5',110)+numeric('Height in points','height5',22)+'</details><small>Click the lower left corner in the original page orientation. Redaction replaces covered pixels in a new, flattened PDF. Review every page before sharing. Image and signature stamps also flatten the file.</small>' +
+          '<details><summary>Image and redaction settings</summary><label>Stamp image<input id="stamp5" type="file" accept="image/png,image/jpeg"></label>' +
+          numeric("Width in points", "width5", 110) +
+          numeric("Height in points", "height5", 22) +
+          "</details><small>Click the lower left corner in the original page orientation. Redaction replaces covered pixels in a new, flattened PDF. Review every page before sharing. Image and signature stamps also flatten the file.</small>" +
           '<canvas aria-label="PDF preview" width="540" height="80"></canvas></div>',
         {
           Previous: () => {
@@ -520,25 +560,51 @@ export function register(add) {
                 "pdf-lib.min",
               ),
               doc = await PDFDocument.load(await file.arrayBuffer());
-            if(marks.some(m=>!['Text','Highlight'].includes(m.kind))){
- const output=await PDFDocument.create(),snapshot=marks.slice(),angles={...rotations}
- await withPDF(async pdf=>{
- for(let i=0;i<pdf.numPages;i++){
- const page=await pdf.getPage(i+1),v=page.getViewport({scale:2,rotation:(page.rotate+(angles[i]||0))%360})
- checkInput(v.width*v.height<20000000,'Page too large to flatten.')
- const buffer=document.createElement('canvas');buffer.width=Math.ceil(v.width);buffer.height=Math.ceil(v.height)
- const ctx=buffer.getContext('2d')
- await page.render({canvasContext:ctx,viewport:v}).promise
- drawMarks(ctx,v,i,snapshot)
- const png=await output.embedPng(await (await new Promise(resolve=>buffer.toBlob(resolve))).arrayBuffer())
- output.addPage([buffer.width/2,buffer.height/2]).drawImage(png,{x:0,y:0,width:buffer.width/2,height:buffer.height/2})
- buffer.width=buffer.height=1
- show('Flattened page '+(i+1)+' of '+pdf.numPages)
- }
- },file)
- downloadBlob(new Blob([await output.save()],{type:'application/pdf'}),'flattened.pdf')
- return 'Flattened PDF saved. Verify all redactions before sharing.'
- }
+            if (marks.some((m) => !["Text", "Highlight"].includes(m.kind))) {
+              const output = await PDFDocument.create(),
+                snapshot = marks.slice(),
+                angles = { ...rotations };
+              await withPDF(async (pdf) => {
+                for (let i = 0; i < pdf.numPages; i++) {
+                  const page = await pdf.getPage(i + 1),
+                    v = page.getViewport({
+                      scale: 2,
+                      rotation: (page.rotate + (angles[i] || 0)) % 360,
+                    });
+                  checkInput(
+                    v.width * v.height < 20000000,
+                    "Page too large to flatten.",
+                  );
+                  const buffer = document.createElement("canvas");
+                  buffer.width = Math.ceil(v.width);
+                  buffer.height = Math.ceil(v.height);
+                  const ctx = buffer.getContext("2d");
+                  await page.render({ canvasContext: ctx, viewport: v })
+                    .promise;
+                  drawMarks(ctx, v, i, snapshot);
+                  const png = await output.embedPng(
+                    await (
+                      await new Promise((resolve) => buffer.toBlob(resolve))
+                    ).arrayBuffer(),
+                  );
+                  output
+                    .addPage([buffer.width / 2, buffer.height / 2])
+                    .drawImage(png, {
+                      x: 0,
+                      y: 0,
+                      width: buffer.width / 2,
+                      height: buffer.height / 2,
+                    });
+                  buffer.width = buffer.height = 1;
+                  show("Flattened page " + (i + 1) + " of " + pdf.numPages);
+                }
+              }, file);
+              downloadBlob(
+                new Blob([await output.save()], { type: "application/pdf" }),
+                "flattened.pdf",
+              );
+              return "Flattened PDF saved. Verify all redactions before sharing.";
+            }
             for (const m of marks) {
               const page = doc.getPage(m.page);
               if (m.kind === "Text")
@@ -575,17 +641,33 @@ export function register(add) {
       );
       const c = $("canvas"),
         g = c.getContext("2d");
-      function drawMarks(ctx,v,page,list){
- for(const m of list.filter(x=>x.page===page).sort((a,b)=>Number(a.kind==='Redact')-Number(b.kind==='Redact'))){
- ctx.save();ctx.transform(...v.transform);ctx.translate(m.x,m.y);ctx.scale(1,-1)
- ctx.fillStyle='#382080'
- if(m.kind==='Image')ctx.drawImage(m.image,0,-m.height,m.width,m.height)
- else if(m.kind==='Redact'){ctx.fillStyle='#000';ctx.fillRect(-1,-m.height-1,m.width+2,m.height+2)}
- else if(m.kind==='Highlight'){ctx.fillStyle='#ffdb1a66';ctx.fillRect(0,-17,110,17)}
- else{ctx.font=m.kind==='Text'?'14px sans-serif':'italic 23px cursive';ctx.fillText(m.text,0,0)}
- ctx.restore()
- }
- }
+      function drawMarks(ctx, v, page, list) {
+        for (const m of list
+          .filter((x) => x.page === page)
+          .sort(
+            (a, b) => Number(a.kind === "Redact") - Number(b.kind === "Redact"),
+          )) {
+          ctx.save();
+          ctx.transform(...v.transform);
+          ctx.translate(m.x, m.y);
+          ctx.scale(1, -1);
+          ctx.fillStyle = "#382080";
+          if (m.kind === "Image")
+            ctx.drawImage(m.image, 0, -m.height, m.width, m.height);
+          else if (m.kind === "Redact") {
+            ctx.fillStyle = "#000";
+            ctx.fillRect(-1, -m.height - 1, m.width + 2, m.height + 2);
+          } else if (m.kind === "Highlight") {
+            ctx.fillStyle = "#ffdb1a66";
+            ctx.fillRect(0, -17, 110, 17);
+          } else {
+            ctx.font =
+              m.kind === "Text" ? "14px sans-serif" : "italic 23px cursive";
+            ctx.fillText(m.text, 0, 0);
+          }
+          ctx.restore();
+        }
+      }
       let view;
       async function paint() {
         if (!file) return;
@@ -613,7 +695,7 @@ export function register(add) {
             c.width = buffer.width;
             c.height = buffer.height;
             g.drawImage(buffer, 0, 0);
-            drawMarks(g,v,index,marks)
+            drawMarks(g, v, index, marks);
             show(
               "Page " +
                 (index + 1) +
@@ -644,11 +726,25 @@ export function register(add) {
           (e.offsetX * c.width) / c.clientWidth,
           (e.offsetY * c.height) / c.clientHeight,
         );
-        const kind=val('mark'),width=+val('width5'),height=+val('height5'),revision=rev
- if(!(width>0&&height>0&&width<=5000&&height<=5000))return show('Use sizes between 1 and 5000 points.')
- let image
- if(kind==='Image'){try{image=await createImageBitmap($('#stamp5').files[0])}catch{return show('Choose a stamp image first.')}if(revision!==rev)return}
-        marks.push({image,width,height,
+        const kind = val("mark"),
+          width = +val("width5"),
+          height = +val("height5"),
+          revision = rev;
+        if (!(width > 0 && height > 0 && width <= 5000 && height <= 5000))
+          return show("Use sizes between 1 and 5000 points.");
+        let image;
+        if (kind === "Image") {
+          try {
+            image = await createImageBitmap($("#stamp5").files[0]);
+          } catch {
+            return show("Choose a stamp image first.");
+          }
+          if (revision !== rev) return;
+        }
+        marks.push({
+          image,
+          width,
+          height,
           page: index,
           x,
           y,

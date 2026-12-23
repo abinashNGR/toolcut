@@ -71,7 +71,7 @@ async function boot(register) {
     save("achievements", active);
 
   startWorkspace();
-  document.body.classList.toggle("compact5",read("compact5",false))
+  document.body.classList.toggle("compact5", read("compact5", false));
   $("#finder kbd").textContent = "Ctrl " + read("shortcut", "k").toUpperCase();
   render();
   if (location.search === "?focus=search") search.focus();
@@ -163,11 +163,12 @@ function render() {
     $(".intro p").hidden =
     $(".intro img").hidden =
       page !== "home" || !!q;
-  const embedded=window!==window.parent&&location.search==="?embedded=1";
-  document.body.classList.toggle("embedded",embedded)
-  document.body.classList.toggle("inBench",page==="workspace")
-  $("#hero").hidden = !!item||page==="workspace";
-  if(page==="workspace"&&!embedded)return workbench();
+  const embedded =
+    window !== window.parent && location.search === "?embedded=1";
+  document.body.classList.toggle("embedded", embedded);
+  document.body.classList.toggle("inBench", page === "workspace");
+  $("#hero").hidden = !!item || page === "workspace";
+  if (page === "workspace" && !embedded) return workbench();
   if (q) {
     const matches = rankItems(q);
     const batch = 24;
@@ -220,17 +221,30 @@ function render() {
       return;
     }
 
-    if(!embedded)recent = read("historyEnabled", true)
-      ? [page, ...recent.filter((x) => x !== page)].slice(0, 12)
-      : [];
-    if(!embedded){save("recent",recent);if(read("historyEnabled",true)){const visits=read("visits",{});visits[page]=(visits[page]||0)+1;save("visits",visits)}}
+    if (!embedded)
+      recent = read("historyEnabled", true)
+        ? [page, ...recent.filter((x) => x !== page)].slice(0, 12)
+        : [];
+    if (!embedded) {
+      save("recent", recent);
+      if (read("historyEnabled", true)) {
+        const visits = read("visits", {});
+        visits[page] = (visits[page] || 0) + 1;
+        save("visits", visits);
+      }
+    }
     main.innerHTML = `<section class="panel"><a class="all" href="#${games.includes(item) ? "games" : "tools"}">← Back to ${games.includes(item) ? "games" : "tools"}</a><div class="heading"><h1>${icon(item[2])}${item[0]}</h1></div><p>${item[1]}</p><div id="work"></div><output aria-live="polite"></output></section>`;
-    if(games.includes(item)) playClock=new PlayClock();
+    if (games.includes(item)) playClock = new PlayClock();
     item[4]();
     enhanceWorkspace(item);
-    if(games.includes(item)) mountConsole(item);else upgradeTool(item);
-    if(!embedded&&!games.includes(item)){
-      const open=document.createElement("a");open.href="./?tool="+page+"#workspace";open.className="toDesk";open.textContent="Open in workspace ↗";$(".workbar").prepend(open)
+    if (games.includes(item)) mountConsole(item);
+    else upgradeTool(item);
+    if (!embedded && !games.includes(item)) {
+      const open = document.createElement("a");
+      open.href = "./?tool=" + page + "#workspace";
+      open.className = "toDesk";
+      open.textContent = "Open in workspace ↗";
+      $(".workbar").prepend(open);
     }
     if ($("#work input[type=file]")) {
       const el = $("#work input[type=file]");
@@ -300,10 +314,18 @@ function render() {
     return cards(list === tools ? "All Tools" : category, list, "grid");
   }
   if (page.split("/")[0] === "games") {
-    main.insertAdjacentHTML("beforeend",'<div class="gameHero"><small>TOOLCUT ARCADE · 40 GAMES</small><h1>Ready to play?</h1><p>Try a quick puzzle or pick up a saved quest.</p><a href="games/fraction-trail/">Play Fraction Trail →</a> <a href="#dashboard">My scores</a></div>')
-    const [day,count]=read("arcadeDays",[-1,0]);$(".gameHero p").textContent=(day>=Math.floor(Date.now()/86400000)-1?count:0)+" day streak · "+Object.keys(read("achievements",{})).length+" game records · Esc to pause"
+    main.insertAdjacentHTML(
+      "beforeend",
+      '<div class="gameHero"><small>TOOLCUT ARCADE · 40 GAMES</small><h1>Ready to play?</h1><p>Try a quick puzzle or pick up a saved quest.</p><a href="games/fraction-trail/">Play Fraction Trail →</a> <a href="#dashboard">My scores</a></div>',
+    );
+    const [day, count] = read("arcadeDays", [-1, 0]);
+    $(".gameHero p").textContent =
+      (day >= Math.floor(Date.now() / 86400000) - 1 ? count : 0) +
+      " day streak · " +
+      Object.keys(read("achievements", {})).length +
+      " game records · Esc to pause";
     const modes = {
-      "Quests":games.filter(x=>x[6]==="quests"),
+      Quests: games.filter((x) => x[6] === "quests"),
       "All games": games,
       "3D": games.filter((x) => x[0].includes("3D")),
       "Two players": games.filter(multiplayer),
@@ -356,8 +378,15 @@ function render() {
         .join("\n") ||
       "Complete a scored challenge to unlock your first badge.";
     main.append(record);
+    arrange5();
+    const frequent = Object.entries(read("visits", {}))
+      .filter(([id, n]) => n > 1 && itemById.has(id))
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 6)
+      .map(([id]) => itemById.get(id));
+    if (frequent.length) cards("Frequently used", frequent, "clock");
+    orderDashboard();
     dashboardSettings();
-    arrange5();const frequent=Object.entries(read("visits",{})).filter(([id,n])=>n>1&&itemById.has(id)).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([id])=>itemById.get(id));if(frequent.length)cards("Frequently used",frequent,"clock")
     backupPanel();
     return;
   }
@@ -368,8 +397,11 @@ function render() {
       "bookmark",
     );
   homeLinks();
-  quickStart()
-  main.insertAdjacentHTML("beforeend",'<div class="quick"><a href="#workspace">＋ Open workspace</a><a href="tools/workflow-builder/">Build a workflow</a><a href="#tools/Editors">Editors</a><a href="#tools/Construction">Construction</a></div>')
+  quickStart();
+  main.insertAdjacentHTML(
+    "beforeend",
+    '<div class="quick"><a href="#workspace">＋ Open workspace</a><a href="tools/workflow-builder/">Build a workflow</a><a href="#tools/Editors">Editors</a><a href="#tools/Construction">Construction</a></div>',
+  );
   browse();
   const pins = read("pins", [])
     .map((x) => itemById.get(x))

@@ -1,7 +1,15 @@
 // Only ToolCut-owned keys participate in export and restore.
 const knownKeys = [
   "sudokuLevel",
-  "kanban","compact5","benchSets","workflows","lastBench","benchHistory","arcadeDays","visits",
+  "kanban",
+  "compact5",
+  "widgetOrder",
+  "benchSets",
+  "workflows",
+  "lastBench",
+  "benchHistory",
+  "arcadeDays",
+  "visits",
   "pins",
   "shortcut",
   "historyEnabled",
@@ -22,7 +30,11 @@ const knownKeys = [
   "sound",
 ];
 const isOwned = (k) =>
-  knownKeys.includes(k) || /^quest-(fraction-trail|word-workshop|sequence-steps|binary-beacon|orbit-arithmetic)$/.test(k) || /^habit-[A-Za-z]{3} [A-Za-z]{3} \d\d \d{4}$/.test(k);
+  knownKeys.includes(k) ||
+  /^quest-(fraction-trail|word-workshop|sequence-steps|binary-beacon|orbit-arithmetic)$/.test(
+    k,
+  ) ||
+  /^habit-[A-Za-z]{3} [A-Za-z]{3} \d\d \d{4}$/.test(k);
 const pendingData = new Map();
 function read(key, fallback) {
   if (pendingData.has(key)) return pendingData.get(key);
@@ -81,15 +93,56 @@ function exportBackup() {
   );
 }
 function validSetting(k, v) {
- const ids=a=>Array.isArray(a)&&a.length<=8&&a.every(id=>typeof id==='string'&&itemById.has(id))
- if(k==='compact5')return typeof v==='boolean'
- if(k==='benchSets')return Array.isArray(v)&&v.every(x=>x&&typeof x.title==='string'&&ids(x.ids))
- if(k==='benchHistory')return Array.isArray(v)&&v.every(ids)
- if(k==='lastBench')return ids(v)
- if(k==='visits')return !!v&&typeof v==='object'&&!Array.isArray(v)&&Object.entries(v).every(([id,n])=>itemById.has(id)&&Number.isSafeInteger(n)&&n>=0)
- if(k==='arcadeDays')return Array.isArray(v)&&v.length===2&&v.every(Number.isSafeInteger)
- if(k.startsWith('quest-'))return !!v&&[v.round,v.score,v.seed].every(Number.isSafeInteger)&&v.round>=0&&v.round<=12
- if(k==='workflows')return Array.isArray(v)&&v.every(x=>x&&typeof x.name==='string'&&['Developer','Images','Documents'].includes(x.kind)&&[x.width,x.quality].every(n=>typeof n==='string')&&Array.isArray(x.steps)&&x.steps.length<=15&&x.steps.every(n=>typeof n==='string'&&/^[a-zA-Z ]{1,40}$/.test(n)))
+  const ids = (a) =>
+    Array.isArray(a) &&
+    a.length <= 8 &&
+    a.every((id) => typeof id === "string" && itemById.has(id));
+  if (k === "widgetOrder")
+    return (
+      Array.isArray(v) && v.length <= 5 && v.every((x) => typeof x === "string")
+    );
+  if (k === "compact5") return typeof v === "boolean";
+  if (k === "benchSets")
+    return (
+      Array.isArray(v) &&
+      v.every((x) => x && typeof x.title === "string" && ids(x.ids))
+    );
+  if (k === "benchHistory") return Array.isArray(v) && v.every(ids);
+  if (k === "lastBench") return ids(v);
+  if (k === "visits")
+    return (
+      !!v &&
+      typeof v === "object" &&
+      !Array.isArray(v) &&
+      Object.entries(v).every(
+        ([id, n]) => itemById.has(id) && Number.isSafeInteger(n) && n >= 0,
+      )
+    );
+  if (k === "arcadeDays")
+    return Array.isArray(v) && v.length === 2 && v.every(Number.isSafeInteger);
+  if (k.startsWith("quest-"))
+    return (
+      !!v &&
+      [v.round, v.score, v.seed].every(Number.isSafeInteger) &&
+      v.round >= 0 &&
+      v.round <= 12
+    );
+  if (k === "workflows")
+    return (
+      Array.isArray(v) &&
+      v.every(
+        (x) =>
+          x &&
+          typeof x.name === "string" &&
+          ["Developer", "Images", "Documents"].includes(x.kind) &&
+          [x.width, x.quality].every((n) => typeof n === "string") &&
+          Array.isArray(x.steps) &&
+          x.steps.length <= 15 &&
+          x.steps.every(
+            (n) => typeof n === "string" && /^[a-zA-Z ]{1,40}$/.test(n),
+          ),
+      )
+    );
   if (k === "difficulty" || k === "sudokuLevel") return [0, 1, 2].includes(v);
   if (k === "shortcut") return ["k", "j", "y"].includes(v);
   if (k === "historyEnabled") return typeof v === "boolean";

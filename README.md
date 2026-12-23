@@ -82,3 +82,13 @@ The regression suite includes checks for invalid imports, image transparency, sp
 Open #workspace to use up to eight tools. Ctrl+K or Cmd+K opens the tool picker. Split view can transfer text between tools. Save named collections to reopen tools on this device. File selections and results are temporary. Optional drafts store the first writable text area locally, up to 50,000 characters. Keep drafts disabled for sensitive data. Use Sessions to clear them.
 
 Workflow Builder saves recipes locally. Review steps before running them. Flattening PDFs rasterizes pages and loses forms and searchable text. PDF Desk adds annotations and rotation. Highlights do not redact text. Video Timeline records ranges from one source in real time in browsers supporting WebM and captureStream. Salesforce analysis uses supplied text and metadata, so validate suggestions in your org. The five new educational games support local round resumption.
+
+## Release 5
+
+The catalog remains at 300 tools and 40 games. Game callbacks use PlayClock in arena.js. Use its frame, delay, cancel and now methods for gameplay so pausing suspends animation and deadlines together. Escape toggles pause. Hiding the tab pauses play. Per-game Start / Pause buttons still control the underlying simulation. Play streaks use UTC days and follow the activity history preference.
+
+Dashboard widgets and pinned shortcuts support drag ordering and keyboard-accessible arrows. Backup includes workspace collections, workflow recipes and activity preferences. Exported backups can contain personal data. Draft text and file contents are excluded. The homepage reads clipboard text only on request.
+
+PDF Desk redaction creates a separate image-only PDF. Verify placement and coverage before sharing. Highlights are translucent. Typed signature stamps are visual only. Scanning in Layered Image Editor uses a worker with OffscreenCanvas. Spreadsheet filtering and sorting affect the view only. Governor analysis counts likely code sites and cannot predict runtime limits. Validate generated code and metadata changes in a test org.
+
+Regression checks include all route loads, pause controls, selected gameplay and export paths, restore, offline use and browser interactions. Real-device performance and every possible input are outside automated coverage.

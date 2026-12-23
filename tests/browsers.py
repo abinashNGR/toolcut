@@ -57,6 +57,11 @@ with sync_playwright() as p:
   diff=ImageChops.difference(first,snapshot())
   assert sum(diff.convert('L').point(lambda x:255 if x>35 else 0).histogram()[255:])<first.width*first.height*.02
   t.goto(url+'#dashboard');t.wait_for_selector('#records')
+  t.get_by_role('button',name='Move My shortcuts down').click()
+  t.reload();t.wait_for_selector('#records')
+  assert t.locator('.widget5').first.locator('h2').first.inner_text()=='Favorites'
+  t.click('#density5');assert t.evaluate("document.body.classList.contains('compact5')")
+  t.click('#density5')
   t.uncheck('#historyOn');t.select_option('#hotkey','J')
   t.goto(url+'tools/kanban-board/');t.fill('#task','Release');t.get_by_text('Add',exact=True).click()
   t.get_by_text('Next',exact=True).click();t.reload()
@@ -168,6 +173,22 @@ with sync_playwright() as p:
    t.reload();assert 'Round 2 ' in t.inner_text('.questPanel small')
   assert not errors,errors
 
+  t.goto(url+'games/chess/')
+  t.wait_for_function("document.querySelector('output').textContent.includes('White')")
+  for i in (52,36):t.locator('.tiles button').nth(i).click()
+  assert 'e4' in t.inner_text('#moves5')
+  with t.expect_download() as pgn:t.click('#pgn5')
+  assert 'e4' in pgn.value.path().read_text()
+  for name in ['snake','brick-breaker','carrom-pocket']:
+   t.goto(url+'games/'+name+'/')
+   t.locator('#work .action').first.click()
+   t.wait_for_timeout(180)
+   t.click('#hold5')
+   before=t.evaluate("document.querySelector('#work canvas').toDataURL()")
+   t.wait_for_timeout(150)
+   assert before==t.evaluate("document.querySelector('#work canvas').toDataURL()")
+   t.click('#hold5')
+   t.wait_for_function("prev=>document.querySelector('#work canvas').toDataURL()!==prev",arg=before)
   t.goto(url+'games/reaction-test/')
   t.evaluate("window.fired=false;playClock.freeze(true);playClock.delay(()=>window.fired=true,50)")
   t.wait_for_timeout(120);assert not t.evaluate('window.fired')

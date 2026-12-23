@@ -198,7 +198,9 @@ export function register(add, games) {
     setup(
       choice("Difficulty", "pace", ["Easy", "Medium", "Hard"]) +
         "<p>Use arrow keys or the buttons below. " +
-        (snake ? "Tap to turn." : "Hold to move the paddle.") +
+        (snake
+          ? "Swipe on the board to turn."
+          : "Drag the paddle or hold a button.") +
         '</p><canvas width="400" height="400"></canvas><div class="controls"></div>',
       { "Start / Pause": toggle, Restart: render },
     );
@@ -225,6 +227,48 @@ export function register(add, games) {
       30 + Math.floor(i / 8) * 23,
       true,
     ]);
+    const name = snake ? "Snake" : "Brick Breaker";
+    const best = document.createElement("small");
+    best.textContent =
+      "Personal best · " + (read("achievements", {})[name] || 0);
+    canvas.before(best);
+    let startTouch,
+      previous = [],
+      oldX = x,
+      oldY = y,
+      oldPaddle = paddle;
+    canvas.style.touchAction = "none";
+    canvas.onpointerdown = (e) => {
+      canvas.setPointerCapture(e.pointerId);
+      startTouch = [e.clientX, e.clientY];
+      if (!snake) drag(e);
+    };
+    canvas.onpointermove = drag;
+    function drag(e) {
+      if (!canvas.hasPointerCapture(e.pointerId)) return;
+      if (!snake) {
+        const rect = canvas.getBoundingClientRect();
+        paddle = oldPaddle = Math.max(
+          0,
+          Math.min(310, (400 * (e.clientX - rect.left)) / rect.width - 45),
+        );
+        if (!running) draw();
+        return;
+      }
+      const dx = e.clientX - startTouch[0],
+        dy = e.clientY - startTouch[1];
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 16) return;
+      steer(
+        Math.abs(dx) > Math.abs(dy)
+          ? dx > 0
+            ? "Right"
+            : "Left"
+          : dy > 0
+            ? "Down"
+            : "Up",
+      );
+      startTouch = [e.clientX, e.clientY];
+    }
     function steer(key) {
       if (!keys.includes(key)) return;
       const v = dirs[key];
@@ -275,10 +319,17 @@ export function register(add, games) {
     function end(message) {
       done = true;
       running = false;
+      const scores = read("achievements", {});
+      if (score > (scores[name] || 0)) {
+        scores[name] = score;
+        save("achievements", scores);
+        best.textContent = "New best · " + score;
+      }
       show(message + " · Score " + score);
     }
     function tick() {
       if (snake) {
+        previous = body.slice();
         dir = next;
         const a = body[0][0] + dir[0],
           b = body[0][1] + dir[1],
@@ -306,6 +357,9 @@ export function register(add, games) {
           } while (body.some(([u, v]) => u === fruit[0] && v === fruit[1]));
         }
       } else {
+        oldX = x;
+        oldY = y;
+        oldPaddle = paddle;
         paddle = Math.min(310, Math.max(0, paddle + move * 6));
         x += vx;
         y += vy;
@@ -341,11 +395,18 @@ export function register(add, games) {
       ctx.fillStyle = color;
       ctx.fillRect(...args);
     }
-    function draw() {
+    function draw(alpha = 1) {
+      const mix = (a, b) => a + (b - a) * alpha;
       rect("#1b1937", 0, 0, 400, 400);
       if (snake) {
         body.forEach(([a, b], i) =>
-          rect(i ? "#42cead" : "#acf8be", a * 20 + 1, b * 20 + 1, 18, 18),
+          rect(
+            i ? "#42cead" : "#acf8be",
+            mix(previous[i]?.[0] ?? a, a) * 20 + 1,
+            mix(previous[i]?.[1] ?? b, b) * 20 + 1,
+            18,
+            18,
+          ),
         );
         rect("#ff627e", fruit[0] * 20 + 2, fruit[1] * 20 + 2, 16, 16);
       } else {
@@ -361,10 +422,10 @@ export function register(add, games) {
               18,
             );
         });
-        rect("#ae9aff", paddle, 372, 90, 10);
+        rect("#ae9aff", mix(oldPaddle, paddle), 372, 90, 10);
         ctx.fillStyle = "white";
         ctx.beginPath();
-        ctx.arc(x, y, 6, 0, Math.PI * 2);
+        ctx.arc(mix(oldX, x), mix(oldY, y), 6, 0, Math.PI * 2);
         ctx.fill();
       }
       if (!done && $("output").textContent !== "Score " + score)
@@ -378,7 +439,7 @@ export function register(add, games) {
         tick();
         last += ms;
       }
-      draw();
+      draw(running ? (now - last) / ms : 1);
       if (running) frame = playClock.frame(loop);
     }
     draw();
