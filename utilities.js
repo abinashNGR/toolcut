@@ -1,37 +1,4 @@
-function field(label, id, value = "", type = "text") {
-  return (
-    "<label>" +
-    label +
-    '<input id="' +
-    id +
-    '" type="' +
-    type +
-    '" value="' +
-    value +
-    '" step="any"></label>'
-  );
-}
-const val = (id) => $("#" + id).value.trim();
-function choice(label, id, options) {
-  return (
-    "<label>" +
-    label +
-    '<select id="' +
-    id +
-    '">' +
-    options.map((x) => "<option>" + x + "</option>").join("") +
-    "</select></label>"
-  );
-}
-function guarded(fn) {
-  return () => {
-    try {
-      show(fn());
-    } catch (e) {
-      show(e.message || "Invalid input");
-    }
-  };
-}
+export function register(add,games){
 function registerUtilities() {
   const money = (n) =>
     new Intl.NumberFormat("en-IN", {
@@ -614,4 +581,7 @@ function wheel() {
   });
   $("textarea").value = "Pizza\nPasta\nDosa\nBiryani";
   cleanup = () => clearTimeout(timer);
+}
+
+registerUtilities();
 }

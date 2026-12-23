@@ -14,19 +14,13 @@
     <meta name="theme-color" content="#6241df">
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="workspace.css" />
-    <script defer src="utilities.js"></script>
-    <script defer src="files.js"></script>
-    <script defer src="games.js"></script>
-    <script defer src="collection.js"></script>
-    <script defer src="advanced.js"></script>
-    <script defer src="arcade.js"></script>
+    <script defer src="catalog.js"></script>
+    <script defer src="common.js"></script>
+    <script defer src="art.js"></script>
+    <script defer src="storage.js"></script>
     <script defer src="workspace.js"></script>
-    <script defer src="documents.js"></script>
-    <script defer src="hub.js"></script>
-    <script defer src="daily.js"></script>
-    <script defer src="play.js"></script>
     <script defer src="app.js"></script>
-
+    <script type="module">import {register} from "./utilities.js";boot(register)</script>
   </head>
   <body data-page="bmi-calculator">
     <header>
@@ -57,7 +51,7 @@
           ><input
             id="search"
             type="search"
-            placeholder="Search 230+ tools and games…"
+            placeholder="Search tools and games…"
             aria-label="Search tools and games"
           /><kbd>Ctrl K</kbd></label
         >

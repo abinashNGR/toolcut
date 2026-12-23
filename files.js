@@ -1,73 +1,4 @@
-function library(name, src) {
-  if (window[name]) return Promise.resolve(window[name]);
-  return new Promise((resolve, reject) => {
-    const script = document.createElement("script");
-    script.src = "vendor/" + src + ".js";
-    script.onload = () => resolve(window[name]);
-    script.onerror = () =>
-      reject(Error("Could not load the library. Retry when connected."));
-    document.head.append(script);
-  });
-}
-function fileTask(html, label, fn) {
-  let url,
-    active = true;
-  setup(html + '<div id="result"></div>', {
-    [label]: async (e) => {
-      const btn = e.currentTarget,
-        result = $("#result");
-      btn.disabled = true;
-      result.replaceChildren();
-      show("Processing…");
-      try {
-        const [blob, name, preview] = await fn();
-        if (!active) return;
-        if (!blob) throw Error("Unable to create the file.");
-        if (url) URL.revokeObjectURL(url);
-        const a = document.createElement("a");
-        a.download = name;
-        a.href = url = URL.createObjectURL(blob);
-        a.textContent = "Download " + name;
-        if (preview) result.append(preview);
-        result.append(a);
-        show(Math.ceil(blob.size / 1024) + " KB");
-      } catch (err) {
-        if (active) show(err.message || "Unable to open file.");
-      } finally {
-        btn.disabled = false;
-      }
-    },
-  });
-  cleanup = () => {
-    active = false;
-    if (url) URL.revokeObjectURL(url);
-  };
-}
-const canvasBlob = (c, type = "image/png") =>
-  new Promise((resolve) => c.toBlob(resolve, type, 0.95));
-function resize(
-  image,
-  w,
-  h,
-  x = 0,
-  y = 0,
-  width = image.width,
-  height = image.height,
-) {
-  if (
-    ![w, h].every((n) => Number.isInteger(n) && n > 0 && n <= 12000) ||
-    w * h > 25000000
-  )
-    throw Error("Use positive dimensions up to 12,000 px and 25 megapixels.");
-  const c = document.createElement("canvas");
-  c.width = w;
-  c.height = h;
-  const ctx = c.getContext("2d");
-  ctx.fillStyle = "#fff";
-  ctx.fillRect(0, 0, w, h);
-  ctx.drawImage(image, x, y, width, height, 0, 0, w, h);
-  return c;
-}
+export function register(add,games){
 function registerFiles() {
   add("Utilities", "QR Generator", "Turn text or a link into a PNG", () =>
     fileTask(area, "Create QR", async () => {
@@ -242,4 +173,7 @@ function registerFiles() {
       ),
     );
   }
+}
+
+registerFiles();
 }

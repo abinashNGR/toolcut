@@ -26,18 +26,6 @@ const paths = {
 const icon = (name) =>
   `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name]}"/></svg>`;
 $("#finder").insertAdjacentHTML("afterbegin", icon("search"));
-function read(key, fallback) {
-  try {
-    return JSON.parse(localStorage.getItem(key)) ?? fallback;
-  } catch {
-    return fallback;
-  }
-}
-function save(key, value) {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-  } catch {}
-}
 let favorites = read("favorites", []),
   recent = read("recent", []);
 function theme(dark) {
@@ -47,104 +35,53 @@ function theme(dark) {
 }
 theme(read("dark", false));
 $("#theme").onclick = () => theme(!document.body.classList.contains("dark"));
-const tools = [
-  ["JSON Formatter", "Format and validate JSON", "json", "#8251ee", jsonTool],
-  ["Image Compressor", "Reduce image file size", "image", "#219e77", compress],
-  ["Word Counter", "Count words and characters", "text", "#3881f2", count],
-  ["Password Generator", "Create strong passwords", "key", "#ee8734", password],
-  [
-    "Percentage Calculator",
-    "Calculate a percentage of a value",
-    "calc",
-    "#ec5387",
-    percentage,
-  ],
-  ["Base64 Converter", "Encode and decode text", "code", "#079eb7", base64],
-  ["Stopwatch", "Track time and record laps", "clock", "#9052ee", stopwatch],
-  [
-    "Case Converter",
-    "Change text to different cases",
-    "type",
-    "#e06643",
-    cases,
-  ],
-  [
-    "Random Picker",
-    "Pick a random item from a list",
-    "bolt",
-    "#3879ed",
-    picker,
-  ],
-  ["UUID Generator", "Generate a unique identifier", "code", "#199976", uuid],
-];
-const games = [
-  ["Tic-Tac-Toe", "Two players on one device", "grid", "#ded3ff", tic],
-  ["Reaction Test", "How fast can you react?", "bolt", "#ffdfae", reaction],
-  ["Memory Match", "Find all eight pairs", "games", "#b9f3e2", memory],
-  ["Number Puzzle", "Slide the tiles into order", "calc", "#cbe1ff", puzzle],
-];
-const groups = {
-  Developer: [0, 5, 9],
-  Images: [1],
-  Text: [2, 7],
-  Utilities: [3, 8],
-  Calculators: [4],
-  Productivity: [6],
-  PDF: [],
-  Salesforce: [],
-  Study: [],
-  Business: [],
-  Design: [],
-  Planning: [],
-};
-function add(category, name, desc, run) {
-  const [id, tone] = {
-    Developer: ["code", "#8651ed"],
-    Images: ["image", "#189870"],
-    PDF: ["pdf", "#e84962"],
-    Calculators: ["calc", "#db5987"],
-    Utilities: ["grid", "#147cb4"],
-    Productivity: ["clock", "#7b51ed"],
-    Salesforce: ["code", "#138fde"],
-    Text: ["text", "#3971d6"],
-    Study: ["text", "#ba5014"],
-    Business: ["calc", "#21877b"],
-    Design: ["color", "#ad3977"],
-    Planning: ["clock", "#4b6fd1"],
-  }[category];
-  groups[category].push(tools.length);
-  tools.push([
-    name,
-    desc,
-    name === "QR Generator" ? "qr" : name === "Color Picker" ? "color" : id,
-    tone,
-    run,
-  ]);
-}
-registerUtilities();
-registerFiles();
-registerGames();
-registerCollection();
-extraTools();
-advancedPDF();
-advancedImages();
-registerArcade();
-registerDocuments();
-registerHub();
-registerDaily();
-registerPlay();
+const tools = catalog.filter((x) => x[5] !== "Games"),
+  games = catalog.filter((x) => x[5] === "Games");
 const items = [...tools, ...games];
+const categoryFor = (item) => item[5];
+const groups = Object.fromEntries(
+  [...new Set(tools.map(categoryFor))].map((name) => [
+    name,
+    tools.filter((x) => categoryFor(x) === name),
+  ]),
+);
 const slug = (item) => item[0].toLowerCase().replaceAll(" ", "-");
 const hrefFor = (item) =>
-  (games.includes(item) ? "games/" : "tools/") + slug(item) + "/";
-const categoryFor = (item) =>
-  games.includes(item)
-    ? "Games"
-    : Object.keys(groups).find((k) => groups[k].includes(tools.indexOf(item)));
+  (categoryFor(item) === "Games" ? "games/" : "tools/") + slug(item) + "/";
+const itemById = new Map(items.map((item) => [slug(item), item]));
+async function boot(register) {
+  const entry = itemById.get(document.body.dataset.page);
+  if (entry) {
+    if (!register) register = (await import("./" + entry[6] + ".js")).register;
+    const implementations = new Map();
+    register((group, name, desc, fn) => implementations.set(name, fn), {
+      push: (...list) => list.forEach((x) => implementations.set(x[0], x[4])),
+    });
+    entry[4] = implementations.get(entry[0]);
+    if (!entry[4]) throw Error("Missing handler for " + entry[0]);
+  }
+  favorites = cleanHistory("favorites", favorites);
+  recent = cleanHistory("recent", recent);
+  const scores = read("achievements", {});
+  const active = Object.fromEntries(
+    Object.entries(scores).filter(([name]) => games.some((x) => x[0] === name)),
+  );
+  if (Object.keys(scores).length !== Object.keys(active).length)
+    save("achievements", active);
+
+  startWorkspace();
+  render();
+  if (location.search === "?focus=search") search.focus();
+}
+function cleanHistory(key, list) {
+  const next = Array.isArray(list) ? list.filter((id) => itemById.has(id)) : [];
+  if (!Array.isArray(list) || list.length !== next.length) save(key, next);
+  return next;
+}
 function cards(title, list, symbol, link = "") {
   main.insertAdjacentHTML(
     "beforeend",
-    `<div class="heading"><h2>${icon(symbol)}${title}</h2>${link ? `<a class="all" href="#${link}">View all ${link} ${icon("arrow")}</a>` : ""}</div>
+    `<div class="heading"><h2>${icon(symbol)}${title}</h2>${link ? `<a class="all" href="#${link}">View all ${link === "tools/Salesforce" ? "Salesforce tools" : link} ${icon("arrow")}</a>` : ""}</div>
  <div class="grid">${list
    .map((item) => {
      const [name, desc, id, tone] = item,
@@ -169,11 +106,12 @@ main.addEventListener("click", (e) => {
   favorites = favorites.includes(id)
     ? favorites.filter((x) => x !== id)
     : [...favorites, id];
-  save("favorites", favorites);
-  toast(
-    favorites.includes(id) ? "Saved to favorites" : "Removed from favorites",
-  );
-  if (location.hash === "#favorites" && !search.value) render();
+  if (save("favorites", favorites))
+    toast(
+      favorites.includes(id) ? "Saved to favorites" : "Removed from favorites",
+    );
+  if (["#favorites", "#dashboard"].includes(location.hash) && !search.value)
+    render();
   else
     document
       .querySelectorAll(".save")
@@ -189,7 +127,7 @@ function render() {
   const page = location.hash.slice(1) || document.body.dataset.page || "home",
     q = search.value.trim().toLowerCase();
   document.body.classList.toggle("landing", page === "home" && !q);
-  const item = items.find((x) => slug(x) === page);
+  const item = itemById.get(page);
   document.title = (item?.[0] || "Free online tools and games") + " | ToolCut";
   document
     .querySelectorAll("nav a")
@@ -216,15 +154,13 @@ function render() {
       items.filter((x) =>
         (
           x.slice(0, 2).join(" ") +
-          (games.includes(x) && /two players/i.test(x[1])
+          (games.includes(x) && /two players|play a friend/i.test(x[1])
             ? " multiplayer"
             : "") +
           " " +
           (games.includes(x)
             ? "games"
-            : Object.keys(groups).find((k) =>
-                groups[k].includes(tools.indexOf(x)),
-              ))
+            : Object.keys(groups).find((k) => groups[k].includes(x)))
         )
           .toLowerCase()
           .includes(q),
@@ -232,7 +168,7 @@ function render() {
       "search",
     );
   if (item) {
-    if (!document.body.dataset.page && location.protocol !== "file:") {
+    if (document.body.dataset.page !== page && location.protocol !== "file:") {
       location.replace(hrefFor(item));
       return;
     }
@@ -306,16 +242,16 @@ function render() {
   const category = page.split("/")[1];
   if (page.split("/")[0] === "tools") {
     browse();
-    const list = Object.hasOwn(groups, category)
-      ? groups[category].map((i) => tools[i])
-      : tools;
+    const list = Object.hasOwn(groups, category) ? groups[category] : tools;
     return cards(list === tools ? "All Tools" : category, list, "grid");
   }
   if (page.split("/")[0] === "games") {
     const modes = {
       "All games": games,
       "3D": games.filter((x) => x[0].includes("3D")),
-      "Two players": games.filter((x) => /two players/i.test(x[1])),
+      "Two players": games.filter((x) =>
+        /two players|play a friend/i.test(x[1]),
+      ),
       Solo: games.filter((x) => !/two players/i.test(x[1])),
     };
     const selected =
@@ -365,6 +301,7 @@ function render() {
         .join("\n") ||
       "Complete a scored challenge to unlock your first badge.";
     main.append(record);
+    backupPanel();
     return;
   }
   if (page === "favorites")
@@ -389,7 +326,14 @@ function render() {
     "fire",
     "tools",
   );
-  cards("Play Games", games.slice(16, 20), "games", "games");
+  cards(
+    "Play Games",
+    ["chess", "circuit-3d", "maze-escape", "word-search"].map((id) =>
+      itemById.get(id),
+    ),
+    "games",
+    "games",
+  );
   cards(
     "File studio",
     [
@@ -412,7 +356,7 @@ function render() {
       ].includes(t[0]),
     ),
     "code",
-    "tools",
+    "tools/Salesforce",
   );
   if (recent.length)
     cards(
@@ -463,335 +407,6 @@ function setup(html, actions = {}) {
 const area =
   '<textarea aria-label="Input" placeholder="Paste or type here"></textarea>';
 const input = () => $("textarea").value;
-function jsonTool() {
-  function format(n) {
-    try {
-      show(JSON.stringify(JSON.parse(input()), null, n));
-    } catch (e) {
-      show(e.message);
-    }
-  }
-  setup(area, { Format: () => format(2), Minify: () => format(0) });
-}
-function count() {
-  setup(area);
-  $("textarea").oninput = () =>
-    show(
-      (input().match(/\S+/gu) || []).length +
-        " words · " +
-        Array.from(input()).length +
-        " characters",
-    );
-  $("textarea").oninput();
-}
-function cases() {
-  setup(area, {
-    UPPERCASE: () => show(input().toUpperCase()),
-    lowercase: () => show(input().toLowerCase()),
-    "Title Case": () =>
-      show(
-        input()
-          .toLowerCase()
-          .replace(/(^|\s)\p{L}/gu, (s) => s.toUpperCase()),
-      ),
-  });
-}
-function picker() {
-  setup("<p>Enter one choice per line.</p>" + area, {
-    Pick: () => {
-      const list = input()
-        .split("\n")
-        .map((x) => x.trim())
-        .filter(Boolean);
-      show(list[Math.floor(Math.random() * list.length)] || "Enter a choice");
-    },
-  });
-}
-function uuid() {
-  setup("", { Generate: () => show(crypto.randomUUID()) });
-}
-function password() {
-  function generate() {
-    const chars =
-      "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!?";
-    const bytes = crypto.getRandomValues(
-      new Uint8Array(Number($("#length").value)),
-    );
-    show(Array.from(bytes, (x) => chars[x % 64]).join(""));
-  }
-  setup(
-    '<label>Length &nbsp;<select id="length"><option>16</option><option>24</option><option>32</option></select></label>',
-    { Generate: generate },
-  );
-  generate();
-}
-function percentage() {
-  setup(
-    '<label><input type="number" id="pct" aria-label="Percentage" value="15"> % of </label><input type="number" aria-label="Amount" id="amount" value="200">',
-    {
-      Calculate: () => {
-        const n = ($("#pct").valueAsNumber * $("#amount").valueAsNumber) / 100;
-        show(Number.isFinite(n) ? n : "Enter two valid numbers");
-      },
-    },
-  );
-}
-function base64() {
-  setup(area, {
-    Encode: () => {
-      let binary = "";
-      for (const b of new TextEncoder().encode(input()))
-        binary += String.fromCharCode(b);
-      show(btoa(binary));
-    },
-    Decode: () => {
-      try {
-        show(
-          new TextDecoder("utf-8", { fatal: true }).decode(
-            Uint8Array.from(atob(input()), (c) => c.charCodeAt(0)),
-          ),
-        );
-      } catch {
-        show("Invalid Base64 or UTF-8 text");
-      }
-    },
-  });
-}
-function stopwatch() {
-  let elapsed = 0,
-    start,
-    timer;
-  const time = () =>
-    ((elapsed + (timer ? performance.now() - start : 0)) / 1000).toFixed(2) +
-    " s";
-  const paint = () => show(time());
-  cleanup = () => clearInterval(timer);
-  setup("<ol></ol>", {
-    "Start / Pause": () => {
-      if (timer) {
-        elapsed += performance.now() - start;
-        cleanup();
-        timer = null;
-        paint();
-      } else {
-        start = performance.now();
-        timer = setInterval(paint, 30);
-      }
-    },
-    Lap: () =>
-      $("ol").insertAdjacentHTML("beforeend", "<li>" + time() + "</li>"),
-    Reset: () => {
-      cleanup();
-      timer = null;
-      elapsed = 0;
-      $("ol").replaceChildren();
-      paint();
-    },
-  });
-  paint();
-}
-function compress() {
-  let url,
-    active = true;
-  cleanup = () => {
-    active = false;
-    if (url) URL.revokeObjectURL(url);
-  };
-  setup(
-    '<input aria-label="Image" type="file" accept="image/png,image/jpeg,image/webp"><label>JPEG quality<input type="range" min="10" max="95" value="75"></label><a id="download" download="toolcut.jpg"></a>',
-    {
-      "Compress to JPEG": async (e) => {
-        const file = $("[type=file]").files[0];
-        if (!file) return show("Choose an image first.");
-        const btn = e.currentTarget,
-          link = $("#download"),
-          quality = $("[type=range]").value / 100;
-        btn.disabled = true;
-        link.textContent = "";
-        try {
-          const img = await createImageBitmap(file);
-          const c = document.createElement("canvas");
-          c.width = img.width;
-          c.height = img.height;
-          const ctx = c.getContext("2d");
-          ctx.fillStyle = "white";
-          ctx.fillRect(0, 0, c.width, c.height);
-          ctx.drawImage(img, 0, 0);
-          img.close();
-          const blob = await new Promise((resolve) =>
-            c.toBlob(resolve, "image/jpeg", quality),
-          );
-          if (!active) return;
-          if (url) URL.revokeObjectURL(url);
-          link.href = url = URL.createObjectURL(blob);
-          link.textContent = "Download JPEG";
-          show(
-            Math.ceil(file.size / 1024) +
-              " KB → " +
-              Math.ceil(blob.size / 1024) +
-              " KB",
-          );
-        } catch {
-          if (active)
-            show("Unable to process this image. Try a smaller JPG or PNG.");
-        } finally {
-          btn.disabled = false;
-        }
-      },
-    },
-  );
-}
-function board(size, click, reset) {
-  setup('<div class="board"></div>', { Restart: reset });
-  $(".board").style.gridTemplateColumns = "repeat(" + size + ",1fr)";
-  return Array.from({ length: size * size }, (_, i) => {
-    const el = document.createElement("button");
-    el.className = "cell";
-    el.setAttribute("aria-label", "Tile " + (i + 1));
-    el.onclick = () => click(i);
-    $(".board").append(el);
-    return el;
-  });
-}
-function tic() {
-  let turn = "X",
-    done = false;
-  const cells = board(
-    3,
-    (i) => {
-      if (done || cells[i].textContent) return;
-      cells[i].textContent = turn;
-      done = [
-        [0, 1, 2],
-        [3, 4, 5],
-        [6, 7, 8],
-        [0, 3, 6],
-        [1, 4, 7],
-        [2, 5, 8],
-        [0, 4, 8],
-        [2, 4, 6],
-      ].some((line) => line.every((j) => cells[j].textContent === turn));
-      if (done) return show(turn + " wins!");
-      turn = turn === "X" ? "O" : "X";
-      show(cells.every((x) => x.textContent) ? "Draw" : turn + " to play");
-    },
-    render,
-  );
-  show("X to play");
-}
-function reaction() {
-  let timer, start;
-  cleanup = () => clearTimeout(timer);
-  setup("", {
-    Start: (e) => {
-      const b = e.currentTarget;
-      if (timer) {
-        cleanup();
-        timer = null;
-        show("Too soon!");
-        b.textContent = "Retry";
-      } else if (start) {
-        show(Math.round(performance.now() - start) + " ms");
-        start = null;
-        b.style.background = "";
-        b.textContent = "Retry";
-      } else {
-        show("Click when green");
-        b.textContent = "Wait…";
-        timer = setTimeout(
-          () => {
-            timer = null;
-            b.style.background = "#108349";
-            b.textContent = "Click!";
-            start = performance.now();
-          },
-          1200 + Math.random() * 3000,
-        );
-      }
-    },
-  });
-}
-function memory() {
-  const deck = Array.from("🍉🍊🥝🍇🍒🍓🍋🍍".repeat(2));
-  for (let i = 15; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [deck[i], deck[j]] = [deck[j], deck[i]];
-  }
-  let first = null,
-    timer,
-    pairs = 0,
-    moves = 0;
-  cleanup = () => clearTimeout(timer);
-  const cells = board(
-    4,
-    (i) => {
-      if (timer || cells[i].textContent !== "?") return;
-      cells[i].textContent = deck[i];
-      if (first === null) {
-        first = i;
-        return;
-      }
-      const j = first;
-      first = null;
-      moves++;
-      if (deck[i] === deck[j]) pairs++;
-      else
-        timer = setTimeout(() => {
-          cells[i].textContent = cells[j].textContent = "?";
-          timer = null;
-        }, 700);
-      show(
-        (pairs === 8 ? "You won!" : pairs + " pairs") +
-          " · " +
-          moves +
-          " moves",
-      );
-    },
-    render,
-  );
-  cells.forEach((c) => (c.textContent = "?"));
-}
-function puzzle() {
-  const tiles = [1, 2, 3, 4, 5, 6, 7, 8, ""];
-  let blank = 8,
-    moves = 0;
-  const near = (i) =>
-    Math.abs((i % 3) - (blank % 3)) +
-      Math.abs(Math.floor(i / 3) - Math.floor(blank / 3)) ===
-    1;
-  function swap(i) {
-    tiles[blank] = tiles[i];
-    tiles[i] = "";
-    blank = i;
-  }
-  const solved = () => tiles.join("") === "12345678" && blank === 8;
-  do {
-    for (let n = 0; n < 100; n++) {
-      const options = tiles.map((_, i) => i).filter(near);
-      swap(options[Math.floor(Math.random() * options.length)]);
-    }
-  } while (solved());
-  const cells = board(
-    3,
-    (i) => {
-      if (!near(i) || solved()) return;
-      swap(i);
-      paint();
-      show((solved() ? "Solved! " : "") + ++moves + " moves");
-    },
-    render,
-  );
-  function paint() {
-    cells.forEach((c, i) => (c.textContent = tiles[i]));
-  }
-  paint();
-}
-if (typeof window !== "undefined" && !window.buildOnly) {
-  startWorkspace();
-  render();
-}
-if (location.search === "?focus=search") search.focus();
-
 function browse() {
   main.insertAdjacentHTML(
     "beforeend",
@@ -801,7 +416,9 @@ function browse() {
           const url = "#tools" + (g === "All" ? "" : "/" + g);
           return (
             '<a class="' +
-            (location.hash === url ? "chosen" : "") +
+            ((location.hash || "#" + document.body.dataset.page) === url
+              ? "chosen"
+              : "") +
             '" href="' +
             url +
             '">' +

@@ -1,5 +1,6 @@
 const cacheName='toolcut-__VERSION__';
-const shell=['./','./directory/','style.css','workspace.css','favicon.svg','studio.svg','site.webmanifest','app192.png','app512.png','vendor/chess.js','vendor/pdf-lib.min.js','vendor/qrcode.js','vendor/zip.js',__SCRIPTS__];
+const routes=__ROUTES__;
+const shell=['./','./directory/','./salesforce/','style.css','workspace.css','favicon.svg','studio.svg','site.webmanifest','app192.png','app512.png','vendor/chess.js','vendor/pdf-lib.min.js','vendor/qrcode.js','vendor/zip.js',__SCRIPTS__];
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const cache=await caches.open(cacheName);
  await cache.addAll(shell.map(x=>new Request(new URL(x,self.registration.scope),{cache:'reload'})));
@@ -26,7 +27,8 @@ self.addEventListener('fetch',e=>{
  const home=await cache.match('./');
  const path=new URL(req.url).pathname.slice(new URL(self.registration.scope).pathname.length);
  const match=path.match(/^(?:games|tools)\/([a-z0-9-]+)\/?$/);
- if(match)return new Response((await home.text()).replace('<head>','<head><base href="'+self.registration.scope+'">').replace('<body>','<body data-page="'+match[1]+'">'),{headers:{'Content-Type':'text/html;charset=utf-8'}});
+ if(match&&!routes.includes(path.replace(/\/?$/, '/')))return new Response('Page unavailable',{status:404});
+ if(match)return new Response((await home.text()).replace('<head>','<head><base href="'+self.registration.scope+'">').replace('<script type="module">boot()</script>',(match[1]==='games'?'<script defer src="arena.js"></script>':'')+'<script type="module">boot()</script>').replace('<body>','<body data-page="'+match[1]+'">'),{headers:{'Content-Type':'text/html;charset=utf-8'}});
  return home
  }
  return Response.error()

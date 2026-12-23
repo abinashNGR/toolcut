@@ -1,34 +1,28 @@
 <!doctype html>
 <html lang="en">
   <head>
-<base href="../../">
+<base href="../">
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <link rel="canonical" href="https://abinashngr.github.io/toolcut/games/bowling-3d/">
-    <title>Bowling 3D | ToolCut</title>
+    <link rel="canonical" href="https://abinashngr.github.io/toolcut/salesforce/">
+    <title>Salesforce tools | ToolCut</title>
     <meta
-      name="description" content="Aim down the lane and clear ten pins in two rolls. Use Bowling 3D for free in your browser without signing up."
+      name="description" content="Build SOQL, review debug logs and generate Apex and metadata."
     />
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="manifest" href="site.webmanifest">
     <meta name="theme-color" content="#6241df">
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="workspace.css" />
-    <script defer src="utilities.js"></script>
-    <script defer src="files.js"></script>
-    <script defer src="games.js"></script>
-    <script defer src="collection.js"></script>
-    <script defer src="advanced.js"></script>
-    <script defer src="arcade.js"></script>
+    <script defer src="catalog.js"></script>
+    <script defer src="common.js"></script>
+    <script defer src="art.js"></script>
+    <script defer src="storage.js"></script>
     <script defer src="workspace.js"></script>
-    <script defer src="documents.js"></script>
-    <script defer src="hub.js"></script>
-    <script defer src="daily.js"></script>
-    <script defer src="play.js"></script>
     <script defer src="app.js"></script>
-
+    <script type="module">boot()</script>
   </head>
-  <body data-page="bowling-3d">
+  <body data-page="tools/Salesforce">
     <header>
       <div class="wrap bar">
         <div class="brand"><button id="menu" aria-label="Browse categories" aria-controls="sidebar" aria-expanded="false">☰</button><a href="#home" class="logo"
@@ -48,22 +42,22 @@
       </div>
     </header>
     <dialog id="sidebar"></dialog><div id="toast" role="status"></div>
-    <section id="hero" hidden>
+    <section id="hero">
       <div class="wrap intro">
         <img src="studio.svg" alt="" /><div class="eyebrow"><i></i> Free to use &nbsp; · &nbsp; No sign-up</div>
-        <div class="placeholder" hidden></div>
+        <h1>Everyday tools.<br><span>Playtime, too.</span></h1>
         <p>Find a quick fix or take a game break, right in your browser.</p>
         <label id="finder"
           ><input
             id="search"
             type="search"
-            placeholder="Search 230+ tools and games…"
+            placeholder="Search tools and games…"
             aria-label="Search tools and games"
           /><kbd>Ctrl K</kbd></label
         >
       </div>
     </section>
-    <main class="wrap"><section class="panel"><h1>Bowling 3D</h1><p>Aim down the lane and clear ten pins in two rolls.</p><noscript>Enable JavaScript to use this page.</noscript><div class="filters"><a href="games/tic-tac-toe/">Tic-Tac-Toe</a><a href="games/reaction-test/">Reaction Test</a><a href="games/memory-match/">Memory Match</a><a href="games/number-puzzle/">Number Puzzle</a></div></section></main>
+    <main class="wrap"></main>
     <footer>ToolCut &nbsp; · &nbsp; <a href="directory/">Browse the full directory</a></footer>
   </body>
 </html>

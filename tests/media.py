@@ -29,7 +29,7 @@ with sync_playwright() as p:
    page=d.new_page(width=500,height=620);page.insert_text((100,100),f'Page {i+1}')
   d.save(pdf);d.close()
   im=Image.new('RGB',(600,400),'white');ImageDraw.Draw(im).rectangle((250,100,380,340),fill='red');im.save(png)
-  media=t.evaluate("tools.filter(i=>['PDF','Images'].includes(categoryFor(i))&&tools.indexOf(i)<136).map(slug)")
+  media=t.evaluate("tools.filter(i=>['PDF','Images'].includes(categoryFor(i))&&i[6]!=='documents').map(slug)")
   for slug in media:
    t.goto(url+'tools/'+slug+'/')
    pdfout=t.evaluate("categoryFor(items.find(i=>slug(i)===document.body.dataset.page))==='PDF'")

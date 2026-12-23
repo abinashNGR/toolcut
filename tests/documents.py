@@ -36,7 +36,7 @@ with sync_playwright() as p:
   tmp=Path(tmp);pdf=tmp/'record.pdf';png=tmp/'sample.png'
   d=fitz.open();page=d.new_page();page.insert_text((50,50),'Sample record 123');d.save(pdf);d.close()
   im=Image.new('RGB',(600,400),'white');ImageDraw.Draw(im).text((30,80),'TOOL CUT',font=ImageFont.truetype('DejaVuSans.ttf',70),fill='black');im.save(png)
-  media=t.evaluate("tools.filter(i=>['PDF','Images'].includes(categoryFor(i))&&tools.indexOf(i)>=136).map(slug)")
+  media=t.evaluate("tools.filter(i=>['PDF','Images'].includes(categoryFor(i))&&i[6]==='documents').map(slug)")
   assert len(media)==16
   for slug in media:
    print('Testing',slug,flush=True);t.goto(url+'tools/'+slug+'/')

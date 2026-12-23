@@ -1,3 +1,4 @@
+export function register(add,games){
 function registerDaily() {
   const number = (s) => {
     checkInput(
@@ -688,4 +689,7 @@ function evaluateMath(s) {
   const n = sum();
   checkInput(i === tokens.length && Number.isFinite(n), "Invalid expression.");
   return Number(n.toPrecision(12));
+}
+
+registerDaily();
 }

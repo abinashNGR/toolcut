@@ -1,3 +1,4 @@
+export function register(add,games){
 const pdfSource =
   '<input aria-label="PDF" type="file" accept="application/pdf">';
 const photoSource =
@@ -62,13 +63,6 @@ async function pdfRows(doc) {
   );
   return rows;
 }
-const xmlSafe = (s) =>
-  String(s)
-    .replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, "")
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
 async function office(rows, word) {
   const Zip = await library("JSZip", "zip"),
     zip = new Zip();
@@ -518,4 +512,7 @@ function registerDocuments() {
         }
       }),
     );
+}
+
+registerDocuments();
 }

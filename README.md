@@ -29,9 +29,9 @@ The scripts use a temporary loopback HTTP server and a clean Chromium profile. R
 
 Two-player games share one device. Skyway 3D and Tower Flip 3D project 3D geometry onto the canvas. PDF page copies are designed for ordinary documents. Keep originals when working with forms and digital signatures.
 
-## Phase 5
+## Using ToolCut
 
-The catalog has 200 tools in 12 categories and 30 games. Use the menu to open the dashboard, switch accents or select a category. Preferences, notes, expenses and game records use browser storage on the current device. Local multiplayer shares a screen. Ludo Sprint and Carrom Pocket use simplified rules.
+The catalog has 200 tools in 12 categories and 28 games. Use the menu to open the dashboard, switch accents or select a category. Preferences, notes, expenses and game records use browser storage on the current device. Local multiplayer shares a screen. Ludo Sprint and Carrom Pocket use simplified rules.
 
 The app manifest and service worker support installation in compatible browsers over HTTPS. After initial installation the app shell, local scripts and game engines are cached. Test the offline fallback on a previously unopened route. Refresh after deployment to pick up a new worker.
 
@@ -41,6 +41,16 @@ Review generated Salesforce code against your object model and test it in a sand
 
 ### Additional checks
 
-Run `python tests/links.py`, `python tests/documents.py` and `python tests/phase5.py` in addition to the three suites above. The document suite defaults to live dependency downloads. For isolated test runs set NPM_MIRROR to a directory with the same package/version paths as jsDelivr. Use a Chromium build with WebGL and install the DejaVu fonts for the OCR fixture.
+Run `node --test tests/generators.mjs`, `python tests/links.py`, `python tests/documents.py` and `python tests/phase5.py` in addition to the three suites above. The document suite defaults to live dependency downloads. For isolated test runs set NPM_MIRROR to a directory with the same package/version paths as jsDelivr. Use a Chromium build with WebGL and install the DejaVu fonts for the OCR fixture.
 
 The regression workflow runs alongside GitHub Pages on pushes, pull requests and manual runs. It reports failures. It is not a production deployment gate.
+
+## Feature modules and releases
+
+The build generates catalog.js from the feature modules. Each item page imports its own module. The service worker separately caches those modules for offline access. Add a module to the units list in build.mjs when introducing a new feature group. Update the expected catalog totals in tests/regression.py when intentionally changing the catalog.
+
+Open /toolcut/salesforce/ for the Salesforce workspace. In supported text tools, Ctrl+Enter or Command+Enter runs the primary action. Renamed Apex properties need manual JSON key mapping. Chess and Tic-Tac-Toe offer an optional computer opponent. File cancellation dismisses the operation and discards late results. An in-progress browser codec may still finish in the background.
+
+Use My dashboard to export a private JSON backup or save a device snapshot. Restoring replaces matching keys after confirmation. Clearing site data also clears local snapshots.
+
+Publish from a release branch after the regression workflow has passed for that exact commit. Fast-forward main only if its previous commit is still an ancestor. Check the Pages deployment for the same commit.

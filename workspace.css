@@ -422,3 +422,31 @@
     display: none;
   }
 }
+.workbar,
+.filelist > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-top: 0.8rem;
+  overflow-wrap: anywhere;
+}
+.workbar button,
+.filelist button,
+#result button {
+  border: 1px solid currentColor;
+  border-radius: 0.65rem;
+  padding: 0.5rem 0.8rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.workbar button:hover,
+.filelist button:hover {
+  background: #9381ff22;
+}
+#result progress {
+  max-width: 100%;
+}

@@ -17,6 +17,7 @@ jobs:
       - run: node build.mjs && git diff --exit-code
       - run: pip install playwright pillow pymupdf
       - run: python -m playwright install --with-deps chromium
+      - run: node --test tests/generators.mjs
       - run: python tests/links.py
       - run: python tests/regression.py
       - run: python tests/interactions.py

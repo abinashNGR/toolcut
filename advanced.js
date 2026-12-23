@@ -1,15 +1,4 @@
-function checkInput(condition, message = "Check your input.") {
-  if (!condition) throw Error(message);
-}
-function integer(id, min, max) {
-  const n = $("#" + id).valueAsNumber;
-  checkInput(
-    Number.isInteger(n) && n >= min && n <= max,
-    "Enter a whole number from " + min + " to " + max + ".",
-  );
-  return n;
-}
-const numeric = (label, id, value) => field(label, id, value, "number");
+export function register(add,games){
 function pageNumbers(s, total) {
   const pages = [];
   for (const token of s.split(",")) {
@@ -825,4 +814,7 @@ function extraTools() {
         }),
       }),
   );
+}
+
+extraTools();advancedPDF();advancedImages();
 }

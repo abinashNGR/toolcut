@@ -61,9 +61,9 @@ with sync_playwright() as p:
  hit('Toggle dark mode');t.reload();assert t.evaluate("document.body.classList.contains('dark')")
  hit('Toggle dark mode')
  t.click('nav [href="#games"]');t.wait_for_selector('.preview')
- assert t.locator('article').count()==30
- t.click('[href="#games/3D"]');t.wait_for_function("document.querySelectorAll('article').length===5")
- t.click('[href="#games/Two-players"]');t.wait_for_function("document.querySelectorAll('article').length===9")
+ assert t.locator('article').count()==t.evaluate('games.length')
+ t.click('[href="#games/3D"]');t.wait_for_function("document.querySelectorAll('article').length===games.filter(x=>x[0].includes('3D')).length")
+ t.click('[href="#games/Two-players"]');t.wait_for_function("document.querySelectorAll('article').length===games.filter(x=>/two players/i.test(x[1])).length")
  visit('last-lantern','games')
  for _ in range(7):hit('Take 3')
  assert 'wins' in out()

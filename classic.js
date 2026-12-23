@@ -1,0 +1,182 @@
+export function register(add, games) {
+  games.push(
+    ["Tic-Tac-Toe", "Play a friend or the computer", "grid", "#ded3ff", tic],
+    ["Reaction Test", "How fast can you react?", "bolt", "#ffdfae", reaction],
+    ["Memory Match", "Find all eight pairs", "games", "#b9f3e2", memory],
+    ["Number Puzzle", "Slide the tiles into order", "calc", "#cbe1ff", puzzle],
+  );
+  function board(size, click, reset) {
+    setup('<div class="board"></div>', { Restart: reset });
+    $(".board").style.gridTemplateColumns = "repeat(" + size + ",1fr)";
+    return Array.from({ length: size * size }, (_, i) => {
+      const el = document.createElement("button");
+      el.className = "cell";
+      el.setAttribute("aria-label", "Tile " + (i + 1));
+      el.onclick = () => click(i);
+      $(".board").append(el);
+      return el;
+    });
+  }
+  function tic() {
+    let turn = "X",
+      done = false;
+    const cells = board(
+      3,
+      (i) => {
+        if (done || cells[i].textContent) return;
+        $("#rival").disabled = true;
+        cells[i].textContent = turn;
+        const lines = [
+          [0, 1, 2],
+          [3, 4, 5],
+          [6, 7, 8],
+          [0, 3, 6],
+          [1, 4, 7],
+          [2, 5, 8],
+          [0, 4, 8],
+          [2, 4, 6],
+        ];
+        done = lines.some((line) =>
+          line.every((j) => cells[j].textContent === turn),
+        );
+        if (done) return show(turn + " wins!");
+        turn = turn === "X" ? "O" : "X";
+        show(cells.every((x) => x.textContent) ? "Draw" : turn + " to play");
+        if (turn === "O" && val("rival") === "Computer") {
+          const free = cells
+            .map((c, j) => (c.textContent ? -1 : j))
+            .filter((j) => j >= 0);
+          const complete = (mark) =>
+            free.find((j) =>
+              lines.some(
+                (line) =>
+                  line.includes(j) &&
+                  line.every((k) => k === j || cells[k].textContent === mark),
+              ),
+            );
+          cells[
+            complete("O") ??
+              complete("X") ??
+              [4, 0, 8, 2, 6, 1, 3, 5, 7].find((j) => free.includes(j))
+          ]?.click();
+        }
+      },
+      render,
+    );
+    $(".board").before(
+      document
+        .createRange()
+        .createContextualFragment(
+          choice("Opponent", "rival", ["Two players", "Computer"]),
+        ),
+    );
+    show("X to play");
+  }
+  function reaction() {
+    let timer, start;
+    cleanup = () => clearTimeout(timer);
+    setup("", {
+      Start: (e) => {
+        const b = e.currentTarget;
+        if (timer) {
+          cleanup();
+          timer = null;
+          show("Too soon!");
+          b.textContent = "Retry";
+        } else if (start) {
+          show(Math.round(performance.now() - start) + " ms");
+          start = null;
+          b.style.background = "";
+          b.textContent = "Retry";
+        } else {
+          show("Click when green");
+          b.textContent = "Wait…";
+          timer = setTimeout(
+            () => {
+              timer = null;
+              b.style.background = "#108349";
+              b.textContent = "Click!";
+              start = performance.now();
+            },
+            1200 + Math.random() * 3000,
+          );
+        }
+      },
+    });
+  }
+  function memory() {
+    const deck = Array.from("🍉🍊🥝🍇🍒🍓🍋🍍".repeat(2));
+    for (let i = 15; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
+    let first = null,
+      timer,
+      pairs = 0,
+      moves = 0;
+    cleanup = () => clearTimeout(timer);
+    const cells = board(
+      4,
+      (i) => {
+        if (timer || cells[i].textContent !== "?") return;
+        cells[i].textContent = deck[i];
+        if (first === null) {
+          first = i;
+          return;
+        }
+        const j = first;
+        first = null;
+        moves++;
+        if (deck[i] === deck[j]) pairs++;
+        else
+          timer = setTimeout(() => {
+            cells[i].textContent = cells[j].textContent = "?";
+            timer = null;
+          }, 700);
+        show(
+          (pairs === 8 ? "You won!" : pairs + " pairs") +
+            " · " +
+            moves +
+            " moves",
+        );
+      },
+      render,
+    );
+    cells.forEach((c) => (c.textContent = "?"));
+  }
+  function puzzle() {
+    const tiles = [1, 2, 3, 4, 5, 6, 7, 8, ""];
+    let blank = 8,
+      moves = 0;
+    const near = (i) =>
+      Math.abs((i % 3) - (blank % 3)) +
+        Math.abs(Math.floor(i / 3) - Math.floor(blank / 3)) ===
+      1;
+    function swap(i) {
+      tiles[blank] = tiles[i];
+      tiles[i] = "";
+      blank = i;
+    }
+    const solved = () => tiles.join("") === "12345678" && blank === 8;
+    do {
+      for (let n = 0; n < 100; n++) {
+        const options = tiles.map((_, i) => i).filter(near);
+        swap(options[Math.floor(Math.random() * options.length)]);
+      }
+    } while (solved());
+    const cells = board(
+      3,
+      (i) => {
+        if (!near(i) || solved()) return;
+        swap(i);
+        paint();
+        show((solved() ? "Solved! " : "") + ++moves + " moves");
+      },
+      render,
+    );
+    function paint() {
+      cells.forEach((c, i) => (c.textContent = tiles[i]));
+    }
+    paint();
+  }
+}

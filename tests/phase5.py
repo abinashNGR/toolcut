@@ -42,13 +42,35 @@ with sync_playwright() as p:
  visit('chess','games');t.wait_for_function("document.querySelector('output').textContent.includes('White')")
  for i in (52,36):t.locator('.tiles button').nth(i).click()
  assert 'Black' in result()
- for name,action in [('ludo-sprint','Roll'),('carrom-pocket','Strike'),('circuit-3d','Start / Pause'),('bowling-3d','Launch'),('basketball-3d','Launch'),('daily-arithmetic','Submit'),('color-recall','Start'),('digit-detective','Guess')]:
+ for name,action in [('ludo-sprint','Roll'),('carrom-pocket','Strike'),('circuit-3d','Start / Pause'),('daily-arithmetic','Submit'),('color-recall','Start'),('digit-detective','Guess')]:
   visit(name,'games');hit(action)
-  if name=='bowling-3d':t.wait_for_function("document.querySelector('output').textContent.includes('Score 10')")
-  if name=='basketball-3d':t.wait_for_function("document.querySelector('output').textContent.includes('again')")
  for name in ['maze-escape','minesweeper','word-search','word-rescue','lights-out']:
   visit(name,'games');t.locator('#work button').first.click()
+ t.goto(url+'salesforce/')
+ t.wait_for_selector('main a[href*="visual-soql-builder"]')
+ visit('json-formatter')
+ hit('Try example');t.press('textarea','Control+Enter');assert 'ToolCut' in result()
+ hit('Clear input');assert not t.input_value('textarea')
+ hit('Undo');assert 'ToolCut' in t.input_value('textarea')
+ visit('tic-tac-toe','games');t.select_option('#rival',index=1);t.locator('.cell').first.click()
+ assert t.locator('.cell').nth(4).inner_text()=='O'
+ visit('chess','games');t.wait_for_function("document.querySelector('output').textContent.includes('White')")
+ t.select_option('#opponent',index=2)
+ for i in (52,36):t.locator('.tiles button').nth(i).click()
+ assert 'White' in result()
+ hit('Undo');assert t.locator('.tiles button').nth(52).inner_text()=='♙'
+ t.evaluate("save('note','Original');save('favorites',['chess','obsolete-id'])")
+ t.goto(url+'#dashboard')
+ t.wait_for_selector('.backup')
+ assert t.evaluate("read('favorites',[])")==['chess']
+ hit('Create snapshot');t.wait_for_function("document.querySelector('#toast').textContent.includes('saved')")
+ t.evaluate("save('note','Changed')")
+ t.once('dialog',lambda d:d.accept())
+ with t.expect_navigation():hit('Restore snapshot')
+ assert t.evaluate("read('note','')")=='Original'
  t.context.set_offline(True)
+ assert t.goto(url+'games/obsolete-id/').status==404
+ errors.remove(url+'games/obsolete-id/')
  visit('json-formatter');t.fill('textarea','{"a":7}');hit('Format');assert '"a": 7' in result()
  visit('chess','games');t.wait_for_function("document.querySelector('output').textContent.includes('White')")
  t.context.set_offline(False)

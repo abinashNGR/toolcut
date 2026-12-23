@@ -1,3 +1,4 @@
+export function register(add,games){
 function registerCollection() {
   const lines = (s) => s.split(/\r?\n/);
   const words = (s) => s.match(/[\p{L}\p{N}]+/gu) || [];
@@ -823,4 +824,7 @@ function registerCollection() {
         },
       ),
   );
+}
+
+registerCollection();
 }
