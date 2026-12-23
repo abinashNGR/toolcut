@@ -63,7 +63,12 @@ with sync_playwright() as p:
  t.click('nav [href="#games"]');t.wait_for_selector('.preview')
  assert t.locator('article').count()==t.evaluate('games.length')
  t.click('[href="#games/3D"]');t.wait_for_function("document.querySelectorAll('article').length===games.filter(x=>x[0].includes('3D')).length")
- t.click('[href="#games/Two-players"]');t.wait_for_function("document.querySelectorAll('article').length===games.filter(x=>/two players/i.test(x[1])).length")
+ for mode,count in [('Two-players',9),('Solo',21)]:
+  t.click(f'[href="#games/{mode}"]')
+  t.wait_for_function(f"document.querySelectorAll('article').length==={count}")
+  for game in ['chess','tic-tac-toe']:
+   assert t.locator(f'article a[href="games/{game}/"]').count()
+  assert bool(t.locator('article a[href="games/paddle-duel/"]').count())==(mode=='Two-players')
  visit('last-lantern','games')
  for _ in range(7):hit('Take 3')
  assert 'wins' in out()
