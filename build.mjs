@@ -9,6 +9,11 @@ const write = (path, content) => {
 const base = "https://abinashngr.github.io/toolcut/";
 const template = read("index.html");
 const units = [
+  "breaks",
+  "pro",
+  "desk",
+  "studio",
+  "av",
   "basic",
   "classic",
   "utilities",
@@ -23,6 +28,8 @@ const units = [
   "play",
 ];
 const palette = {
+  Studio: ["image", "#0c887d"],
+  Media: ["bolt", "#b54c35"],
   Developer: ["code", "#8651ed"],
   Images: ["image", "#189870"],
   PDF: ["pdf", "#e84962"],
@@ -64,7 +71,9 @@ for (const unit of units) {
   vm.runInNewContext(
     read("common.js") +
       "\n" +
-      read(unit + ".js").replaceAll("export function ", "function ") +
+      read(unit + ".js")
+        .replace(/^import .*$/gm, "")
+        .replaceAll("export ", "") +
       "\nregister(add,games)",
     { add, games },
   );

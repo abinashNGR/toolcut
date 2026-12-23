@@ -24,3 +24,22 @@ jobs:
       - run: python tests/media.py
       - run: python tests/documents.py
       - run: python tests/phase5.py
+      - run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+      - run: python tests/release.py
+  browsers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright pillow
+      - run: python -m playwright install --with-deps ${{ matrix.browser }}
+      - run: python tests/browsers.py
+        env:
+          ENGINES: ${{ matrix.browser }}

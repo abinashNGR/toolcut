@@ -1,5 +1,12 @@
 // Only ToolCut-owned keys participate in export and restore.
 const knownKeys = [
+  "sudokuLevel",
+  "kanban",
+  "pins",
+  "shortcut",
+  "historyEnabled",
+  "difficulty",
+  "podium",
   "favorites",
   "recent",
   "achievements",
@@ -74,8 +81,33 @@ function exportBackup() {
   );
 }
 function validSetting(k, v) {
+  if (k === "difficulty" || k === "sudokuLevel") return [0, 1, 2].includes(v);
+  if (k === "shortcut") return ["k", "j", "y"].includes(v);
+  if (k === "historyEnabled") return typeof v === "boolean";
+  if (k === "kanban")
+    return (
+      Array.isArray(v) &&
+      v.every(
+        (r) =>
+          Array.isArray(r) &&
+          typeof r[0] === "string" &&
+          [0, 1, 2].includes(r[1]),
+      )
+    );
+  if (k === "podium")
+    return (
+      Array.isArray(v) &&
+      v.every(
+        (r) =>
+          Array.isArray(r) &&
+          typeof r[0] === "string" &&
+          r.length === 4 &&
+          r.slice(1).every(Number.isFinite),
+      )
+    );
+
   if (["list", "dark", "sound"].includes(k)) return typeof v === "boolean";
-  if (k === "accent") return ["Violet", "Ocean", "Rose"].includes(v);
+  if (k === "accent") return ["Violet", "Ocean", "Rose", "Forest"].includes(v);
   if (k === "note") return typeof v === "string";
   if (k === "achievements")
     return (

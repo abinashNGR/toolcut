@@ -450,3 +450,200 @@
 #result progress {
   max-width: 100%;
 }
+[data-accent="Forest"] {
+  --purple: #086654;
+  --hero: #def5eb;
+}
+.dark[data-accent="Forest"] {
+  --purple: #78e2ba;
+  --hero: #123734;
+}
+#sidebar [data-name="Forest"] {
+  background: #086654;
+}
+.landing .intro {
+  background:
+    radial-gradient(ellipse at 85% 98%, #c5f0e9, transparent 45%),
+    linear-gradient(113deg, #f1ecff, #e8ecff);
+}
+.launch,
+.lanes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 18px 0 24px;
+}
+.launch a,
+.lanes section {
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--paper);
+  color: var(--muted);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.launch a {
+  box-shadow: inset 0 3px #9071ff;
+}
+.launch a:nth-child(2) {
+  box-shadow: inset 0 3px #448de5;
+}
+.launch a:nth-child(3) {
+  box-shadow: inset 0 3px #ec9b49;
+}
+.launch a:nth-child(4) {
+  box-shadow: inset 0 3px #25aa91;
+}
+.launch b {
+  display: block;
+  font-size: 17px;
+  color: var(--ink);
+  margin: 0 0 6px;
+}
+.lanes {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.lanes p,
+.flow > div {
+  background: var(--hero);
+  color: var(--ink);
+  padding: 12px;
+  border-radius: 12px;
+  cursor: grab;
+  margin: 8px 0;
+}
+.jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+.jump a,
+.flow button,
+.lanes button,
+.backup button:not(.action) {
+  color: var(--purple);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 9px;
+  margin: 3px;
+}
+.launch a:hover,
+.jump a:hover {
+  border-color: var(--purple);
+}
+#work .flow input {
+  width: auto;
+  margin-right: 12px;
+}
+#stage canvas {
+  width: 100%;
+  display: block;
+  touch-action: none;
+  border-radius: 16px;
+}
+#stage {
+  max-width: 720px;
+  margin: 14px auto;
+}
+#stage.miniGrid {
+  display: grid;
+  gap: 4px;
+  max-width: 400px;
+}
+#stage.miniGrid > * {
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  aspect-ratio: 1;
+  margin: 0;
+  padding: 0;
+  text-align: center;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  border-radius: 12px;
+  font-size: clamp(18px, 4vw, 30px);
+  color: var(--purple);
+}
+#stage.miniGrid > *:disabled,
+#stage.miniGrid > *:read-only:not(button) {
+  color: var(--muted);
+}
+#sheet {
+  max-width: 100%;
+  overflow: auto;
+  max-height: 55vh;
+}
+#sheet input {
+  min-width: 140px;
+}
+#result canvas {
+  max-width: 100%;
+  height: auto;
+  max-height: 460px;
+  object-fit: contain;
+}
+:focus-visible {
+  outline: 3px solid var(--purple);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .launch a,
+  .card {
+    transition:
+      transform 0.18s,
+      box-shadow 0.18s;
+  }
+  .launch a:hover {
+    transform: translateY(-3px);
+  }
+  .miniGrid button:active {
+    transform: scale(0.93);
+  }
+}
+@media (max-width: 760px) {
+  .launch {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .launch a {
+    font-size: 12px;
+    padding: 14px 10px;
+  }
+  .launch b {
+    font-size: 15px;
+  }
+  .lanes {
+    grid-template-columns: 1fr;
+  }
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+  }
+  .jump a {
+    font-size: 13px;
+  }
+  .launch a {
+    min-width: 0;
+  }
+}
+@media print {
+  body[data-page="quotation-generator"]
+    :is(
+      header,
+      footer,
+      #hero,
+      #work,
+      .workbar,
+      .extras,
+      .all,
+      .expand,
+      main > .grid,
+      main > .heading
+    ) {
+    display: none !important;
+  }
+}

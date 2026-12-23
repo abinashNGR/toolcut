@@ -63,7 +63,7 @@ with sync_playwright() as p:
  t.click('nav [href="#games"]');t.wait_for_selector('.preview')
  assert t.locator('article').count()==t.evaluate('games.length')
  t.click('[href="#games/3D"]');t.wait_for_function("document.querySelectorAll('article').length===games.filter(x=>x[0].includes('3D')).length")
- for mode,count in [('Two-players',9),('Solo',21)]:
+ for mode,count in [('Two-players',9),('Solo',28)]:
   t.click(f'[href="#games/{mode}"]')
   t.wait_for_function(f"document.querySelectorAll('article').length==={count}")
   for game in ['chess','tic-tac-toe']:

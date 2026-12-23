@@ -27,7 +27,7 @@ with sync_playwright() as p:
  links=t.evaluate('items.map(hrefFor)')
  assert len(links)==len(set(links)) and len(links)>0
  assert set(links)=={str(path.parent.relative_to(root))+"/" for folder in ("tools","games") for path in (root/folder).glob("*/index.html")}
- assert t.evaluate("[tools.length,games.length]")==[200,28]
+ assert t.evaluate("[tools.length,games.length]")==[250,35]
  urls={el.text for el in ET.parse(root/'sitemap.xml').findall('.//{*}loc')}
  assert all('https://abinashngr.github.io/toolcut/'+link in urls for link in links)
  for link in links:
@@ -36,7 +36,7 @@ with sync_playwright() as p:
   assert t.locator('#work').count(), (link,errors)
   assert t.locator('link[rel=canonical]').get_attribute('href').endswith('/toolcut/'+link)
   assert not t.evaluate('document.documentElement.scrollWidth>innerWidth'),link
-  if link.startswith('tools/') and t.evaluate("!['basic','utilities'].includes(itemById.get(document.body.dataset.page)[6])") and not t.locator('input[type=file]').count():
+  if link.startswith('tools/') and t.evaluate("!['basic','utilities'].includes(itemById.get(document.body.dataset.page)[6])") and not t.locator('input[type=file]').count() and link not in ('tools/voice-recorder/','tools/screen-recorder/'):
    if t.locator('textarea').count(): t.fill('textarea','hello world')
    for e in t.locator('#work .action').all():
     if e.inner_text()!='Print':e.evaluate('e=>e.click()')

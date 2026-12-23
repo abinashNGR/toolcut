@@ -70,6 +70,7 @@ async function boot(register) {
     save("achievements", active);
 
   startWorkspace();
+  $("#finder kbd").textContent = "Ctrl " + read("shortcut", "k").toUpperCase();
   render();
   if (location.search === "?focus=search") search.focus();
 }
@@ -159,30 +160,32 @@ function render() {
     $(".intro img").hidden =
       page !== "home" || !!q;
   $("#hero").hidden = !!item;
-  if (q)
-    return cards(
-      "Search results",
-      items.filter((x) =>
-        (
-          x.slice(0, 2).join(" ") +
-          (multiplayer(x) ? " multiplayer" : "") +
-          " " +
-          (games.includes(x)
-            ? "games"
-            : Object.keys(groups).find((k) => groups[k].includes(x)))
-        )
-          .toLowerCase()
-          .includes(q),
-      ),
-      "search",
-    );
+  if (q) {
+    const matches = rankItems(q);
+    cards("Search results", matches, "search");
+    if (matches.length) {
+      const strip = document.createElement("div");
+      strip.className = "jump";
+      strip.setAttribute("aria-label", "Suggested matches");
+      for (const x of matches.slice(0, 4)) {
+        const a = document.createElement("a");
+        a.href = hrefFor(x);
+        a.textContent = x[0];
+        strip.append(a);
+      }
+      main.prepend(strip);
+    }
+    return;
+  }
   if (item) {
     if (document.body.dataset.page !== page && location.protocol !== "file:") {
       location.replace(hrefFor(item));
       return;
     }
 
-    recent = [page, ...recent.filter((x) => x !== page)].slice(0, 4);
+    recent = read("historyEnabled", true)
+      ? [page, ...recent.filter((x) => x !== page)].slice(0, 12)
+      : [];
     save("recent", recent);
     main.innerHTML = `<section class="panel"><a class="all" href="#${games.includes(item) ? "games" : "tools"}">← Back to ${games.includes(item) ? "games" : "tools"}</a><div class="heading"><h1>${icon(item[2])}${item[0]}</h1></div><p>${item[1]}</p><div id="work"></div><output aria-live="polite"></output></section>`;
     item[4]();
@@ -308,6 +311,7 @@ function render() {
         .join("\n") ||
       "Complete a scored challenge to unlock your first badge.";
     main.append(record);
+    dashboardSettings();
     backupPanel();
     return;
   }
@@ -317,7 +321,12 @@ function render() {
       items.filter((x) => favorites.includes(slug(x))),
       "bookmark",
     );
+  homeLinks();
   browse();
+  const pins = read("pins", [])
+    .map((x) => itemById.get(x))
+    .filter(Boolean);
+  if (pins.length) cards("Pinned by you", pins, "bookmark");
   cards(
     "Popular tools",
     [
@@ -365,10 +374,22 @@ function render() {
     "code",
     "tools/Salesforce",
   );
+  const topics = new Set(
+    [...recent, ...favorites].map((id) => itemById.get(id)?.[5]),
+  );
+  const suggestions = items
+    .filter(
+      (i) => topics.has(i[5]) && ![...recent, ...favorites].includes(slug(i)),
+    )
+    .slice(0, 4);
+  if (suggestions.length) cards("Based on your activity", suggestions, "bolt");
   if (recent.length)
     cards(
       "Recently Used",
-      recent.map((id) => items.find((x) => slug(x) === id)).filter(Boolean),
+      recent
+        .slice(0, 4)
+        .map((id) => items.find((x) => slug(x) === id))
+        .filter(Boolean),
       "clock",
     );
 }
@@ -385,7 +406,10 @@ window.onhashchange = () => {
   window.scrollTo(0, 0);
 };
 document.addEventListener("keydown", (e) => {
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+  if (
+    (e.ctrlKey || e.metaKey) &&
+    e.key.toLowerCase() === read("shortcut", "k")
+  ) {
     e.preventDefault();
     if ($("#hero").hidden) {
       if (document.body.dataset.page) {

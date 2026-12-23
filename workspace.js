@@ -36,7 +36,7 @@ function startWorkspace() {
       )
       .join("") +
     '<h3>Accent color</h3><div class="brand">' +
-    ["Violet", "Ocean", "Rose"]
+    ["Violet", "Ocean", "Rose", "Forest"]
       .map(
         (name) =>
           '<button class="swatch" data-name="' +
@@ -172,6 +172,23 @@ function workspaceTools(item, work, panel) {
     bar.append(b);
     return b;
   }
+  const pin = button("Pin to home", () => {
+    const pins = read("pins", []),
+      id = slug(item);
+    save(
+      "pins",
+      pins.includes(id)
+        ? pins.filter((x) => x !== id)
+        : [id, ...pins].slice(0, 8),
+    );
+    updatePin();
+  });
+  function updatePin() {
+    pin.textContent = read("pins", []).includes(slug(item))
+      ? "Unpin from home"
+      : "Pin to home";
+  }
+  updatePin();
   button("Copy link", async () => {
     try {
       await navigator.clipboard.writeText(
@@ -298,5 +315,152 @@ function workspaceTools(item, work, panel) {
         list.append(row);
       });
     });
+  }
+}
+function rankItems(q) {
+  function near(word, term) {
+    if (Math.abs(word.length - term.length) > 1) return false;
+    let i = 0,
+      j = 0,
+      d = 0;
+    while (i < word.length && j < term.length) {
+      if (word[i] === term[j]) {
+        i++;
+        j++;
+        continue;
+      }
+      if (++d > 1) return false;
+      if (
+        word.length === term.length &&
+        word[i] === term[j + 1] &&
+        word[i + 1] === term[j]
+      ) {
+        i += 2;
+        j += 2;
+        continue;
+      }
+      if (word.length >= term.length) i++;
+      if (word.length <= term.length) j++;
+    }
+    return d + word.length - i + term.length - j <= 1;
+  }
+  const tokens = q.split(/\s+/);
+  return items
+    .map((x) => {
+      const name = x[0].toLowerCase(),
+        body = (
+          name +
+          " " +
+          x[1] +
+          " " +
+          x[5] +
+          (multiplayer(x) ? " multiplayer" : "")
+        ).toLowerCase();
+      const score =
+        name === q
+          ? 0
+          : name.startsWith(q)
+            ? 1
+            : name.includes(q)
+              ? 2
+              : body.includes(q)
+                ? 3
+                : tokens.every(
+                      (t) =>
+                        body.includes(t) ||
+                        (t.length >= 4 &&
+                          name.split(" ").some((w) => near(w, t))),
+                    )
+                  ? 4
+                  : 5;
+      return [x, score];
+    })
+    .filter((x) => x[1] < 5)
+    .sort((a, b) => a[1] - b[1])
+    .map((x) => x[0]);
+}
+let installOffer;
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  installOffer = e;
+  if (location.hash === "#dashboard") render();
+});
+function homeLinks() {
+  const day = Math.floor(Date.now() / 86400000),
+    daily = games.filter((x) => x[6] === "breaks")[day % 7];
+  main.insertAdjacentHTML(
+    "beforeend",
+    '<div class="launch"><a href="tools/image-workflow/"><b>Image workflow</b>Batch edit & export ↗</a><a href="salesforce/"><b>Salesforce</b>Developer workspace ↗</a><a href="' +
+      hrefFor(daily) +
+      '"><b>Daily challenge</b>' +
+      daily[0] +
+      ' ↗</a><a href="#dashboard"><b>My dashboard</b>History & records ↗</a></div>',
+  );
+}
+function dashboardSettings() {
+  const section = document.createElement("section");
+  section.className = "backup";
+  section.innerHTML =
+    '<h2>Make it yours</h2><p>Pin up to eight tools and games from their pages. Recent activity records the last twelve page names on this device.</p><label><input type="checkbox" id="historyOn"> Remember recent activity</label><button id="wipe">Clear recent activity</button>' +
+    choice("Search shortcut (Ctrl or ⌘)", "hotkey", ["K", "J", "Y"]) +
+    '<h2>Arcade leaderboard</h2><p>Best results from the latest 200 arcade rounds on this device. A positive score earns a badge. Daily challenges reset at midnight UTC.</p><output id="records"></output><p id="speed"></p>';
+  main.append(section);
+  $("#historyOn").checked = read("historyEnabled", true);
+  $("#historyOn").onchange = (e) => {
+    save("historyEnabled", e.target.checked);
+    if (!e.target.checked) $("#wipe").click();
+  };
+  $("#wipe").onclick = () => {
+    recent = [];
+    save("recent", []);
+    render();
+  };
+  $("#hotkey").value = read("shortcut", "k").toUpperCase();
+  $("#hotkey").onchange = (e) => {
+    save("shortcut", e.target.value.toLowerCase());
+    $("#finder kbd").textContent = "Ctrl " + e.target.value;
+  };
+  const rows = read("podium", []),
+    names = games.filter((x) => x[6] === "breaks"),
+    days = new Set(
+      rows
+        .filter((r) => r[1] > 0 && r[0] === names[r[2] % 7]?.[0])
+        .map((r) => r[2]),
+    );
+  let day = Math.floor(Date.now() / 86400000),
+    streak = 0;
+  if (!days.has(day)) day--;
+  while (days.has(day--)) streak++;
+  $("#records").textContent =
+    "Daily streak · " +
+    streak +
+    " days\n" +
+    names
+      .map(
+        ([name]) =>
+          name +
+          " · " +
+          (rows
+            .filter((r) => r[0] === name)
+            .map((r) => r[1])
+            .sort((a, b) => b - a)
+            .slice(0, 3)
+            .join(" / ") || "—"),
+      )
+      .join("\n");
+  const nav = performance.getEntriesByType("navigation")[0];
+  $("#speed").textContent =
+    "Local performance · " +
+    Math.round(nav?.domInteractive || performance.now()) +
+    " ms until interactive";
+  if (installOffer) {
+    const b = document.createElement("button");
+    b.textContent = "Install ToolCut";
+    b.onclick = async () => {
+      await installOffer.prompt();
+      installOffer = null;
+      b.remove();
+    };
+    section.append(b);
   }
 }

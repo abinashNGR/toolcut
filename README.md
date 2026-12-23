@@ -31,7 +31,7 @@ Two-player games share one device. Skyway 3D and Tower Flip 3D project 3D geomet
 
 ## Using ToolCut
 
-The catalog has 200 tools in 12 categories and 28 games. Use the menu to open the dashboard, switch accents or select a category. Preferences, notes, expenses and game records use browser storage on the current device. Local multiplayer shares a screen. Ludo Sprint and Carrom Pocket use simplified rules.
+The catalog has 250 tools in 14 categories and 35 games. Use the menu to open the dashboard, switch accents or select a category. Preferences, notes, expenses and game records use browser storage on the current device. Local multiplayer shares a screen. Ludo Sprint and Carrom Pocket use simplified rules.
 
 The app manifest and service worker support installation in compatible browsers over HTTPS. After initial installation the app shell, local scripts and game engines are cached. Test the offline fallback on a previously unopened route. Refresh after deployment to pick up a new worker.
 
@@ -54,3 +54,15 @@ Open /toolcut/salesforce/ for the Salesforce workspace. In supported text tools,
 Use My dashboard to export a private JSON backup or save a device snapshot. Restoring replaces matching keys after confirmation. Clearing site data also clears local snapshots.
 
 Publish from a release branch after the regression workflow has passed for that exact commit. Fast-forward main only if its previous commit is still an ancestor. Check the Pages deployment for the same commit.
+
+## ToolCut 3
+
+Use Image Workflow to rearrange portrait isolation, resize and JPEG compression with drag and drop or the Move up buttons. It processes images sequentially. Use up to 20 photos under 100 MB combined, preferably smaller on phones. PDF slides are raster images. Object Patch copies pixels from another part of the picture. Excel comparison reads cell contents in sheet1.xml and Word comparison reads paragraph text. The CSV editor escapes formula-like output cells.
+
+Media tools use browser codecs and capture APIs. Recording requires user permission and a secure context. WebM trimming and compression run in real time and depend on captureStream support. Re-encoding can increase file size. Additional downloads from jsDelivr include gifenc 1.0.3, PptxGenJS 3.12.0, jsQR 1.4.0 and Papa Parse 5.5.3. These features require a connection. Use the Media category in Chromium for best coverage.
+
+SOQL Playground is a local sample query interpreter. Apex Loop Practice simulates integer operations only. Formula Validator performs basic syntax checks. Review generated templates before use. Calculators use the assumptions on each page, without pulling external rates.
+
+Game records, pins, recent items and boards stay in this browser. The dashboard shows the best scores from the last 200 new arcade rounds. UTC daily streaks count positive scores on the featured game. Use the dashboard for recent history and shortcut settings.
+
+Run python tests/release.py with FFmpeg installed for real file round trips and simulated recording sources. Install Playwright engines with python -m playwright install --with-deps chromium firefox webkit. Run ENGINES=chromium,firefox,webkit python tests/browsers.py for the cross-browser subset. It checks search, visual stability across reloads, basic form labeling, dashboard controls, the new games and the additional planning and developer tools. The full catalog scan and media suites run in Chromium.
