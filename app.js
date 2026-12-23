@@ -120,6 +120,17 @@ main.addEventListener("click", (e) => {
       );
 });
 let cleanup = () => {};
+const shared = new Set(["tic-tac-toe", "chess"]);
+const localOnly = new Set([
+  "connect-four",
+  "paddle-duel",
+  "flash-faceoff",
+  "last-lantern",
+  "risky-roll",
+  "ludo-sprint",
+  "carrom-pocket",
+]);
+const multiplayer = (x) => shared.has(slug(x)) || localOnly.has(slug(x));
 function render() {
   cleanup();
   cleanup = () => {};
@@ -154,9 +165,7 @@ function render() {
       items.filter((x) =>
         (
           x.slice(0, 2).join(" ") +
-          (games.includes(x) && shared.has(slug(x)) || localOnly.has(slug(x))
-            ? " multiplayer"
-            : "") +
+          (multiplayer(x) ? " multiplayer" : "") +
           " " +
           (games.includes(x)
             ? "games"
@@ -246,14 +255,10 @@ function render() {
     return cards(list === tools ? "All Tools" : category, list, "grid");
   }
   if (page.split("/")[0] === "games") {
-    const shared = new Set(["tic-tac-toe", "chess"]);
-    const localOnly = new Set(["connect-four", "paddle-duel", "flash-faceoff", "last-lantern", "risky-roll", "ludo-sprint", "carrom-pocket"]);
     const modes = {
       "All games": games,
       "3D": games.filter((x) => x[0].includes("3D")),
-      "Two players": games.filter((x) =>
-        shared.has(slug(x)) || localOnly.has(slug(x)),
-      ),
+      "Two players": games.filter(multiplayer),
       Solo: games.filter((x) => !localOnly.has(slug(x))),
     };
     const selected =
