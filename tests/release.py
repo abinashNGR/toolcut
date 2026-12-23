@@ -145,7 +145,7 @@ with sync_playwright() as p:
   assert not errors,errors
   visit('pdf-desk');upload(pdf)
   t.wait_for_function("document.querySelector('output').innerText.includes('Page 1')")
-  t.select_option('#mark','Redact')
+  t.select_option('#mark','Redact');t.click('#work details summary')
   t.fill('#width5','250');t.fill('#height5','60')
   t.locator('#work canvas').evaluate("c=>{let r=c.getBoundingClientRect();c.dispatchEvent(new MouseEvent('click',{clientX:r.left+r.width*0.04,clientY:r.top+r.height*0.12,bubbles:true}))}")
   t.wait_for_function("document.querySelector('output').innerText.includes('1 annotations')")
