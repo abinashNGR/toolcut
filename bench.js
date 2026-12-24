@@ -17,6 +17,17 @@ function workbench() {
     split = false,
     timer,
     closed = false;
+  const size = document.createElement("label");
+  size.className="resize9";
+  size.innerHTML='Left pane <input type="range" min="30" max="70" value="50"><span>50%</span>';
+  const slider=size.querySelector("input");
+  slider.oninput=()=>{
+    panes.style.setProperty("--left9",slider.value+"fr");
+    panes.style.setProperty("--right9",(100-slider.value)+"fr");
+    size.lastChild.textContent=slider.value+"%";
+  };
+  panes.before(size);
+  size.hidden=true;
   const valid = (id) => tools.includes(itemById.get(id));
   const clean = (ids) =>
     Array.isArray(ids) ? [...new Set(ids.filter(valid))].slice(0, 8) : [];
@@ -165,6 +176,7 @@ function workbench() {
       other = tabs.find((t) => t !== selected);
     const dual = !!(split && other);
     panes.classList.toggle("dual", dual);
+    size.hidden=!dual;
     for (const t of tabs) {
       const wrap = document.createElement("span"),
         tab = button(t.title, () => activate(t)),

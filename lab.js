@@ -497,8 +497,30 @@ function sf(fields, preview) {
       preview.append(span);
     }
   }
+  const formatButton = button("Format SOQL",()=>{
+    const source=a.value.trim();
+    checkInput(/^select\s/i.test(source),"Start with SELECT.");
+    // Treat quoted literals as a single token, including escaped apostrophes.
+    const clauses=/'(?:\\.|[^'\\])*'|\b(?:GROUP\s+BY|ORDER\s+BY|SELECT|FROM|WHERE|HAVING|LIMIT|OFFSET|AND|OR|WITH|FOR\s+UPDATE)\b|\s+|./gi;
+    let depth=0, formatted="";
+    for(const token of source.match(clauses)||[]){
+      if(token==="(") depth++;
+      if(token===")") depth--;
+      checkInput(depth>=0 && token!=="'","Check parentheses and string literals.");
+      if(token.startsWith("'")) formatted+=token;
+      else if(/^[a-z]{2}/i.test(token)){
+        const indent=depth+Number(/^(and|or)$/i.test(token));
+        formatted=formatted.trimEnd()+(formatted?"\n":"")+"  ".repeat(Math.min(20,indent))+token.toUpperCase().replace(/\s+/g," ");
+      } else formatted+=/^\s/.test(token)?" ":token;
+    }
+    checkInput(!depth,"Check parentheses.");
+    a.value=formatted;
+    return formatted;
+  });
+  formatButton.hidden=true;
+  $("#kind6").onchange=()=>{formatButton.hidden=val("kind6")!=="SOQL review";paint()};
   fields.oninput = paint;
-  button("Analyze or generate", () => {
+  const analyzeButton = button("Analyze or generate", () => {
     const s = a.value.trim(),
       kind = val("kind6");
     if (kind === "Apex complexity") {
@@ -622,6 +644,7 @@ function sf(fields, preview) {
       "\n[ ] Validate deployment\n[ ] Run relevant tests\n[ ] Confirm rollback plan\n[ ] Smoke test"
     );
   });
+  $("#actions6").prepend(analyzeButton);
   fields.insertAdjacentHTML(
     "beforeend",
     '<div class="deck5"><a href="tools/salesforce-interview-lab/">Interview lab</a><a href="tools/debug-log-analyzer/">Log dashboard</a><a href="tools/log-timeline/">Timeline</a></div>',

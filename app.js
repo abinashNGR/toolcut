@@ -391,30 +391,20 @@ function render() {
       const row = document.createElement("div");
       row.className = "row extras";
       row.append(reset);
-      if (!$("#work input[type=file]")) {
+      if (!$("#work input[type=file]") || page==="invoice-generator") {
         const download = document.createElement("button");
         download.textContent = "Save text";
-        download.onclick = () => {
-          const a = document.createElement("a");
-          a.href = URL.createObjectURL(
-            new Blob([$("output").textContent], { type: "text/plain" }),
-          );
-          a.download = page + ".txt";
-          a.click();
-          setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-        };
+        download.onclick = () => downloadBlob(new Blob([$("output").textContent],{type:"text/plain"}),page+".txt");
         row.append(copy, download);
-        download.hidden = !$("output").textContent;
-        new MutationObserver(
-          () => (download.hidden = !$("output")?.textContent),
-        ).observe($("output"), { childList: true });
+        const result=$("output");
+        const syncActions=()=>{
+          download.hidden=copy.hidden=!result.textContent;
+          copy.textContent="Copy result";
+        };
+        syncActions();
+        new MutationObserver(syncActions).observe(result,{childList:true});
       }
       $(".panel").append(row);
-      copy.hidden = !$("output").textContent;
-      new MutationObserver(() => {
-        copy.hidden = !$("output")?.textContent;
-        copy.textContent = "Copy result";
-      }).observe($("output"), { childList: true });
     }
     return;
   }

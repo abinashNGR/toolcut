@@ -18,6 +18,19 @@ export function register(add) {
           const rows = parse(input());
           checkInput(rows.length, "No matching elements.");
           const out = [];
+          if(title==="Flow Map") {
+            const names=new Set(rows.map(r=>r[0]));
+            const missing=[...new Set(rows.filter(r=>r.length===3 && !names.has(r[2])).map(r=>r[2]))];
+            out.push(names.size+" nodes · "+rows.filter(r=>r.length===3).length+" connections");
+            if(missing.length) out.push("Targets to check · "+missing.join(", "));
+          }
+          if(title==="Apex Dependency Map") {
+            const sources=new Set([...input().matchAll(/\b(?:class|trigger)\s+(\w+)/gi)].map(m=>m[1].toLowerCase()));
+            const external=[...new Set(rows.map(r=>r[1]).filter(n=>!sources.has(n.toLowerCase())))];
+            out.push("Review before deployment · references outside this paste may be platform types or installed components.");
+            if(external.length) out.push("External candidates · "+external.join(", "));
+            for(const [a,b] of rows) if(a<b && rows.some(r=>r[0]===b && r[1]===a)) out.push("Mutual reference · "+a+" ↔ "+b);
+          }
           for (const row of rows.slice(0, 200)) {
             const line = document.createElement("div");
             line.className = "graphLine";
@@ -142,10 +155,15 @@ export function register(add) {
               rows.push(row);
             } else if (stack.length) stack.pop().end = +t;
           }
-          const list = rows.filter((r) => r.end >= r.start).slice(0, 300),
+          const complete = rows.filter(r=>r.end>=r.start);
+          const list = complete.slice(0,300),
             target = $("#water");
           target.replaceChildren();
           checkInput(list.length, "No complete events.");
+          const longest=complete.reduce((a,b)=>a.end-a.start>b.end-b.start?a:b);
+          const summary=document.createElement("strong");
+          summary.textContent=complete.length+" complete · "+(rows.length-complete.length)+" unmatched starts · longest "+longest.k+" "+((longest.end-longest.start)/1e6).toFixed(3)+" ms"+(complete.length>300?" · first 300 shown":"");
+          target.append(summary);
           const start = list[0].start,
             span = Math.max(1, ...list.map((r) => r.end - start));
           return list
@@ -188,7 +206,7 @@ export function register(add) {
           const counts = new Map();
           for (const c of e.children) {
             const id = [...c.children].find(
-              (x) => x.localName === "fullName",
+              (x) => ["fullName","field","apexClass","object","flow","name"].includes(x.localName),
             )?.textContent;
             const name = c.localName + (id ? "[" + id + "]" : ""),
               idx = (counts.get(name) || 0) + 1;

@@ -63,7 +63,7 @@ function startWorkspace() {
       )
       .join("") +
     '<h3>Accent color</h3><div class="brand">' +
-    ["Violet", "Ocean", "Rose", "Forest"]
+    ["Violet", "Ocean", "Rose", "Forest", "Amber", "Indigo"]
       .map(
         (name) =>
           '<button class="swatch" data-name="' +

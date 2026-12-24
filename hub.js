@@ -171,10 +171,24 @@ export function register(add, games) {
         $("#preset").onchange();
       },
     );
-    transform(
+    sf(
       "JSON to Apex",
       "Infer fields across nested objects and arrays. Review renamed keys before deserialization.",
-      (s) => inferWrapper(JSON.parse(s)),
+      () => {
+        const generate=()=>{
+          const type=val("wrapper9");
+          checkInput(/^[A-Z][A-Za-z0-9]{0,39}$/.test(type),"Use a class name beginning with an uppercase letter (up to 40 characters).");
+          return inferWrapper(JSON.parse(input()),type);
+        };
+        setup(field("Wrapper class", "wrapper9", "ResponseWrapper")+area,{
+          Generate:guarded(generate),
+          "Download Apex class":guarded(()=>{
+            const code=generate();
+            downloadBlob(new Blob([code]),val("wrapper9")+".cls");
+            return code;
+          })
+        });
+      },
     );
     sf(
       "Apex Test Data Generator",
@@ -345,8 +359,13 @@ export function register(add, games) {
     sf(
       "LWC Starter",
       "Generate JavaScript, HTML and metadata for a record-page component.",
-      () =>
-        setup(field("Component name", "component", "loanSummary"), {
+      () => {
+        setup(field("Component name","component","loanSummary")+
+          field("Card title","title9","Record")+
+          field("Preview record ID","record9","001000000000001")+
+          '<label>Card content<textarea id="body9">Record ID · {recordId}</textarea></label>'+
+          '<small>Local template mockup with a sample record ID. Salesforce services and JavaScript do not run here.</small>'+
+          '<section class="sample9"><strong></strong><p></p></section>', {
           "Download ZIP": runAsync(async () => {
             $("#work .action:last-child").click();
             const text = $("output").textContent,
@@ -368,6 +387,9 @@ export function register(add, games) {
           }),
           Generate: guarded(() => {
             const name = api(val("component"));
+            const title=val("title9"), content=val("body9");
+            checkInput(title && content && !/[{}]/.test(title+content.replaceAll("{recordId}","")), "Provide a title and body. Only {recordId} is supported in the body.");
+            const encode=s=>s.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
             checkInput(
               /^[a-z][a-zA-Z0-9]*$/.test(name),
               "Use lower camel case.",
@@ -379,12 +401,19 @@ export function register(add, games) {
               name.slice(1) +
               " extends LightningElement {\n    @api recordId;\n}\n\n" +
               name +
-              '.html\n<template>\n    <lightning-card title="Record">{recordId}</lightning-card>\n</template>\n\n' +
+              '.html\n<template>\n    <lightning-card title="' + encode(title) + '">' + encode(content) + '</lightning-card>\n</template>\n\n' +
               name +
               '.js-meta.xml\n<?xml version="1.0" encoding="UTF-8"?>\n<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">\n    <apiVersion>62.0</apiVersion>\n    <isExposed>true</isExposed>\n    <targets><target>lightning__RecordPage</target></targets>\n</LightningComponentBundle>'
             );
           }),
-        }),
+        });
+        const paint=()=>{
+          $(".sample9 strong").textContent=val("title9");
+          $(".sample9 p").textContent=val("body9").replaceAll("{recordId}",()=>val("record9"));
+        };
+        $("#work").addEventListener("input",paint);
+        paint();
+      },
     );
     transform(
       "Apex Formatter",
@@ -466,16 +495,17 @@ export function register(add, games) {
   registerHub();
 }
 
-export function inferWrapper(root) {
+export function inferWrapper(root, className = "ResponseWrapper") {
   if (!root || typeof root !== "object")
     throw Error("Use an object or an array.");
   const declarations = [],
-    usedTypes = new Set(["responsewrapper"]);
+    usedTypes = new Set([className.toLowerCase()]);
   const reserved = new Set(
     "abstract activate and any array as asc assert autoconvert begin bigdecimal blob boolean break bulk by byte case cast catch char class collect commit const continue convert currency date datetime decimal default delete desc do double else end enum exception exit export extends false final finally float for from future get global goto group having if implements import in insert instanceof int integer interface into join limit long loop map merge new not null number object of on or order outer override package parallel private protected public retrieve return rollback select set short static string super switch testmethod then this throw time transaction transient trigger true try undelete update upsert using virtual void webservice when where while without with sharing valueof".split(
       " ",
     ),
   );
+  if(reserved.has(className.toLowerCase())) throw Error("Choose a non-reserved Apex class name.");
   function unique(raw, used) {
     let base =
       raw
@@ -544,7 +574,7 @@ export function inferWrapper(root) {
       " rows;"
     : properties([root], "    ");
   return (
-    "public class ResponseWrapper {\n" +
+    "public class "+className+" {\n" +
     body +
     "\n" +
     declarations.join("\n") +

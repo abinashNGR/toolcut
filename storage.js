@@ -8,6 +8,7 @@ const knownKeys = [
   "sudokuLevel",
   "kanban",
   "compact5",
+  "invoice9",
   "roomy8",
   "rail7",
   "home7",
@@ -122,6 +123,7 @@ function validSetting(k, v) {
     return (
       Array.isArray(v) && v.length <= 5 && v.every((x) => typeof x === "string")
     );
+  if(k==="invoice9") return Array.isArray(v) && v.length===4 && v.every(x=>typeof x==="string") && ["Classic","Ocean","Forest","Plum","Slate"].includes(v[3]);
   if (k === "home7") return Array.isArray(v) && v.length <= 50 && v.every(x => typeof x === "string");
   if (["compact5","roomy8","rail7"].includes(k)) return typeof v === "boolean";
   if (k === "benchSets")
@@ -191,7 +193,7 @@ function validSetting(k, v) {
     );
 
   if (["list", "dark", "sound"].includes(k)) return typeof v === "boolean";
-  if (k === "accent") return ["Violet", "Ocean", "Rose", "Forest"].includes(v);
+  if (k === "accent") return ["Violet", "Ocean", "Rose", "Forest", "Amber", "Indigo"].includes(v);
   if (k === "note") return typeof v === "string";
   if (k === "achievements")
     return (

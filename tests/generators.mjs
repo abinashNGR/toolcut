@@ -33,3 +33,9 @@ test("200 rows produce one insert and reject nested data", () => {
   assert.throws(() => generate([{ Name: {} }]));
   assert.throws(() => generate([]));
 });
+
+test("Wrapper names reserve nested type identifiers", () => {
+  const result = inferWrapper({account:{id:"A"}}, "AccountItem");
+  assert.equal((result.match(/class AccountItem\s/g) || []).length, 1);
+  assert.throws(() => inferWrapper({}, "Class"), /reserved/);
+});

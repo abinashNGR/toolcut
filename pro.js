@@ -4,10 +4,27 @@ export function register(add) {
       setup(extra + area, {
         Run: guarded(() => {
           checkInput(input().trim(), "Enter your input.");
-          return fn(input().trim());
+          const source=input().trim();
+          if(name==="Governor Limit Chart"){
+            const chart=$("#limits9");
+            chart.replaceChildren();
+            for(const [,key,v,max] of source.matchAll(/([^:\n]+):\s*(\d+)\s+out of\s+([1-9]\d*)/gi)){
+              const row=document.createElement("label"), meter=document.createElement("meter");
+              meter.max=+max;
+              meter.value=+v;
+              meter.low=.7*max;
+              meter.high=.9*max;
+              meter.optimum=0;
+              row.append(key.trim()+" · "+(+v>=+max?"Limit reached":(max-v)+" remaining"),meter);
+              chart.append(row);
+              if(chart.childElementCount>=100)break;
+            }
+          }
+          return fn(source);
         }),
       });
       $("textarea").value = sample;
+      if(name==="Governor Limit Chart") $("#work").insertAdjacentHTML("beforeend",'<div id="limits9"></div>');
     });
   const api = (s) => {
     checkInput(/^[a-zA-Z]\w*$/.test(s), "Check the API name.");
