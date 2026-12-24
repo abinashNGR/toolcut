@@ -1391,3 +1391,12 @@ body.roomy8 .grid .card small { line-height: 1.65; }
   }
   .mobile8 svg { height: 20px; width: 20px; color: var(--purple); }
 }
+
+.texts9,.diff9 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+.diff9 { max-height:45vh; overflow:auto; font:14px/1.5 monospace; }
+.diff9 div { padding:6px; white-space:pre-wrap; overflow-wrap:anywhere; }
+.diff9 .different { background:var(--hero); border-inline-start:3px solid var(--purple); }
+.panel:has(.texts9) .split { display:block; }
+.resume7[data-template="Plum"] { border-color:#a13e79; color:#772455; background:#fff6fa; }
+.resume7[data-template="Slate"] { border-color:#64748b; color:#35465e; background:#f1f5f9; }
+#work details pre { max-height:45vh; overflow:auto; }

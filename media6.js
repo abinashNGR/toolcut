@@ -33,6 +33,7 @@ export function media(mode, fields, preview, button) {
             (b.onclick = () => move(p, pages.indexOf(p) + (i ? 1 : -1))),
         );
         p.c.style.transform = "rotate(" + p.angle + "deg)";
+        p.c.style.clipPath="inset("+(p.margin||0)+"%)";
         el.prepend(p.c);
         preview.append(el);
       }
@@ -76,6 +77,14 @@ export function media(mode, fields, preview, button) {
         if (preview.isConnected) show(e.message);
       }
     };
+    fields.insertAdjacentHTML("beforeend",numeric("Crop margin per edge (%)","margin9",5)+"<small>Crop hides content outside the new page boundary. It does not redact it. Use 0 to reset.</small>");
+    button("Crop selected",()=>{
+      const margin=+val("margin9");
+      checkInput(pages.some(p=>p.selected) && margin>=0 && margin<=40,"Select pages and use 0–40%.");
+      for(const p of pages) if(p.selected) p.margin=margin;
+      draw();
+      return "Crop margin applied · "+margin+"% per edge";
+    });
     button("Rotate selected", () => {
       pages.forEach((p) => {
         if (p.selected) p.angle = (p.angle + 90) % 360;
@@ -105,6 +114,10 @@ export function media(mode, fields, preview, button) {
         p.setRotation(
           lib.degrees((p.getRotation().angle + order[i].angle) % 360),
         );
+        if(order[i].margin){
+          const {x,y,width,height}=p.getCropBox(), f=order[i].margin/100;
+          p.setCropBox(x+width*f,y+height*f,width*(1-2*f),height*(1-2*f));
+        }
         out.addPage(p);
       });
       downloadBlob(
@@ -140,6 +153,9 @@ export function media(mode, fields, preview, button) {
         "Erase",
         "Restore",
       ]) +
+      choice("Filter","filter9",["Original","Mono","Warm","Cool"]) +
+      choice("Crop preset","ratio9",["Free","1:1","4:3","16:9","9:16"]) +
+      '<label>Brush radius (% of width)<input id="brush9" type="range" min="1" max="12" value="3"></label>'+
       field("Watermark", "water6", "") +
       choice("Background", "bgMode7", ["Transparent", "Solid", "Photo"]) +
       field("Background color", "bgColor7", "#dfe8ff", "color") +
@@ -192,6 +208,16 @@ export function media(mode, fields, preview, button) {
       await isolate(base);
       paint();
     });
+    button("Center crop",()=>{
+      checkInput(ready,"Choose a photo first.");
+      const [a,b]=val("ratio9").split(":").map(Number);
+      const ratio=b?a/b:c.width/c.height;
+      const w=Math.max(1,Math.round(Math.min(c.width,c.height*ratio)));
+      const h=Math.max(1,Math.round(Math.min(c.height,c.width/ratio)));
+      const x=Math.floor((c.width-w)/2),y=Math.floor((c.height-h)/2);
+      box=[x,y,x+w,y+h];
+      paint();
+    });
     button("Reset crop", () => {
       box = [0, 0, c.width, c.height];
       paint();
@@ -225,7 +251,7 @@ export function media(mode, fields, preview, button) {
       val("adj1") +
       "%) saturate(" +
       val("adj2") +
-      "%)";
+      "%)" + [""," grayscale(1)"," sepia(.45)"," hue-rotate(24deg)"][$("#filter9").selectedIndex];
     ctx.drawImage(base, 0, 0);
     ctx.restore();
     ctx.font = "bold " + Math.max(12, c.width / 22) + "px sans-serif";
@@ -299,7 +325,7 @@ export function media(mode, fields, preview, button) {
     else {
       g.save();
       g.beginPath();
-      g.arc(x, y, c.width / 30, 0, 2 * Math.PI);
+      g.arc(x, y, c.width * Number(val("brush9"))/100, 0, 2 * Math.PI);
       g.clip();
       g.clearRect(0, 0, c.width, c.height);
       if (drag === "Restore") g.drawImage(original, 0, 0);

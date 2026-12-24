@@ -705,6 +705,7 @@ export function register(add) {
             "Redact",
             "Image",
             "Typed signature",
+            "Freehand",
             "Rectangle",
             "Ellipse",
             "Text field",
@@ -714,7 +715,7 @@ export function register(add) {
           '<details><summary>Image and redaction settings</summary><label>Stamp image<input id="stamp5" type="file" accept="image/png,image/jpeg"></label>' +
           numeric("Width in points", "width5", 110) +
           numeric("Height in points", "height5", 22) +
-          "</details><small>Click to place, then drag to reposition. For a handwritten signature, <a href='#studio/Signature' target='_blank' rel='noopener'>draw a PNG</a> and use Image. Rectangle and ellipse stamps flatten the file. Redaction replaces covered pixels in a new, flattened PDF. Review every page before sharing. Image and signature stamps also flatten the file.</small>" +
+          "</details><small>Click to place, then drag to reposition. For a handwritten signature, <a href='#studio/Signature' target='_blank' rel='noopener'>draw a PNG</a> and use Image. Freehand, rectangle and ellipse stamps flatten the file. Redaction replaces covered pixels in a new, flattened PDF. Review every page before sharing. Image and signature stamps also flatten the file.</small>" +
           '<canvas aria-label="PDF preview" width="540" height="80"></canvas></div>',
         {
           "Load form fields": runAsync(async () => {
@@ -759,7 +760,7 @@ export function register(add) {
             paint();
           },
           Undo: () => {
-            marks.pop();
+            marks.pop()?.image?.close();
             paint();
           },
           "Save PDF": runAsync(async () => {
@@ -900,7 +901,15 @@ export function register(add) {
           ctx.translate(m.x, m.y);
           ctx.scale(1, -1);
           ctx.fillStyle = "#382080";
-          if (m.kind === "Image")
+          if (m.kind === "Freehand") {
+            ctx.beginPath();
+            ctx.strokeStyle="#382080";
+            ctx.lineWidth=2;
+            ctx.lineCap=ctx.lineJoin="round";
+            ctx.moveTo(0,0);
+            for (const [dx,dy] of m.points) ctx.lineTo(dx,-dy);
+            ctx.stroke();
+          } else if (m.kind === "Image")
             ctx.drawImage(m.image, 0, -m.height, m.width, m.height);
           else if (isField(m) || m.kind === "Rectangle") {
             ctx.strokeStyle = "#5842da";
@@ -949,6 +958,14 @@ export function register(add) {
         ignoreClick = false;
         if (!view) return;
         const [x, y] = pdfPoint(e);
+        if (val("mark")==="Freehand") {
+          ignoreClick=true;
+          const ink={kind:"Freehand",page:index,x,y,points:[[0,0]]};
+          marks.push(ink);
+          drag={ink};
+          c.setPointerCapture(e.pointerId);
+          return;
+        }
         const mark = marks
           .slice()
           .reverse()
@@ -977,6 +994,22 @@ export function register(add) {
       c.onpointermove = (e) => {
         if (!drag || !view) return;
         const [x, y] = pdfPoint(e);
+        if(drag.ink){
+          const ink=drag.ink;
+          const [dx,dy]=ink.points.at(-1);
+          ink.points.push([x-ink.x,y-ink.y]);
+          g.save();
+          g.transform(...view.transform);
+          g.lineWidth=2;
+          g.lineCap="round";
+          g.strokeStyle="#382080";
+          g.beginPath();
+          g.moveTo(ink.x+dx,ink.y+dy);
+          g.lineTo(x,y);
+          g.stroke();
+          g.restore();
+          return;
+        }
         drag.mark.x = Math.max(
           view.viewBox[0],
           Math.min(view.viewBox[2] - 1, x - drag.dx),
@@ -988,7 +1021,10 @@ export function register(add) {
         g.drawImage(backdrop, 0, 0);
         drawMarks(g, view, index, marks);
       };
-      c.onlostpointercapture = () => (drag = null);
+      c.onlostpointercapture = () => {
+        if(drag?.ink) show("Page "+(index+1)+" · "+marks.length+" annotations");
+        drag=null;
+      };
 
       async function paint() {
         if (!file) return;

@@ -89,7 +89,13 @@ with sync_playwright() as p:
   visit('csv-editor');upload(csv);hit('Load');t.locator('#sheet input').last.fill('3')
   with t.expect_download() as d:hit('Export CSV')
   assert '1,3' in d.value.path().read_text()
-  invalid=tmp/'bad.csv';invalid.write_text('name,value\n"unclosed,4')
+  csv.write_text('a,b\n1,ab\n1,ab\n2,abc')
+  upload(csv);hit('Load');t.wait_for_selector('#sheet input');hit('Remove duplicates')
+  assert t.locator('#sheet input').count()==6
+  t.get_by_text('Bulk edits',exact=True).click()
+  t.fill('#findCsv9','ab');t.fill('#replaceCsv9','z');hit('Replace all')
+  assert t.locator('#sheet input').last.input_value()=='zc'
+  invalid=tmp/'bad.csv' ;invalid.write_text('name,value\n"unclosed,4')
   upload(invalid)
   export=t.get_by_role('button',name='Export CSV',exact=True)
   assert export.is_disabled() and not t.locator('#sheet input').count()
@@ -103,6 +109,12 @@ with sync_playwright() as p:
   visit('compare-excel');upload([a,b]);hit('Compare')
   t.wait_for_function("!document.querySelector('#work .action').disabled")
   assert 'A1' in result() and 'cached 2' in result() and '→ 22' in result(),result()
+  with zipfile.ZipFile(a,'a') as z:
+   z.writestr('xl/worksheets/sheet2.xml','<worksheet><c r="B2"><v>900</v></c></worksheet>')
+  upload(a);t.get_by_text('Explore a workbook',exact=True).click();hit('List sheets')
+  t.wait_for_selector('#work details pre:not(:empty)')
+  t.get_by_label('Worksheet',exact=True).select_option(index=1)
+  t.wait_for_function("document.querySelector('#work details pre').innerText.includes('900')")
   import io
   alpha=tmp/'alpha.png';Image.new('RGBA',(400,240),(30,60,90,0)).save(alpha)
   visit('image-workflow');upload(alpha);t.get_by_label('Compress JPEG').uncheck()
@@ -162,16 +174,22 @@ with sync_playwright() as p:
    with t.expect_download() as d:hit('Download PDF')
    with fitz.open(d.value.path()) as doc:assert len(doc)==1
   assert not errors,errors
-  t.goto(url+'#studio/PDF');t.locator('#inputs6 input').set_input_files(pdf)
+  t.goto(url+'#studio/PDF');t.locator('#inputs6 input[type=file]').set_input_files(pdf)
   t.wait_for_selector('.pages6 canvas')
   t.check('.pages6 input');hit('Rotate selected')
   with t.expect_download() as d:hit('Export PDF')
   with fitz.open(d.value.path()) as doc:assert doc[0].rotation==90
+  hit('Crop selected')
+  with t.expect_download() as d:hit('Export PDF')
+  with fitz.open(d.value.path()) as doc:assert abs(doc[0].cropbox.width-535.5)<1
   t.goto(url+'#studio/Image');t.locator('#inputs6 input[type=file]').first.set_input_files(im)
   t.wait_for_function("document.querySelector('#preview6 canvas')?.width===310")
   t.fill('#water6','ToolCut')
   with t.expect_download() as d:hit('Export PNG')
   assert Image.open(d.value.path()).size==(310,240)
+  t.select_option('#ratio9','1:1');hit('Center crop')
+  with t.expect_download() as d:hit('Export PNG')
+  assert Image.open(d.value.path()).size==(240,240)
   t.goto(url+'#studio/SQL');hit('Run')
   t.wait_for_function("document.querySelector('.lab6 output').textContent.includes('ToolCut')",timeout=25000)
   assert not errors,errors

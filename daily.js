@@ -35,11 +35,12 @@ export function register(add, games) {
         const invoice = name === "Invoice Generator";
         setup(
           area +
-            choice("Template", "template5", ["Classic", "Ocean", "Forest"]) +
+            choice("Template", "template5", ["Classic", "Ocean", "Forest", "Plum", "Slate"]) +
             (invoice
               ? field("Company name", "company6") +
                 numeric("Discount %", "discount5", 0) +
-                numeric("GST %", "gst5", 0)
+                numeric("GST %", "gst5", 0) +
+                '<label>Company logo for PDF<input type="file" id="brand9" accept="image/png,image/jpeg"></label>'
               : ""),
           {
             Preview: guarded(() => fn(rows())),
@@ -51,6 +52,8 @@ export function register(add, games) {
                 Classic: "#252338",
                 Ocean: "#065887",
                 Forest: "#09634f",
+                Plum: "#772455",
+                Slate: "#35465e",
               }[val("template5")];
               const c = document.createElement("canvas");
               c.width = 1190;
@@ -71,6 +74,15 @@ export function register(add, games) {
                   .drawImage(image, { x: 0, y: 0, width: 595, height: 842 });
               }
               page();
+              const logo=invoice && $("#brand9").files[0];
+              if (logo) {
+                checkInput(logo.size<=4000000,"Use a logo under 4 MB.");
+                const im=await createImageBitmap(logo);
+                const scale=Math.min(380/im.width,120/im.height);
+                g.drawImage(im,84,52,im.width*scale,im.height*scale);
+                y+=im.height*scale;
+                im.close();
+              }
               for (const [i, line] of text.split("\n").entries()) {
                 const title = i === 0,
                   heading = line && line === line.toUpperCase();
@@ -114,6 +126,22 @@ export function register(add, games) {
         $("textarea").value = defaults;
         if (invoice || name === "Resume Builder") {
           const update = guarded(() => fn(rows()));
+          if (invoice) {
+            const keys=["company6","discount5","gst5","template5"];
+            const saveStyle=document.createElement("button"), loadStyle=document.createElement("button");
+            saveStyle.textContent="Save invoice settings locally";
+            loadStyle.textContent="Restore invoice settings";
+            saveStyle.onclick=()=>{
+              if(save("invoice9",keys.map(k=>val(k)))) toast("Saved company, rates and template on this device");
+            };
+            loadStyle.onclick=()=>{
+              const data=read("invoice9",[]);
+              if(!Array.isArray(data)||data.length!==keys.length) return toast("No saved settings");
+              keys.forEach((k,i)=>$("#"+k).value=data[i]);
+              update();
+            };
+            $("#work .row").append(saveStyle,loadStyle);
+          }
           if (!invoice) {
             const add = document.createElement("button");
             add.textContent = "Add section";

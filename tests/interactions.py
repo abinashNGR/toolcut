@@ -91,5 +91,18 @@ with sync_playwright() as p:
  assert t.evaluate("read('round8',{}).moves.join()")=="0,3"
  t.reload();assert t.locator(".connect button[style]").count()==2
  t.get_by_role("button",name="Restart",exact=True).click()
- print('Game and persistence checks passed',errors)
+ visit('memory-match','games')
+ t.locator('.cell').first.click();assert t.locator('.cell').first.inner_text()!='?'
+ visit('number-puzzle','games')
+ blank=t.locator('.cell').all_text_contents().index('')
+ t.locator('.cell').nth(blank+1 if blank%3<2 else blank-1).click()
+ assert '1 moves' in out()
+ visit('typing-speed-test','games');t.fill('#work textarea','Hello');assert 'accuracy' in out()
+ visit('word-scramble','games');hit('Reveal');t.fill('#guess',out());hit('Check');assert 'Correct' in out()
+ for game in ['fraction-trail','orbit-arithmetic','sequence-steps','binary-beacon','word-workshop']:
+  visit(game,'games');hit('New round set');t.locator('.questChoices button').first.click()
+  t.reload();assert t.locator('.questPanel progress').evaluate('e=>e.value')==1,game
+ visit('text-compare');t.fill('#work textarea:first-child','A');t.fill('#other','B');hit('Compare')
+ assert t.locator('.diff9 .different').count()==2 and 'Line 1' in out()
+ print('Game and persistence checks passed' ,errors)
  assert not errors,errors

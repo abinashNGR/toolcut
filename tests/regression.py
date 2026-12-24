@@ -34,9 +34,13 @@ with sync_playwright() as p:
  t.evaluate("save('pins',[])")
  urls={el.text for el in ET.parse(root/'sitemap.xml').findall('.//{*}loc')}
  assert all('https://abinashngr.github.io/toolcut/'+link in urls for link in links)
+ import time,statistics
+ timings=[]
  for link in links:
+  start=time.monotonic()
   if links.index(link)%25==0:print(links.index(link),link,flush=True)
   t.goto(url+link)
+  timings.append((round((time.monotonic()-start)*1000),link))
   assert t.locator('#work').count(), (link,errors)
   assert t.locator('#work').evaluate("el=>el.childElementCount>0 || !!el.innerText.trim()"),link
   assert not errors,(link,errors)
@@ -55,6 +59,7 @@ with sync_playwright() as p:
     if e.inner_text()!='Print':e.evaluate('e=>e.click()')
   if link=='tools/qr-generator/':
    t.fill('textarea','hello');t.click('.action');t.wait_for_selector('#result a')
+ print('Local navigation ms, median / p95 / slowest',statistics.median(x for x,_ in timings),sorted(timings)[int(.95*len(timings))][0],sorted(timings,reverse=True)[:5],flush=True)
  print('routes',len(links),errors,flush=True)
  t.goto(url+'#json-formatter');t.wait_for_url('**/tools/json-formatter/')
  t.locator('.panel .all').click();t.wait_for_url('**/#tools')

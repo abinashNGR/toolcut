@@ -441,10 +441,9 @@ function registerUtilities() {
       $("#quantity").onchange();
     },
   );
-  add("Text", "Text Compare", "Compare two texts line by line", () =>
+  add("Text", "Text Compare", "Compare two texts line by line", () => {
     setup(
-      area +
-        '<textarea id="other" aria-label="Second text" placeholder="Second text"></textarea>',
+      '<div class="texts9">'+area+'<textarea id="other" aria-label="Second text" placeholder="Second text"></textarea></div><div class="diff9"></div>',
       {
         Compare: () => {
           const a = input().split("\n"),
@@ -460,10 +459,30 @@ function registerUtilities() {
                   "\n+ " +
                   (b[i] ?? "[missing]"),
               );
-          show(out.join("\n") || "Identical");
+          const preview = $(".diff9");
+          preview.replaceChildren();
+          for (let i=0;i<Math.max(a.length,b.length) && i<500;i++) {
+            for (const text of [a[i],b[i]]) {
+              const cell = document.createElement("div");
+              cell.textContent = (i+1)+"  "+(text??"—");
+              cell.classList.toggle("different",a[i]!==b[i]);
+              preview.append(cell);
+            }
+          }
+          show((Math.max(a.length,b.length)>500 ? "Preview limited to 500 lines.\n" : "")+(out.join("\n") || "Identical"));
         },
       },
-    ),
+    );
+    const boxes = [...$(".texts9").querySelectorAll("textarea")];
+    boxes.forEach((el,i)=>{
+      el.wrap="off";
+      el.onscroll=()=>{
+        boxes[1-i].scrollTop=el.scrollTop;
+        boxes[1-i].scrollLeft=el.scrollLeft;
+      };
+      el.oninput=()=>{ $(".diff9").replaceChildren(); show(""); };
+    });
+  },
   );
   add(
     "Utilities",

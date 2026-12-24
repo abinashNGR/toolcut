@@ -87,7 +87,8 @@ export function register(add) {
         }
       }, file),
   );
-  async function office(file, word) {
+  async function office(file, word, selected, listOnly = false) {
+    checkInput(file.size <= 25000000,"Use a document under 25 MB.");
     const Zip = await library("JSZip", "zip"),
       zip = await Zip.loadAsync(file);
     async function xml(path) {
@@ -108,11 +109,14 @@ export function register(add) {
           .map((t) => t.textContent)
           .join(""),
       );
+    const paths = Object.keys(zip.files).filter(x=>/^xl\/worksheets\/sheet\d+\.xml$/.test(x)).sort((a,b)=>a.localeCompare(b,"en",{numeric:true}));
+    checkInput(paths.length,"No worksheet XML found.");
+    if (listOnly) return paths;
     const table = zip.file("xl/sharedStrings.xml")
       ? tags(await xml("xl/sharedStrings.xml"), "si").map((t) => t.textContent)
       : [];
     const rows = Object.create(null);
-    for (const cell of tags(await xml("xl/worksheets/sheet1.xml"), "c")) {
+    for (const cell of tags(await xml(selected || paths[0]), "c")) {
       const ref = cell.getAttribute("r"),
         type = cell.getAttribute("t") || "n";
       const formula = tags(cell, "f")[0],
@@ -171,7 +175,7 @@ export function register(add) {
       "Studio",
       name,
       "Select two files to compare " + desc + ". Formatting is ignored.",
-      () =>
+      () => {
         setup(picker("." + ext, true), {
           Compare: runAsync(async () => {
             const fs = files();
@@ -200,7 +204,51 @@ export function register(add) {
                 .join("\n") || "No differences in extracted content."
             );
           }),
-        }),
+        });
+        if (ext !== "xlsx") return;
+        const view = document.createElement("details");
+        view.innerHTML = '<summary>Explore a workbook</summary><p>Select one file above. Sheets use internal XML names. Formula results are cached, not recalculated.</p><button>List sheets</button><label>Worksheet<select></select></label>'+field("Find cells","find9")+choice("Order","by9",["File order","Value ascending","Value descending"])+'<pre></pre>';
+        $("#work").append(view);
+        const list = view.querySelector("select"), preview = view.querySelector("pre");
+        let data=[], revision=0;
+        function displayRows() {
+          const term = val("find9").toLowerCase();
+          const found = data.filter(row=>row.join(" ").toLowerCase().includes(term));
+          const direction = $("#by9").selectedIndex;
+          if (direction) {
+            const collator = new Intl.Collator("en",{numeric:true});
+            found.sort((a,b)=>(direction===1?1:-1)*collator.compare(a[1],b[1]));
+          }
+          preview.textContent=found.length+" cells · showing up to 500\n"+found.slice(0,500).map(row=>row.join(" · ")).join("\n");
+        }
+        $("#find9").oninput=$("#by9").onchange=displayRows;
+        async function loadSheet(){
+          const token=++revision;
+          data=[];
+          preview.textContent="Reading worksheet…";
+          try {
+            const result=await office(files()[0],false,list.value);
+            if(token!==revision) return;
+            data=Object.entries(result).map(([key,v])=>[key,display(v,"xlsx")]);
+            displayRows();
+          } catch(e){if(token===revision) preview.textContent=e.message}
+        }
+        list.onchange=loadSheet;
+        $("#work input[type=file]").addEventListener("change",()=>{
+          revision++;
+          list.replaceChildren();
+          data=[];
+          preview.textContent="";
+        });
+        view.querySelector("button").onclick=runAsync(async()=>{
+          const token=++revision;
+          checkInput(files().length===1,"Choose one workbook for exploration.");
+          const paths=await office(files()[0],false,null,true);
+          if(token!==revision) return;
+          list.replaceChildren(...paths.map(path=>new Option(path.split("/").pop(),path)));
+          await loadSheet();
+        });
+      },
     );
   }
   add(
@@ -216,7 +264,24 @@ export function register(add) {
         sheet.replaceChildren();
         saveCSV.disabled = true;
       }
-      setup(picker(".csv") + '<div id="sheet"></div>', {
+      function drawSheet() {
+          const table = document.createElement("table");
+          rows.forEach((row, i) => {
+            const tr = table.insertRow();
+            row.forEach((v, j) => {
+              const el = document.createElement("input");
+              el.value = v;
+              el.setAttribute(
+                "aria-label",
+                "Row " + (i + 1) + " column " + (j + 1),
+              );
+              el.oninput = () => (row[j] = el.value);
+              tr.insertCell().append(el);
+            });
+          });
+          sheet.replaceChildren(table);
+      }
+      setup(picker(".csv") + '<details><summary>Bulk edits</summary>'+field("Find literal text","findCsv9")+field("Replacement","replaceCsv9")+'<label><input type="checkbox" id="header9" checked> Protect first row</label></details><div id="sheet"></div>', {
         Load: runAsync(async () => {
           clearSheet();
           const ticket = version;
@@ -235,23 +300,38 @@ export function register(add) {
             return "Selection changed. Load again.";
           checkInput(parsed.data.length, "Choose a non-empty CSV.");
           rows = parsed.data;
-          const table = document.createElement("table");
-          rows.forEach((row, i) => {
-            const tr = table.insertRow();
-            row.forEach((v, j) => {
-              const el = document.createElement("input");
-              el.value = v;
-              el.setAttribute(
-                "aria-label",
-                "Row " + (i + 1) + " column " + (j + 1),
-              );
-              el.oninput = () => (row[j] = el.value);
-              tr.insertCell().append(el);
-            });
-          });
-          sheet.replaceChildren(table);
+          drawSheet();
           saveCSV.disabled = false;
           return rows.length + " rows";
+        }),
+        "Remove duplicates": () => {
+          if(!rows.length) return show("Load a CSV first.");
+          const seen = new Set(), before = rows.length;
+          rows=rows.filter((row,i)=>{
+            if(i===0 && $("#header9").checked) return true;
+            const key=JSON.stringify(row);
+            if(seen.has(key))return false;
+            seen.add(key);
+            return true;
+          });
+          drawSheet();
+          show((before-rows.length)+" duplicate rows removed.");
+        },
+        "Replace all": guarded(()=>{
+          const term=$("#findCsv9").value, next=$("#replaceCsv9").value;
+          checkInput(rows.length && term,"Load a CSV and enter text to find.");
+          let changed=0, length=0;
+          const result=rows.map((row,i)=>row.map(v=>{
+            if(i===0 && $("#header9").checked) return v;
+            const parts=v.split(term);
+            length+=v.length+(parts.length-1)*(next.length-term.length);
+            checkInput(length<=4000000,"Replacement exceeds 4 million characters.");
+            changed+=parts.length-1;
+            return parts.join(next);
+          }));
+          rows=result;
+          drawSheet();
+          return changed+" replacements.";
         }),
         "Export CSV": () => {
           if (rows.length)

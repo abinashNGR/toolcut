@@ -1,12 +1,23 @@
 export function register(add,games){
 function registerFiles() {
   add("Utilities", "QR Generator", "Turn text or a link into a PNG", () =>
-    fileTask(area, "Create QR", async () => {
+    fileTask(area +
+      field("Foreground", "ink9", "#000000", "color") +
+      field("Background", "paper9", "#ffffff", "color") +
+      choice("Pixels per module", "scale9", ["6", "12", "20"]) +
+      '<label>Optional logo (PNG or JPEG)<input type="file" id="logo9" accept="image/png,image/jpeg"></label><small>Test the exported QR before printing.</small>', "Create QR", async () => {
       const text = input();
       if (!text.trim()) throw Error("Enter text or a link.");
       const qr = await library("qrcode", "qrcode");
       qr.stringToBytes = qr.stringToBytesFuncs["UTF-8"];
-      const code = qr(0, "M");
+      const logo = $("#logo9").files[0], step = +val("scale9");
+      const light = hex => hex.slice(1).match(/../g).reduce((total,pair,i)=>{
+        const x = parseInt(pair,16)/255;
+        return total+[.2126,.7152,.0722][i]*(x<=.04045 ? x/12.92 : ((x+.055)/1.055)**2.4);
+      },0);
+      const ink = val("ink9"), paper = val("paper9");
+      checkInput((light(paper)+.05)/(light(ink)+.05)>=4.5,"Use darker ink and a lighter background.");
+      const code = qr(0, logo ? "H" : "M");
       code.addData(text);
       try {
         code.make();
@@ -16,13 +27,23 @@ function registerFiles() {
       const size = code.getModuleCount(),
         c = document.createElement("canvas"),
         ctx = c.getContext("2d");
-      c.width = c.height = (size + 8) * 6;
-      ctx.fillStyle = "white";
+      c.width = c.height = (size + 8) * step;
+      ctx.fillStyle = paper;
       ctx.fillRect(0, 0, c.width, c.height);
-      ctx.fillStyle = "black";
+      ctx.fillStyle = ink;
       for (let y = 0; y < size; y++)
         for (let x = 0; x < size; x++)
-          if (code.isDark(y, x)) ctx.fillRect((x + 4) * 6, (y + 4) * 6, 6, 6);
+          if (code.isDark(y, x)) ctx.fillRect((x + 4) * step, (y + 4) * step, step, step);
+      if (logo) {
+        checkInput(logo.size <= 4000000, "Use a logo under 4 MB.");
+        const im = await createImageBitmap(logo);
+        const span = Math.floor(size * .16)*step, center = c.width/2;
+        const ratio = span/Math.max(im.width,im.height);
+        ctx.fillStyle = paper;
+        ctx.fillRect(center-span/2-step/2,center-span/2-step/2,span+step,span+step);
+        ctx.drawImage(im,center-im.width*ratio/2,center-im.height*ratio/2,im.width*ratio,im.height*ratio);
+        im.close();
+      }
       return [await canvasBlob(c), "qr.png", c];
     }),
   );
