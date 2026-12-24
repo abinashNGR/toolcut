@@ -272,7 +272,10 @@ with sync_playwright() as p:
   last.scroll_into_view_if_needed()
   assert last.locator('strong a').is_visible()
   t.select_option('.sort7','Favorites first')
-  assert t.locator('.longCatalog strong a').first.inner_text()==names[0]
+  first_card=t.locator('.longCatalog article').first
+  assert first_card.locator('strong a').text_content()==names[0]
+  first_card.scroll_into_view_if_needed()
+  t.wait_for_function("name=>document.querySelector('.longCatalog strong a').innerText===name",arg=names[0])
   t.click('#tiles7');t.click('#theme')
   t.goto(url+'#games');t.wait_for_selector('.gameHero')
   assert t.locator('.grid article').count()==35
