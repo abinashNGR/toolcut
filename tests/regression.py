@@ -93,7 +93,7 @@ with sync_playwright() as p:
  # Verify repeated workspace and worker navigation releases their frames and workers.
  t.goto(url)
  for i in range(4):
-  t.goto(url+'#workspace');t.wait_for_selector('.panes iframe')
+  t.goto(url+'#workspace');t.wait_for_selector('.panes iframe:visible')
   t.goto(url+'#studio/Regex');t.wait_for_selector('#source6')
   t.goto(url+'#home');t.wait_for_selector('.studios6')
   assert len(t.frames)==1
