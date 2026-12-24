@@ -176,7 +176,7 @@ export function register(add, games) {
                   osc = ctx.createOscillator(),
                   gain = ctx.createGain();
                 osc.frequency.value = ok ? 700 : 210;
-                gain.gain.value = 0.03*read("volume6",70)/100;
+                gain.gain.value = (0.03 * read("volume6", 70)) / 100;
                 osc.connect(gain).connect(ctx.destination);
                 osc.start();
                 osc.stop(ctx.currentTime + 0.13);

@@ -77,5 +77,8 @@ with sync_playwright() as p:
  assert t.evaluate("document.querySelector('#work').inert")
  visit('bulk-image-compressor')
  assert t.evaluate("caches.match(new URL('compress-worker.js',document.baseURI)).then(Boolean)")
+ t.goto(url+'#studio/JSON')
+ t.wait_for_selector('#source6')
+ assert t.locator('#preview6 details').count()
  t.context.set_offline(False)
  print('Phase 5 interactions and offline checks',errors);assert not errors,errors

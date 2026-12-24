@@ -138,9 +138,13 @@ export function register(add, games) {
       "530070000600195000098000060800060003400803001700020006060000280000419005000080079";
     const solution =
       "534678912672195348198342567859761423426853791713924856961537284287419635345286179";
-    const saved=read('sudoku6',null)
- const order=saved?.order||"123456789".split("").sort(()=>Math.random()-.5)
- function reset(){save('sudoku6',null);render()}
+    const saved = read("sudoku6", null);
+    const order =
+      saved?.order || "123456789".split("").sort(() => Math.random() - 0.5);
+    function reset() {
+      save("sudoku6", null);
+      render();
+    }
     const map = (n) => order[Number(n) - 1] || "";
     setup(
       choice("Difficulty", "sudokuLevel", ["Hard", "Medium", "Easy"]) +
@@ -160,7 +164,11 @@ export function register(add, games) {
         },
         Hint: () => {
           const i = cells.findIndex((c, i) => c.value !== map(solution[i]));
-          if(i>=0){cells[i].value=map(solution[i]);cells[i].placeholder='';persist()}
+          if (i >= 0) {
+            cells[i].value = map(solution[i]);
+            cells[i].placeholder = "";
+            persist();
+          }
         },
         "New game": reset,
       },
@@ -171,25 +179,46 @@ export function register(add, games) {
       save("sudokuLevel", select.selectedIndex);
       reset();
     };
- const hints=saved?.hints||Array.from(seed,(n,i)=>n==='0'?i:-1).filter(i=>i>=0).sort(()=>Math.random()-.5).slice(0,select.selectedIndex*12)
- function persist(){save('sudoku6',{order,hints,values:cells.map(c=>[c.value,c.placeholder])})}
+    const hints =
+      saved?.hints ||
+      Array.from(seed, (n, i) => (n === "0" ? i : -1))
+        .filter((i) => i >= 0)
+        .sort(() => Math.random() - 0.5)
+        .slice(0, select.selectedIndex * 12);
+    function persist() {
+      save("sudoku6", {
+        order,
+        hints,
+        values: cells.map((c) => [c.value, c.placeholder]),
+      });
+    }
     const cells = [...seed].map((n, i) => {
       const c = document.createElement("input");
       c.inputMode = "numeric";
       c.maxLength = 1;
       c.value = map(hints.includes(i) ? solution[i] : n);
       c.disabled = !!c.value;
- if(!c.disabled&&saved?.values[i])[c.value,c.placeholder]=saved.values[i]
- c.onkeydown=e=>{if(e.key==='Backspace'&&!c.value){c.placeholder='';persist()}}
+      if (!c.disabled && saved?.values[i])
+        [c.value, c.placeholder] = saved.values[i];
+      c.onkeydown = (e) => {
+        if (e.key === "Backspace" && !c.value) {
+          c.placeholder = "";
+          persist();
+        }
+      };
       c.setAttribute(
         "aria-label",
         "Row " + (1 + Math.floor(i / 9)) + " column " + (1 + (i % 9)),
       );
       c.oninput = () => {
         c.value = c.value.replace(/[^1-9]/g, "");
- if($('#pencil6').checked&&c.value){c.placeholder=c.placeholder.includes(c.value)?c.placeholder.replace(c.value,''):[...c.placeholder,c.value].sort().join('');c.value=''}
- else c.placeholder=''
- persist()
+        if ($("#pencil6").checked && c.value) {
+          c.placeholder = c.placeholder.includes(c.value)
+            ? c.placeholder.replace(c.value, "")
+            : [...c.placeholder, c.value].sort().join("");
+          c.value = "";
+        } else c.placeholder = "";
+        persist();
         show("");
       };
       $(".board").append(c);
@@ -215,10 +244,22 @@ export function register(add, games) {
     $("#pace").selectedIndex = 1;
     const canvas = $("canvas"),
       ctx = canvas.getContext("2d");
-    let level=1,boost=0,particles=[]
- const walls=new Set()
- function burst(x,y){if(!matchMedia('(prefers-reduced-motion: reduce)').matches)for(let i=0;i<9;i++)particles.push([x,y,Math.cos(i*7),Math.sin(i*7),playClock.now()])}
- const dirs = { Left: [-1, 0], Right: [1, 0], Up: [0, -1], Down: [0, 1] };
+    let level = 1,
+      boost = 0,
+      particles = [];
+    const walls = new Set();
+    function burst(x, y) {
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+        for (let i = 0; i < 9; i++)
+          particles.push([
+            x,
+            y,
+            Math.cos(i * 7),
+            Math.sin(i * 7),
+            playClock.now(),
+          ]);
+    }
+    const dirs = { Left: [-1, 0], Right: [1, 0], Up: [0, -1], Down: [0, 1] };
     let body = [
         [10, 10],
         [9, 10],
@@ -321,7 +362,13 @@ export function register(add, games) {
     };
     function toggle() {
       if (done) return;
-      if(snake&&!score&&body[0][0]===10&&$('#pace').selectedIndex===2)for(const n of [84,85,86,87,312,313,314,315])walls.add(n)
+      if (
+        snake &&
+        !score &&
+        body[0][0] === 10 &&
+        $("#pace").selectedIndex === 2
+      )
+        for (const n of [84, 85, 86, 87, 312, 313, 314, 315]) walls.add(n);
       running = !running;
       last = playClock.now();
       playClock.cancel(frame);
@@ -348,7 +395,8 @@ export function register(add, games) {
           eat = a === fruit[0] && b === fruit[1];
         if (
           a < 0 ||
-          a >= 20 || walls.has(b*20+a) ||
+          a >= 20 ||
+          walls.has(b * 20 + a) ||
           b < 0 ||
           b >= 20 ||
           body
@@ -359,14 +407,19 @@ export function register(add, games) {
         body.unshift([a, b]);
         if (!eat) body.pop();
         else {
-          score++;burst(a*20+10,b*20+10);if(score%4===0)boost=18
-          if (body.length === 400-walls.size) return end("You won!");
+          score++;
+          burst(a * 20 + 10, b * 20 + 10);
+          if (score % 4 === 0) boost = 18;
+          if (body.length === 400 - walls.size) return end("You won!");
           do {
             fruit = [
               Math.floor(Math.random() * 20),
               Math.floor(Math.random() * 20),
             ];
-          } while (walls.has(fruit[1]*20+fruit[0])||body.some(([u, v]) => u === fruit[0] && v === fruit[1]));
+          } while (
+            walls.has(fruit[1] * 20 + fruit[0]) ||
+            body.some(([u, v]) => u === fruit[0] && v === fruit[1])
+          );
         }
       } else {
         oldX = x;
@@ -387,19 +440,31 @@ export function register(add, games) {
           x >= paddle - 5 &&
           x <= paddle + 95
         ) {
-          vy = -3-(level-1)*.45;
+          vy = -3 - (level - 1) * 0.45;
           vx = (x - paddle - 45) / 15;
         }
-        if(y>406){if(!boost)return end("Game over");boost=0;vy=-3;y=360}
+        if (y > 406) {
+          if (!boost) return end("Game over");
+          boost = 0;
+          vy = -3;
+          y = 360;
+        }
         for (const brick of bricks) {
           const [a, b, alive] = brick;
           if (alive && x > a - 6 && x < a + 49 && y > b - 6 && y < b + 24) {
             if (x - vx <= a - 6 || x - vx >= a + 49) vx = -vx;
             else vy = -vy;
             brick[2] = false;
-            burst(x,y)
- if(++score%8===0)boost=360
- if(score%40===0){if(level===3)return end('You won!');level++;bricks.forEach(b=>b[2]=true);x=200;y=340;vy=-3-level*.35}
+            burst(x, y);
+            if (++score % 8 === 0) boost = 360;
+            if (score % 40 === 0) {
+              if (level === 3) return end("You won!");
+              level++;
+              bricks.forEach((b) => (b[2] = true));
+              x = 200;
+              y = 340;
+              vy = -3 - level * 0.35;
+            }
             break;
           }
         }
@@ -422,8 +487,16 @@ export function register(add, games) {
             18,
           ),
         );
-        walls.forEach(i=>rect('#827ca2',i%20*20,Math.floor(i/20)*20,20,20))
-        rect(score%4===3?'#ffce4f':"#ff627e", fruit[0] * 20 + 2, fruit[1] * 20 + 2, 16, 16);
+        walls.forEach((i) =>
+          rect("#827ca2", (i % 20) * 20, Math.floor(i / 20) * 20, 20, 20),
+        );
+        rect(
+          score % 4 === 3 ? "#ffce4f" : "#ff627e",
+          fruit[0] * 20 + 2,
+          fruit[1] * 20 + 2,
+          16,
+          16,
+        );
       } else {
         bricks.forEach(([a, b, alive], i) => {
           if (alive)
@@ -443,17 +516,28 @@ export function register(add, games) {
         ctx.arc(mix(oldX, x), mix(oldY, y), 6, 0, Math.PI * 2);
         ctx.fill();
       }
-      const now=playClock.now()
- particles=particles.filter(([x,y,u,v,t])=>{const age=(now-t)/12;if(age>24)return false;rect('#ffcf67',x+age*u,y+age*v,3,3);return true})
- const status='Score '+score+(snake?'':' · Level '+level)+(boost?(snake?' · Slow motion':' · Shield'):'')
- if(!done&&$('output').textContent!==status)show(status)
+      const now = playClock.now();
+      particles = particles.filter(([x, y, u, v, t]) => {
+        const age = (now - t) / 12;
+        if (age > 24) return false;
+        rect("#ffcf67", x + age * u, y + age * v, 3, 3);
+        return true;
+      });
+      const status =
+        "Score " +
+        score +
+        (snake ? "" : " · Level " + level) +
+        (boost ? (snake ? " · Slow motion" : " · Shield") : "");
+      if (!done && $("output").textContent !== status) show(status);
     }
     function loop(now) {
       const ms =
-        (snake ? (boost?190:135) : 1000 / 60) * [1.35, 1, 0.75][$("#pace").selectedIndex];
+        (snake ? (boost ? 190 : 135) : 1000 / 60) *
+        [1.35, 1, 0.75][$("#pace").selectedIndex];
       if (now - last > 300) last = now - ms;
       while (running && now - last >= ms) {
-        if(boost)boost--;tick();
+        if (boost) boost--;
+        tick();
         last += ms;
       }
       draw(running ? (now - last) / ms : 1);

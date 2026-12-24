@@ -37,7 +37,8 @@ export function register(add, games) {
           area +
             choice("Template", "template5", ["Classic", "Ocean", "Forest"]) +
             (invoice
-              ? field("Company name","company6")+numeric("Discount %", "discount5", 0) +
+              ? field("Company name", "company6") +
+                numeric("Discount %", "discount5", 0) +
                 numeric("GST %", "gst5", 0)
               : ""),
           {
@@ -111,9 +112,11 @@ export function register(add, games) {
           },
         );
         $("textarea").value = defaults;
-        if(invoice||name==='Resume Builder'){
- const update=guarded(()=>fn(rows()));$('#work').addEventListener('input',update);update()
- }
+        if (invoice || name === "Resume Builder") {
+          const update = guarded(() => fn(rows()));
+          $("#work").addEventListener("input", update);
+          update();
+        }
       });
     }
     documentTool(
@@ -134,7 +137,9 @@ export function register(add, games) {
       "First line is invoice reference and customer. Then enter item | quantity | unit price.",
       "Invoice 001 · Client name\nDesign | 2 | 750\nDevelopment | 4 | 900",
       (r) => {
-        const header = [val("company6"),r.shift().join(" ")].filter(Boolean).join("\n");
+        const header = [val("company6"), r.shift().join(" ")]
+          .filter(Boolean)
+          .join("\n");
         let sum = 0;
         const items = r.map(([item, q, p]) => {
           checkInput(

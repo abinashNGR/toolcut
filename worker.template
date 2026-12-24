@@ -27,7 +27,7 @@ self.addEventListener('fetch',e=>{
      const saved=await cache?.match(req);
      if(saved)return saved;
      const response=await fetch(req);
-     if(cache && response.ok && !response.redirected && response.type==='cors' && /javascript/i.test(response.headers.get("Content-Type")||"")){
+     if(cache && response.ok && !response.redirected && response.type==='cors' && /javascript|application\/wasm/i.test(response.headers.get("Content-Type")||"")){
        await cache.put(req,response.clone()).catch(()=>{});
      }
      return response;

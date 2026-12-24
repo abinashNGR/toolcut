@@ -23,7 +23,56 @@ function workbench() {
   const sets = read("benchSets", []).filter(
     (a) => a && typeof a.title === "string" && clean(a.ids).length,
   );
-  let old = read("benchHistory", [])
+  const projects = read("projects6", []);
+  const project = projects.find(
+    (x) => x.id === new URLSearchParams(location.search).get("project"),
+  );
+  const suffix = project ? "@" + project.id : "";
+  const historyKey = "benchHistory" + suffix,
+    lastKey = "lastBench" + suffix;
+  const draftKey = (id) => "draft-" + id + suffix;
+  const projectBar = document.createElement("div");
+  projectBar.className = "deck5";
+  projectBar.innerHTML =
+    '<label>Project <select id="project6"><option value="">Default</option></select></label><button>New project</button><button>Delete project</button>';
+  $(".benchTabs").before(projectBar);
+  const picker6 = $("#project6"),
+    [create, remove] = projectBar.querySelectorAll("button");
+  projects.forEach((p) => picker6.add(new Option(p.name, p.id)));
+  picker6.value = project?.id || "";
+  remove.disabled = !project;
+  function go(id) {
+    location.href = "./" + (id ? "?project=" + id : "") + "#workspace";
+  }
+  picker6.onchange = () => {
+    if (
+      confirm("Switch projects? Unsaved inputs and selected files will close.")
+    )
+      go(picker6.value);
+    else picker6.value = project?.id || "";
+  };
+  create.onclick = () => {
+    const name = prompt(
+      "Project name. This opens a fresh workspace and closes unsaved inputs.",
+    )?.trim();
+    if (!name) return;
+    if (projects.some((p) => p.name === name))
+      return toast("Choose another name.");
+    const id = crypto.randomUUID();
+    if (save("projects6", [...projects, { id, name }])) go(id);
+  };
+  remove.onclick = () => {
+    if (!project || !confirm("Delete this project and its saved drafts?"))
+      return;
+    persist.checked = false;
+    clearProject6(project.id, true);
+    save(
+      "projects6",
+      projects.filter((x) => x.id !== project.id),
+    );
+    go("");
+  };
+  let old = read(historyKey, [])
     .map(clean)
     .filter((x) => x.length);
   persist.checked = read("benchConsent", false) === true;
@@ -41,11 +90,11 @@ function workbench() {
     const el = inside(t)?.querySelector("#work textarea:not([readonly])");
     if (!el || el.type === "password") return;
     if (el.value.length > 50000) {
-      save("draft-" + t.id, null);
+      save(draftKey(t.id), null);
       toast("Draft too long to save");
       return;
     }
-    save("draft-" + t.id, el.value);
+    save(draftKey(t.id), el.value);
   }
   function open(id) {
     if (!valid(id)) return;
@@ -66,7 +115,7 @@ function workbench() {
         return toast("Could not open " + t.title);
       t.ready = true;
       const area = doc.querySelector("#work textarea:not([readonly])"),
-        draft = read("draft-" + id, null);
+        draft = read(draftKey(id), null);
       if (area && persist.checked && typeof draft === "string") {
         area.value = draft;
         area.dispatchEvent(new Event("input", { bubbles: true }));
@@ -100,13 +149,13 @@ function workbench() {
   function remember() {
     if (!read("historyEnabled", true)) return;
     const ids = tabs.map((t) => t.id);
-    save("lastBench", ids);
+    save(lastKey, ids);
     if (ids.length) {
       const history = [
         ids,
         ...old.filter((x) => x.join() !== ids.join()),
       ].slice(0, 6);
-      save("benchHistory", history);
+      save(historyKey, history);
     }
   }
   function paint(reorder = true) {
@@ -180,7 +229,10 @@ function workbench() {
     if (!results.length) list.textContent = "No matching tools.";
   }
   function hotkey(e) {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+    if (
+      (e.ctrlKey || e.metaKey) &&
+      ["k", read("shortcut", "k")].includes(e.key.toLowerCase())
+    ) {
       e.preventDefault();
       e.stopImmediatePropagation();
       if (!options.open && !picker.open) launch();
@@ -189,7 +241,8 @@ function workbench() {
   document.addEventListener("keydown", hotkey, true);
   query.oninput = suggest;
   query.onkeydown = (e) => {
-    if (e.key === "Enter") picker.querySelector(":scope > section button")?.click();
+    if (e.key === "Enter")
+      picker.querySelector(":scope > section button")?.click();
   };
   for (const d of [picker, options])
     d.querySelector("button").onclick = () => d.close();
@@ -268,6 +321,7 @@ function workbench() {
       );
   };
   function forgetDrafts() {
+    for (const p of projects) clearProject6(p.id, true, true);
     for (const t of tools) {
       const k = "draft-" + slug(t);
       try {
@@ -331,8 +385,8 @@ function workbench() {
   };
   $("#clearBench").onclick = () => {
     old = [];
-    save("benchHistory", []);
-    save("lastBench", []);
+    save(historyKey, []);
+    save(lastKey, []);
     persist.checked = false;
     persist.onchange();
     listSets();
@@ -353,13 +407,23 @@ function workbench() {
     window.removeEventListener("pagehide", flush);
     tabs.forEach((t) => clearTimeout(t.timeout));
   };
-  const previous = read("historyEnabled", true)
-    ? clean(read("lastBench", []))
-    : [];
+  const previous = read("historyEnabled", true) ? clean(read(lastKey, [])) : [];
   const requested = new URLSearchParams(location.search).get("tool");
   const initial = previous.length
     ? previous
     : ["json-formatter", "json-to-apex"];
   initial.forEach(open);
   if (valid(requested)) open(requested);
+}
+
+function clearProject6(id, drafts = false, onlyDrafts = false) {
+  const suffix = "@" + id;
+  const keys = onlyDrafts ? [] : ["lastBench", "benchHistory"];
+  if (drafts) keys.push(...tools.map((t) => "draft-" + slug(t)));
+  for (const key of keys) {
+    pendingData.delete(key + suffix);
+    try {
+      localStorage.removeItem(key + suffix);
+    } catch {}
+  }
 }

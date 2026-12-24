@@ -126,7 +126,7 @@ with sync_playwright() as p:
   source.locator('textarea').fill('{"account":"Test"}')
   source.get_by_role('button',name='Format',exact=True).click()
   t.wait_for_function("document.querySelector('.benchTabs [aria-pressed=true]').textContent==='JSON Formatter'")
-  t.on('dialog',lambda d:d.accept())
+  t.on('dialog',lambda d:d.accept('Project One') if d.type=='prompt' else d.accept())
   t.click('#send')
   assert '"Test"' in target.locator('textarea').input_value()
   target.get_by_role('button',name='Generate',exact=True).click()
@@ -228,5 +228,29 @@ with sync_playwright() as p:
   t.goto(url+'games/sudoku/');t.check('#pencil6')
   cell=t.locator('.board input:enabled').first;cell.fill('3');t.reload();assert cell.get_attribute('placeholder')=='3'
   t.goto(url+'#dashboard');t.select_option('#look6','AMOLED');t.reload();assert t.evaluate("document.body.classList.contains('oled6')")
+  assert not errors,errors
+  t.goto(url+'#workspace')
+  t.get_by_text('New project',exact=True).click()
+  t.wait_for_url('**/?project=*#workspace')
+  assert t.locator('#project6 option:checked').inner_text()=='Project One'
+  t.check('#persist')
+  t.frame_locator('iframe[title="JSON to Apex"]').locator('textarea').fill('{"project":"One"}')
+  t.wait_for_function("""Object.keys(localStorage).some(k=>k.startsWith('draft-json-to-apex@')&&localStorage[k].includes('One'))""")
+  t.select_option('#project6','')
+  t.wait_for_url(url+'#workspace')
+  assert 'One' not in t.frame_locator('iframe[title="JSON to Apex"]').locator('textarea').input_value()
+  t.uncheck('#persist')
+  t.goto(url+'#studio/Code')
+  assert t.frame_locator('#preview6 iframe').locator('h1').inner_text()=='Hello'
+  t.goto(url+'#studio/XML');t.fill('#source6','<test>');t.click('#actions6 button:first-child')
+  assert 'Invalid XML' in t.inner_text('output')
+  t.goto(url+'#studio/API')
+  t.route('https://example.test/demo',lambda route:route.fulfill(status=200,headers={'Access-Control-Allow-Origin':'*'},body='{"ok":true}'))
+  t.fill('#url6','https://example.test/demo');t.click('#actions6 button')
+  t.wait_for_function("document.querySelector('.lab6 output').textContent.includes('true')")
+  t.goto(url+'#studio/Salesforce');t.select_option('#kind6','Permission sets')
+  t.fill('#source6','<PermissionSet><fieldPermissions><field>A.B</field><editable>false</editable></fieldPermissions></PermissionSet>')
+  t.fill('#against6',t.input_value('#source6').replace('false','true'));t.click('#actions6 button')
+  assert 'editable=false → editable=true' in t.inner_text('output')
   assert not errors,errors
   b.close()

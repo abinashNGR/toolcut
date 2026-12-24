@@ -92,3 +92,15 @@ Dashboard widgets and pinned shortcuts support drag ordering and keyboard-access
 PDF Desk redaction creates a separate image-only PDF. Verify placement and coverage before sharing. Highlights are translucent. Typed signature stamps are visual only. Scanning in Layered Image Editor uses a worker with OffscreenCanvas. Spreadsheet filtering and sorting affect the view only. Governor analysis counts likely code sites and cannot predict runtime limits. Validate generated code and metadata changes in a test org.
 
 Regression checks include all route loads, pause controls, selected gameplay and export paths, restore, offline use and browser interactions. Real-device performance and every possible input are outside automated coverage.
+
+## Release 6
+
+Open #studio/JSON for the developer studios, #studio/Salesforce for the metadata and code helpers, or #studio/PDF, #studio/Image and #studio/Signature for file editing. These share one lazily loaded navigation area and leave all 340 catalog URLs intact. API requests go to the URL you enter and require HTTPS and compatible CORS settings. Use test credentials. SQL runs in a disposable worker using SQLite loaded from a pinned CDN version. Code preview runs in a sandboxed iframe. Only run code you trust. Git history is simulated and Salesforce analysis is heuristic.
+
+The dashboard controls appearance, navigation language, widget sizing and optional file-name history. File contents are excluded. Projects keep tab lists when history is enabled. Drafts are per-project with a shared opt-in. Turning draft saving off removes drafts for all projects. Collections are shared. Project data, draft text, Sudoku progress and recent file names stay local and are outside preference backups.
+
+Chess clocks start after the first move. Hard Snake adds obstacles and every fourth fruit slows play temporarily. Brick Breaker has three stages and a temporary shield every eight bricks. Circuit 3D has a three-second boost. Sudoku automatically saves the current board and pencil notes on this device.
+
+### Audit scope
+
+The regression checks cover all routes and labels, the 26 calculator entries with known answers, selected construction estimates, workflow fixtures and game interactions. They also check repeated navigation for orphaned workers and frames. They do not prove numerical accuracy for every possible input, absence of heap leaks, or physical device frame rates. Related tools such as PDF Desk and PDF Studio share a file type but handle different operations. Existing URLs are preserved.

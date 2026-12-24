@@ -577,27 +577,149 @@ header {
 .chess button.moved5 {
   box-shadow: inset 0 0 0 3px #de9118;
 }
-body.dark.oled6{--bg:#000;--paper:#070707;--hero:#110d20;--line:#27272b}
-.studios6,.lab6 .deck5{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:12px 0}
-.studios6{border-block:1px solid var(--line);margin:12px 0}
-.studios6 strong{margin-right:auto}
-.studios6 a,.lab6 .deck5 a{color:var(--ink);padding:9px 14px;border:1px solid var(--line);border-radius:24px;background:var(--paper);text-decoration:none;font-weight:600;font-size:14px}
-.studios6 a:hover,.lab6 .deck5 a.active{background:var(--purple);color:var(--paper)}
-.lab6 label{display:block;margin:12px 0}
-.lab6 textarea,.lab6 iframe{width:100%;display:block;min-height:140px;font:15px/1.5 monospace}
-.lab6 iframe,.lab6 canvas{background:#fff;border:1px solid var(--line);max-width:100%}
-.lab6 output,#preview6,.widget5 pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:65vh;overflow:auto}
-.lab6 details{padding-left:12px;border-left:1px solid var(--line)}
-.pages6{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
-.pages6 section{padding:12px;border:1px solid var(--line);border-radius:14px;text-align:center;cursor:grab}
-.pages6 canvas{width:130px;height:130px;object-fit:contain}
-.widget5{margin-inline:auto}
-@media(max-width:700px){.widget5{width:100%!important}.studios6 strong{width:100%}.studios6 a,.lab6 .deck5 a{padding:8px 10px;font-size:13px}}
-@media(prefers-reduced-motion:no-preference){.studios6 a,.widget5{transition:background .18s,width .2s}.lab6{animation:appear6 .2s ease-out}@keyframes appear6{from{opacity:.3;transform:translateY(5px)}}}
-.chess[data-board=Forest] .black{background:#599380}
-.chess[data-board=Forest] .white{background:#e2efce}
-.chess[data-board=Ocean] .black{background:#6796c9}
-.chess[data-board=Ocean] .white{background:#e2f5ff}
-#dice6{font-size:2.4rem;display:inline-block}
-.board.large input::placeholder{font-size:10px;color:var(--purple)}
-@media(prefers-reduced-motion:no-preference){.token6{animation:token6 .32s ease-out}@keyframes token6{from{transform:translateY(-7px) scale(.82)}}}
+body.dark.oled6 {
+  --bg: #000;
+  --paper: #070707;
+  --hero: #110d20;
+  --line: #27272b;
+}
+.studios6,
+.lab6 .deck5 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 0;
+}
+.studios6 {
+  border-block: 1px solid var(--line);
+  margin: 12px 0;
+}
+.studios6 strong {
+  margin-right: auto;
+}
+.studios6 a,
+.lab6 .deck5 a {
+  color: var(--ink);
+  padding: 9px 14px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--paper);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 14px;
+}
+.studios6 a:hover,
+.lab6 .deck5 a.active {
+  background: var(--purple);
+  color: var(--paper);
+}
+.lab6 label {
+  display: block;
+  margin: 12px 0;
+}
+.lab6 textarea,
+.lab6 iframe {
+  width: 100%;
+  display: block;
+  min-height: 140px;
+  font: 15px/1.5 monospace;
+}
+.lab6 iframe,
+.lab6 canvas {
+  background: #fff;
+  border: 1px solid var(--line);
+  max-width: 100%;
+}
+.lab6 output,
+#preview6,
+.widget5 pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 65vh;
+  overflow: auto;
+}
+.lab6 details {
+  padding-left: 12px;
+  border-left: 1px solid var(--line);
+}
+.pages6 {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 10px;
+}
+.pages6 section {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  text-align: center;
+  cursor: grab;
+}
+.pages6 canvas {
+  width: 130px;
+  height: 130px;
+  object-fit: contain;
+}
+.widget5 {
+  margin-inline: auto;
+}
+@media (max-width: 700px) {
+  .widget5 {
+    width: 100% !important;
+  }
+  .studios6 strong {
+    width: 100%;
+  }
+  .studios6 a,
+  .lab6 .deck5 a {
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .studios6 a,
+  .widget5 {
+    transition:
+      background 0.18s,
+      width 0.2s;
+  }
+  .lab6 {
+    animation: appear6 0.2s ease-out;
+  }
+  @keyframes appear6 {
+    from {
+      opacity: 0.3;
+      transform: translateY(5px);
+    }
+  }
+}
+.chess[data-board="Forest"] .black {
+  background: #599380;
+}
+.chess[data-board="Forest"] .white {
+  background: #e2efce;
+}
+.chess[data-board="Ocean"] .black {
+  background: #6796c9;
+}
+.chess[data-board="Ocean"] .white {
+  background: #e2f5ff;
+}
+#dice6 {
+  font-size: 2.4rem;
+  display: inline-block;
+}
+.board.large input::placeholder {
+  font-size: 10px;
+  color: var(--purple);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .token6 {
+    animation: token6 0.32s ease-out;
+  }
+  @keyframes token6 {
+    from {
+      transform: translateY(-7px) scale(0.82);
+    }
+  }
+}

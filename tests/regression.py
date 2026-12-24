@@ -63,3 +63,40 @@ with sync_playwright() as p:
  print('examples passed',errors)
 
  assert not errors,errors
+ # Known-answer checks for the complete calculator category.
+ t.goto(url)
+ expected={
+ 'percentage-calculator':'30','emi-calculator':'10379.18','sip-calculator':'412431.83',
+ 'gst-calculator':'1180.00','discount-calculator':'1200.00','bmi-calculator':'22.86',
+ 'age-calculator':'20 years','simple-interest':'2100','compound-interest':'12329',
+ 'cagr-calculator':'21.644','percentage-change':'20%','profit-margin':'25%',
+ 'bill-splitter':'343.75','fuel-cost':'2000','average-speed':'80 km/h',
+ 'running-pace':'5:36','circle-calculator':'78.5398','triangle-calculator':'Area · 6',
+ 'flooring-calculator':'62 tiles','aspect-ratio':'800 × 450','download-time':'200 seconds',
+ 'electricity-cost':'144','savings-goal':'6250','statistics-calculator':'Median · 3',
+ 'gcd-and-lcm':'LCM · 24','weighted-average':'35'}
+ assert set(expected)==set(t.evaluate("tools.filter(x=>x[5]==='Calculators').map(slug)"))
+ for tool,answer in expected.items():
+  t.goto(url+'tools/'+tool+'/')
+  if tool=='age-calculator':t.fill('#birth',t.evaluate("String(new Date().getFullYear()-20)+'-01-01'"))
+  if tool in ['weighted-average','gcd-and-lcm','statistics-calculator']:
+   t.fill('textarea',{'weighted-average':'20,1\n40,3','gcd-and-lcm':'6,8','statistics-calculator':'7,1,3'}[tool])
+  t.click('#work .action')
+  result=t.inner_text('output').replace(',','')
+  assert answer in result,(tool,answer,result)
+ for tool,values,answer in [('brick-count',['1.00001','20','10','0'],'51 bricks'),('tank-capacity',['2','2','1.5','20'],'6000 litres'),('tapered-plot-area',['20','30','40'],'1000 sq ft')]:
+  t.goto(url+'tools/'+tool+'/')
+  for i,v in enumerate(values):t.fill('#v'+str(i),v)
+  t.click('#work .action');assert answer in t.inner_text('output')
+ assert not errors,errors
+
+ # Verify repeated workspace and worker navigation releases their frames and workers.
+ t.goto(url)
+ for i in range(4):
+  t.goto(url+'#workspace');t.wait_for_selector('.panes iframe')
+  t.goto(url+'#studio/Regex');t.wait_for_selector('#source6')
+  t.goto(url+'#home');t.wait_for_selector('.studios6')
+  assert len(t.frames)==1
+ t.wait_for_timeout(500)
+ assert not t.workers
+ assert not errors,errors

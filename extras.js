@@ -60,7 +60,11 @@ export function register(add) {
     "Wall area m²|Brick length cm|Brick height cm|Waste %",
     [20, 20, 10, 5],
     (a, l, h, w) =>
-      Math.ceil(fmt(((a * 10000) / (l * h)) * (1 + w / 100))) + " bricks",
+      (() => {
+        const n = ((a * 10000) / (l * h)) * (1 + w / 100);
+        checkInput(Number.isFinite(n) && n <= Number.MAX_SAFE_INTEGER);
+        return Math.ceil(n - Number.EPSILON * n) + " bricks";
+      })(),
   );
   build(
     "Concrete Volume",
