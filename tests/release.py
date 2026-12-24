@@ -167,11 +167,26 @@ with sync_playwright() as p:
   t.check('.pages6 input');hit('Rotate selected')
   with t.expect_download() as d:hit('Export PDF')
   with fitz.open(d.value.path()) as doc:assert doc[0].rotation==90
-  t.goto(url+'#studio/Image');t.locator('#inputs6 input[type=file]').set_input_files(im)
+  t.goto(url+'#studio/Image');t.locator('#inputs6 input[type=file]').first.set_input_files(im)
   t.wait_for_function("document.querySelector('#preview6 canvas')?.width===310")
   t.fill('#water6','ToolCut')
   with t.expect_download() as d:hit('Export PNG')
   assert Image.open(d.value.path()).size==(310,240)
   t.goto(url+'#studio/SQL');hit('Run')
   t.wait_for_function("document.querySelector('.lab6 output').textContent.includes('ToolCut')",timeout=25000)
+  assert not errors,errors
+
+  visit('image-compressor');upload(im);hit('Compress to JPEG')
+  t.wait_for_selector('#compare7 img')
+  assert t.evaluate("document.querySelectorAll('#compare7 img').length===2")
+  visit('pdf-desk');upload(pdf)
+  t.wait_for_function("document.querySelector('output').innerText.includes('Page 1')")
+  t.select_option('#mark','Text field');t.fill('#caption','Customer');t.click('#work canvas')
+  t.wait_for_function("document.querySelector('output').innerText.includes('1 annotations')")
+  with t.expect_download() as d:hit('Save PDF')
+  formFile=tmp/'form.pdf';d.value.save_as(formFile)
+  upload(formFile);t.wait_for_function("document.querySelector('output').innerText.includes('Page 1')");hit('Load form fields');t.fill('.fields7 input','Ada')
+  with t.expect_download() as d:hit('Save PDF')
+  with fitz.open(d.value.path()) as doc:
+   page=doc[0];assert next(page.widgets()).field_value=='Ada'
   assert not errors,errors

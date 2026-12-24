@@ -349,11 +349,59 @@ export function register(add) {
       name,
       "Add text, rectangles and image layers. Drag the selected layer, change its size and export PNG.",
       () => {
-        const layers = [];
+        const layers = [],
+          undo = [],
+          redo = [],
+          images = new Set();
+        const snapshot = () => ({
+          active,
+          layers: layers.map((l) => ({ ...l })),
+        });
+        function remember() {
+          undo.push(snapshot());
+          if (undo.length > 30) undo.shift();
+          redo.length = 0;
+          releaseUnused();
+        }
+        function releaseUnused() {
+          const used = new Set(
+            [
+              ...layers,
+              ...undo.flatMap((x) => x.layers),
+              ...redo.flatMap((x) => x.layers),
+            ].map((l) => l.image),
+          );
+          for (const img of images)
+            if (!used.has(img)) {
+              img.close();
+              images.delete(img);
+            }
+        }
+        function restore(from, to) {
+          if (!from.length) return;
+          to.push(snapshot());
+          const state = from.pop();
+          layers.splice(0, layers.length, ...state.layers);
+          select(state.active);
+        }
+
         let active = -1,
           drag;
         setup(
           '<div class="v4"><input type="file" aria-label="Image layer" accept="image/*">' +
+            choice("Template", "template7", [
+              "Custom",
+              "Poster",
+              "Announcement",
+              "Quote",
+            ]) +
+            choice("Font", "font7", [
+              "sans-serif",
+              "serif",
+              "monospace",
+              "cursive",
+            ]) +
+            '<label>Layer opacity<input type="range" id="opacity7" min="5" max="100" value="100"></label><label>Photo contrast<input type="range" min="0" max="200" id="contrast7" value="100"></label>' +
             field("Text", "labelText", "Hello ToolCut") +
             field("Color", "ink", "#6542df", "color") +
             numeric("Size in pixels", "size", 72) +
@@ -375,14 +423,49 @@ export function register(add) {
             sel.add(
               new Option(i + 1 + " · " + l.kind + " " + (l.text || ""), i),
             );
+            g.save();
+            g.globalAlpha = (l.opacity ?? 100) / 100;
             g.fillStyle = l.color;
             if (l.kind === "Text") {
-              g.font = "bold " + l.size + "px sans-serif";
+              g.font = "bold " + l.size + "px " + (l.font || "sans-serif");
               g.textBaseline = "top";
               g.fillText(l.text, l.x, l.y);
             } else if (l.kind === "Rectangle")
               g.fillRect(l.x, l.y, l.size, l.size * 0.65);
-            else
+            else if (l.kind === "Highlight") {
+              g.globalAlpha *= 0.4;
+              g.fillStyle = "#ffde40";
+              g.fillRect(l.x, l.y, l.size, l.size * 0.24);
+            } else if (l.kind === "Arrow") {
+              g.strokeStyle = l.color;
+              g.lineWidth = Math.max(3, l.size / 20);
+              g.beginPath();
+              g.moveTo(l.x, l.y);
+              g.lineTo(l.x + l.size, l.y);
+              g.lineTo(l.x + l.size * 0.75, l.y - l.size * 0.2);
+              g.moveTo(l.x + l.size, l.y);
+              g.lineTo(l.x + l.size * 0.75, l.y + l.size * 0.2);
+              g.stroke();
+            } else if (l.kind === "Blur") {
+              const scratch = document.createElement("canvas");
+              scratch.width = Math.max(1, Math.round(l.size / 18));
+              scratch.height = Math.max(1, Math.round(l.size / 40));
+              scratch
+                .getContext("2d")
+                .drawImage(
+                  c,
+                  l.x,
+                  l.y,
+                  l.size,
+                  l.size * 0.45,
+                  0,
+                  0,
+                  scratch.width,
+                  scratch.height,
+                );
+              g.drawImage(scratch, l.x, l.y, l.size, l.size * 0.45);
+            } else {
+              g.filter = "contrast(" + (l.contrast ?? 100) + "%)";
               g.drawImage(
                 l.image,
                 l.x,
@@ -390,13 +473,30 @@ export function register(add) {
                 l.size,
                 (l.size * l.image.height) / l.image.width,
               );
+            }
+            g.restore();
           });
+          if (drag) {
+            g.strokeStyle = "#8255ff";
+            g.lineWidth = 2;
+            g.setLineDash([10, 8]);
+            g.beginPath();
+            g.moveTo(c.width / 2, 0);
+            g.lineTo(c.width / 2, c.height);
+            g.moveTo(0, c.height / 2);
+            g.lineTo(c.width, c.height / 2);
+            g.stroke();
+            g.setLineDash([]);
+          }
           sel.selectedIndex = active;
         }
         function select(i) {
           active = i;
           const l = layers[i];
           if (l) {
+            $("#font7").value = l.font || "sans-serif";
+            $("#opacity7").value = l.opacity ?? 100;
+            $("#contrast7").value = l.contrast ?? 100;
             $("#size").value = l.size;
             $("#ink").value = l.color;
             if (l.text) $("#labelText").value = l.text;
@@ -404,8 +504,13 @@ export function register(add) {
           paint();
         }
         function insert(kind, image) {
+          remember();
+          if (image) images.add(image);
           const l = {
             kind,
+            font: val("font7"),
+            opacity: +val("opacity7"),
+            contrast: +val("contrast7"),
             x: 70,
             y: 70,
             size: Math.max(1, Math.min(+val("size"), 3000)),
@@ -437,11 +542,20 @@ export function register(add) {
           }
         };
         for (const [label, fn] of Object.entries({
+          Undo: () => restore(undo, redo),
+          Redo: () => restore(redo, undo),
+          "Add arrow": () => insert("Arrow"),
+          "Add highlight": () => insert("Highlight"),
+          "Blur area": () => insert("Blur"),
           "Add text": () => insert("Text"),
           "Add rectangle": () => insert("Rectangle"),
           Apply: () => {
             const l = layers[active];
             if (l) {
+              remember();
+              l.font = val("font7");
+              l.opacity = +val("opacity7");
+              l.contrast = +val("contrast7");
               l.size = Math.max(1, Math.min(+val("size"), 3000));
               l.color = val("ink");
               if (l.kind === "Text") l.text = val("labelText");
@@ -450,19 +564,22 @@ export function register(add) {
           },
           "Bring forward": () => {
             if (active >= 0 && active < layers.length - 1) {
+              remember();
               layers.splice(active + 1, 0, layers.splice(active, 1)[0]);
               select(active + 1);
             }
           },
           "Send back": () => {
             if (active > 0) {
+              remember();
               layers.splice(active - 1, 0, layers.splice(active, 1)[0]);
               select(active - 1);
             }
           },
           Remove: () => {
             if (active >= 0) {
-              layers.splice(active, 1)[0].image?.close();
+              remember();
+              layers.splice(active, 1);
               select(layers.length - 1);
             }
           },
@@ -480,18 +597,51 @@ export function register(add) {
           const l = layers[active];
           if (!l) return;
           const [x, y] = pos(e);
+          remember();
           drag = [x - l.x, y - l.y];
           c.setPointerCapture(e.pointerId);
         };
         c.onpointermove = (e) => {
           if (drag && layers[active]) {
             const [x, y] = pos(e);
-            layers[active].x = x - drag[0];
-            layers[active].y = y - drag[1];
+            const snap = (pos, center) =>
+              Math.abs(pos - center) < 10 ? center : pos;
+            layers[active].x = snap(x - drag[0], c.width / 2);
+            layers[active].y = snap(y - drag[1], c.height / 2);
             paint();
           }
         };
-        c.onlostpointercapture = () => (drag = null);
+        c.onlostpointercapture = () => {
+          drag = null;
+          paint();
+        };
+        c.style.maxHeight = "none";
+        c.style.touchAction = "none";
+        $("#template7").onchange = (e) => {
+          const colors = {
+            Poster: ["#221657", "#bfffe1"],
+            Announcement: ["#fff2cd", "#1b3054"],
+            Quote: ["#123a36", "#ffdda8"],
+          }[e.target.value];
+          if (!colors) return;
+          remember();
+          layers.splice(
+            0,
+            layers.length,
+            { kind: "Rectangle", x: 0, y: 0, size: 1700, color: colors[0] },
+            { kind: "Rectangle", x: 72, y: 125, size: 58, color: colors[1] },
+            {
+              kind: "Text",
+              x: 72,
+              y: 210,
+              text: val("labelText"),
+              font: e.target.value === "Quote" ? "serif" : val("font7"),
+              size: 64,
+              color: colors[1],
+            },
+          );
+          select(2);
+        };
         if (!photo) {
           layers.push({
             kind: "Rectangle",
@@ -503,7 +653,8 @@ export function register(add) {
           $("#ink").value = "#cbffbf";
           insert("Text");
         }
-        cleanup = () => layers.forEach((l) => l.image?.close());
+        undo.length = 0;
+        cleanup = () => images.forEach((img) => img.close());
       },
     );
   }
@@ -525,14 +676,43 @@ export function register(add) {
             "Redact",
             "Image",
             "Typed signature",
+            "Rectangle",
+            "Ellipse",
+            "Text field",
+            "Checkbox",
           ]) +
           field("Label or typed signature", "caption", "Reviewed") +
           '<details><summary>Image and redaction settings</summary><label>Stamp image<input id="stamp5" type="file" accept="image/png,image/jpeg"></label>' +
           numeric("Width in points", "width5", 110) +
           numeric("Height in points", "height5", 22) +
-          "</details><small>Click the lower left corner in the original page orientation. Redaction replaces covered pixels in a new, flattened PDF. Review every page before sharing. Image and signature stamps also flatten the file.</small>" +
+          "</details><small>Click to place, then drag to reposition. For a handwritten signature, <a href='#studio/Signature' target='_blank' rel='noopener'>draw a PNG</a> and use Image. Rectangle and ellipse stamps flatten the file. Redaction replaces covered pixels in a new, flattened PDF. Review every page before sharing. Image and signature stamps also flatten the file.</small>" +
           '<canvas aria-label="PDF preview" width="540" height="80"></canvas></div>',
         {
+          "Load form fields": runAsync(async () => {
+            checkInput(file && total, "Choose a PDF first.");
+            const src = file,
+              lib = await library("PDFLib", "pdf-lib.min"),
+              doc = await lib.PDFDocument.load(await file.arrayBuffer());
+            if (file !== src) return;
+            formBox.replaceChildren();
+            for (const f of doc.getForm().getFields()) {
+              const check = f instanceof lib.PDFCheckBox;
+              if (!check && !(f instanceof lib.PDFTextField)) continue;
+              const label = document.createElement("label"),
+                input = document.createElement("input");
+              input.dataset.field = f.getName();
+              input.type = check ? "checkbox" : "text";
+              if (check) input.checked = f.isChecked();
+              else input.value = f.getText() || "";
+              input.disabled = f.isReadOnly();
+              label.append(f.getName(), input);
+              formBox.append(label);
+            }
+            return (
+              formBox.children.length +
+              " text or checkbox fields found. Save PDF to keep edits."
+            );
+          }),
           Previous: () => {
             if (index > 0) {
               index--;
@@ -560,7 +740,18 @@ export function register(add) {
                 "pdf-lib.min",
               ),
               doc = await PDFDocument.load(await file.arrayBuffer());
-            if (marks.some((m) => !["Text", "Highlight"].includes(m.kind))) {
+            const added = marks.filter(isField);
+            const flatten = marks.some(
+              (m) => !isField(m) && !["Text", "Highlight"].includes(m.kind),
+            );
+            const controls = [
+              ...formBox.querySelectorAll("input:not(:disabled)"),
+            ];
+            if (flatten) {
+              checkInput(
+                !added.length && !controls.length,
+                "Form editing requires an interactive PDF. Save fields separately before adding flattened marks.",
+              );
               const output = await PDFDocument.create(),
                 snapshot = marks.slice(),
                 angles = { ...rotations };
@@ -605,7 +796,31 @@ export function register(add) {
               );
               return "Flattened PDF saved. Verify all redactions before sharing.";
             }
+            if (controls.length || added.length) {
+              const form = doc.getForm();
+              for (const el of controls) {
+                const key = el.dataset.field;
+                if (el.type === "checkbox") {
+                  const cb = form.getCheckBox(key);
+                  el.checked ? cb.check() : cb.uncheck();
+                } else form.getTextField(key).setText(el.value);
+              }
+              for (const m of added) {
+                const field =
+                  m.kind === "Checkbox"
+                    ? form.createCheckBox(m.text)
+                    : form.createTextField(m.text);
+                field.addToPage(doc.getPage(m.page), {
+                  x: m.x,
+                  y: m.y,
+                  width: m.width,
+                  height: m.height,
+                  borderWidth: 1,
+                });
+              }
+            }
             for (const m of marks) {
+              if (isField(m)) continue;
               const page = doc.getPage(m.page);
               if (m.kind === "Text")
                 page.drawText(m.text, {
@@ -641,6 +856,10 @@ export function register(add) {
       );
       const c = $("canvas"),
         g = c.getContext("2d");
+      const formBox = document.createElement("section");
+      formBox.className = "fields7";
+      c.before(formBox);
+      const isField = (m) => ["Text field", "Checkbox"].includes(m.kind);
       function drawMarks(ctx, v, page, list) {
         for (const m of list
           .filter((x) => x.page === page)
@@ -654,7 +873,24 @@ export function register(add) {
           ctx.fillStyle = "#382080";
           if (m.kind === "Image")
             ctx.drawImage(m.image, 0, -m.height, m.width, m.height);
-          else if (m.kind === "Redact") {
+          else if (isField(m) || m.kind === "Rectangle") {
+            ctx.strokeStyle = "#5842da";
+            ctx.strokeRect(0, -m.height, m.width, m.height);
+            if (isField(m)) ctx.fillText(m.text, 2, -5, m.width - 3);
+          } else if (m.kind === "Ellipse") {
+            ctx.strokeStyle = "#5842da";
+            ctx.beginPath();
+            ctx.ellipse(
+              m.width / 2,
+              -m.height / 2,
+              m.width / 2,
+              m.height / 2,
+              0,
+              0,
+              Math.PI * 2,
+            );
+            ctx.stroke();
+          } else if (m.kind === "Redact") {
             ctx.fillStyle = "#000";
             ctx.fillRect(-1, -m.height - 1, m.width + 2, m.height + 2);
           } else if (m.kind === "Highlight") {
@@ -668,7 +904,63 @@ export function register(add) {
           ctx.restore();
         }
       }
-      let view;
+      let view,
+        backdrop,
+        drag,
+        ignoreClick = false;
+      c.style.touchAction = "none";
+      c.style.maxHeight = "none";
+      function pdfPoint(e) {
+        return view.convertToPdfPoint(
+          (e.offsetX * c.width) / c.clientWidth,
+          (e.offsetY * c.height) / c.clientHeight,
+        );
+      }
+      c.onpointerdown = (e) => {
+        ignoreClick = false;
+        if (!view) return;
+        const [x, y] = pdfPoint(e);
+        const mark = marks
+          .slice()
+          .reverse()
+          .find((m) => {
+            const wide = m.kind === "Text" || m.kind === "Typed signature";
+            const w = wide
+              ? Math.max(12, m.text.length * 9)
+              : m.kind === "Highlight"
+                ? 110
+                : m.width;
+            const h = wide ? 25 : m.kind === "Highlight" ? 17 : m.height;
+            return (
+              m.page === index &&
+              x >= m.x - 4 &&
+              x <= m.x + w + 4 &&
+              y >= m.y - 4 &&
+              y <= m.y + h + 4
+            );
+          });
+        if (mark) {
+          c.setPointerCapture(e.pointerId);
+          drag = { mark, dx: x - mark.x, dy: y - mark.y };
+          ignoreClick = true;
+        }
+      };
+      c.onpointermove = (e) => {
+        if (!drag || !view) return;
+        const [x, y] = pdfPoint(e);
+        drag.mark.x = Math.max(
+          view.viewBox[0],
+          Math.min(view.viewBox[2] - 1, x - drag.dx),
+        );
+        drag.mark.y = Math.max(
+          view.viewBox[1],
+          Math.min(view.viewBox[3] - 1, y - drag.dy),
+        );
+        g.drawImage(backdrop, 0, 0);
+        drawMarks(g, view, index, marks);
+      };
+      c.onlostpointercapture = () => (drag = null);
+
       async function paint() {
         if (!file) return;
         const id = ++rev;
@@ -694,6 +986,7 @@ export function register(add) {
             view = v;
             c.width = buffer.width;
             c.height = buffer.height;
+            backdrop = buffer;
             g.drawImage(buffer, 0, 0);
             drawMarks(g, v, index, marks);
             show(
@@ -715,13 +1008,16 @@ export function register(add) {
         view = null;
         file = e.target.files[0];
         index = total = 0;
+        marks.forEach((m) => m.image?.close());
         marks = [];
+        formBox.replaceChildren();
+        backdrop = null;
         rotations = {};
         g.clearRect(0, 0, c.width, c.height);
         paint();
       };
       c.onclick = async (e) => {
-        if (!view) return;
+        if (!view || ignoreClick) return;
         const [x, y] = view.convertToPdfPoint(
           (e.offsetX * c.width) / c.clientWidth,
           (e.offsetY * c.height) / c.clientHeight,
@@ -741,9 +1037,15 @@ export function register(add) {
           }
           if (revision !== rev) return;
         }
+        if (
+          isField({ kind }) &&
+          (!val("caption") ||
+            marks.some((m) => isField(m) && m.text === val("caption")))
+        )
+          return show("Give each form field a unique label.");
         marks.push({
           image,
-          width,
+          width: kind === "Checkbox" ? height : width,
           height,
           page: index,
           x,

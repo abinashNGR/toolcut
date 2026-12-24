@@ -112,6 +112,11 @@ function startWorkspace() {
   }
 }
 function enhanceWorkspace(item) {
+  if (slug(item) === "screenshot-beautifier")
+    $("#work").insertAdjacentHTML(
+      "beforebegin",
+      '<a class="try7" href="tools/layered-image-editor/">Annotate a screenshot ↗</a>',
+    );
   const panel = $(".panel"),
     work = $("#work");
   const full = document.createElement("button");
@@ -127,6 +132,16 @@ function enhanceWorkspace(item) {
     }
   };
   panel.prepend(full);
+  if (!games.includes(item)) {
+    const focus = document.createElement("button");
+    focus.className = "focus7";
+    focus.textContent = "Focus mode";
+    focus.onclick = () => {
+      const active = panel.classList.toggle("solo7");
+      focus.textContent = active ? "Exit focus" : "Focus mode";
+    };
+    panel.prepend(focus);
+  }
   workspaceTools(item, work, panel);
   if (
     work.querySelector("textarea") &&
@@ -860,3 +875,137 @@ document.addEventListener("change", (e) => {
       ].slice(0, 12),
     );
 });
+function shell7() {
+  const drawer = $("#sidebar"),
+    dock = document.createElement("div");
+  dock.className = "dock7";
+  dock.innerHTML =
+    '<button aria-label="Quick access" aria-expanded="false">' +
+    icon("bolt") +
+    '</button><section hidden><strong>Quick access</strong><a href="#workspace">Workspace</a><a href="#dashboard">Dashboard</a><a href="#studio/Image">Photo studio</a><a href="tools/pdf-desk/">PDF Desk</a><a href="#favorites">Saved tools</a></section>';
+  document.body.append(dock);
+  const toggle = dock.firstChild,
+    links = dock.lastChild;
+  function reveal(on) {
+    links.hidden = !on;
+    toggle.setAttribute("aria-expanded", on);
+  }
+  toggle.onclick = () => reveal(links.hidden);
+  document.addEventListener("click", (e) => {
+    if (!toggle.contains(e.target)) reveal(false);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !links.hidden) {
+      reveal(false);
+      toggle.focus();
+    }
+  });
+  drawer.insertAdjacentHTML(
+    "afterbegin",
+    '<button class="pin7" aria-pressed="false">Keep sidebar open</button>',
+  );
+  const pin = drawer.firstChild;
+  function setPin(on) {
+    document.body.classList.toggle("rail7", on);
+    pin.setAttribute("aria-pressed", on);
+    pin.textContent = on ? "Collapse sidebar" : "Keep sidebar open";
+    save("rail7", on);
+  }
+  pin.onclick = (e) => {
+    e.stopPropagation();
+    const on = !document.body.classList.contains("rail7");
+    setPin(on);
+    drawer.close();
+  };
+  const rail = document.createElement("aside");
+  rail.className = "categories7";
+  rail.innerHTML = "<button>Collapse sidebar</button><h3>Browse</h3>";
+  rail.firstChild.onclick = () => setPin(false);
+  drawer.querySelectorAll("a").forEach((a) => rail.append(a.cloneNode(true)));
+  document.body.append(rail);
+  setPin(read("rail7", false));
+  let origin;
+  document.addEventListener(
+    "touchstart",
+    (e) => {
+      origin = null;
+      if (
+        e.touches.length !== 1 ||
+        e.target.closest(
+          "input,textarea,canvas,select,.filters,.panel,.bench,[contenteditable]",
+        )
+      )
+        return;
+      const p = e.touches[0];
+      if (drawer.open || p.clientX < 32) origin = [p.clientX, p.clientY];
+    },
+    { passive: true },
+  );
+  document.addEventListener(
+    "touchend",
+    (e) => {
+      if (!origin) return;
+      const p = e.changedTouches[0],
+        dx = p.clientX - origin[0],
+        dy = p.clientY - origin[1];
+      origin = null;
+      if (Math.abs(dy) > 40) return;
+      if (dx > 85 && !drawer.open) $("#menu").click();
+      if (dx < -85 && drawer.open) drawer.close();
+    },
+    { passive: true },
+  );
+}
+function customizeHome7() {
+  const settings = document.createElement("details");
+  settings.className = "homeSettings7";
+  settings.innerHTML = "<summary>Customize home</summary><div></div>";
+  const hidden = new Set(read("home7", []));
+  for (const heading of main.querySelectorAll(":scope > .heading")) {
+    const name = heading.querySelector("h2").textContent.trim();
+    const label = document.createElement("label"),
+      box = document.createElement("input");
+    box.type = "checkbox";
+    box.checked = !hidden.has(name);
+    const update = () => {
+      heading.hidden = heading.nextElementSibling.hidden = !box.checked;
+    };
+    box.onchange = () => {
+      box.checked ? hidden.delete(name) : hidden.add(name);
+      save("home7", [...hidden]);
+      update();
+    };
+    label.append(box, name);
+    settings.lastChild.append(label);
+    update();
+  }
+  main.querySelector(".quick").append(settings);
+  const quick = main.querySelector(".start5"),
+    examples = document.createElement("div");
+  examples.className = "deck5";
+  for (const [name, value] of [
+    ["Count words", "Make every word count."],
+    ["Format JSON", '{"project":"ToolCut","active":true}'],
+    ["Detect SOQL", "SELECT Id, Name FROM Account"],
+  ]) {
+    const b = document.createElement("button");
+    b.textContent = name;
+    b.onclick = () => {
+      const input = quick.querySelector("textarea");
+      input.value = value;
+      input.oninput();
+    };
+    examples.append(b);
+  }
+  quick.querySelector("textarea").before(examples);
+  const demo = document.createElement("button");
+  demo.className = "try7";
+  demo.textContent = "Try a live preview ↗";
+  demo.onclick = () => {
+    quick.open = true;
+    examples.firstChild.click();
+    quick.scrollIntoView({ block: "center" });
+    quick.querySelector("textarea").focus({ preventScroll: true });
+  };
+  main.querySelector(".studios6").append(demo);
+}

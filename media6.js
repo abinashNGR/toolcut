@@ -126,7 +126,8 @@ export function media(mode, fields, preview, button) {
     base = document.createElement("canvas"),
     g = base.getContext("2d"),
     original = document.createElement("canvas");
-  let box,
+  let background,
+    box,
     drag,
     point = [40, 60],
     ready = sig;
@@ -140,6 +141,9 @@ export function media(mode, fields, preview, button) {
         "Restore",
       ]) +
       field("Watermark", "water6", "") +
+      choice("Background", "bgMode7", ["Transparent", "Solid", "Photo"]) +
+      field("Background color", "bgColor7", "#dfe8ff", "color") +
+      '<label>Replacement photo<input type="file" id="bgFile7" accept="image/*"></label>' +
       ["Brightness", "Contrast", "Saturation"]
         .map(
           (s, i) =>
@@ -151,6 +155,17 @@ export function media(mode, fields, preview, button) {
         )
         .join("");
     fields.oninput = () => paint();
+    $("#bgFile7").onchange = async (e) => {
+      try {
+        const image = await createImageBitmap(e.target.files[0]);
+        background?.close();
+        background = image;
+        $("#bgMode7").value = "Photo";
+        paint();
+      } catch {
+        show("Choose a valid background photo.");
+      }
+    };
     fields.querySelector("input").onchange = async (e) => {
       try {
         const im = await createImageBitmap(e.target.files[0]);
@@ -185,6 +200,23 @@ export function media(mode, fields, preview, button) {
   function paint(exporting = false) {
     if (!ready || sig) return;
     ctx.clearRect(0, 0, c.width, c.height);
+    if (val("bgMode7") === "Solid") {
+      ctx.fillStyle = val("bgColor7");
+      ctx.fillRect(0, 0, c.width, c.height);
+    }
+    if (val("bgMode7") === "Photo" && background) {
+      const k = Math.max(
+        c.width / background.width,
+        c.height / background.height,
+      );
+      ctx.drawImage(
+        background,
+        (c.width - background.width * k) / 2,
+        (c.height - background.height * k) / 2,
+        background.width * k,
+        background.height * k,
+      );
+    }
     ctx.save();
     ctx.filter =
       "brightness(" +

@@ -103,6 +103,7 @@ async function boot(register) {
     save("achievements", active);
 
   startWorkspace();
+  if (window === window.parent) shell7();
   localize6();
   document.body.classList.toggle("compact5", read("compact5", false));
   $("#finder kbd").textContent = "Ctrl " + read("shortcut", "k").toUpperCase();
@@ -589,7 +590,9 @@ function render() {
         .filter(Boolean),
       "clock",
     );
+  customizeHome7();
 }
+
 search.oninput = (event) => {
   clearTimeout(searchTimer);
   if (event.isComposing) return;

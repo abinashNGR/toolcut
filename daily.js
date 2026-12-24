@@ -114,6 +114,23 @@ export function register(add, games) {
         $("textarea").value = defaults;
         if (invoice || name === "Resume Builder") {
           const update = guarded(() => fn(rows()));
+          if (!invoice) {
+            const add = document.createElement("button");
+            add.textContent = "Add section";
+            add.onclick = () => {
+              const box = $("textarea");
+              box.value += "\nNew section | Add details";
+              box.focus();
+              box.setSelectionRange(box.value.length - 25, box.value.length);
+              update();
+            };
+            $("#work .row").append(add);
+            $("output").classList.add("resume7");
+            const sync = () =>
+              ($("output").dataset.template = val("template5"));
+            $("#template5").onchange = sync;
+            sync();
+          }
           $("#work").addEventListener("input", update);
           update();
         }

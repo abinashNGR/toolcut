@@ -1091,3 +1091,223 @@ body.compact5.list .grid .card {
     contain-intrinsic-block-size: 62px;
   }
 }
+.dock7 {
+  position: fixed;
+  bottom: 26px;
+  right: 18px;
+  z-index: 15;
+}
+.dock7 > button {
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  background: #6241df;
+  color: white;
+  box-shadow: 0 4px 15px #3a21954d;
+}
+.dock7 section {
+  position: absolute;
+  right: 0;
+  bottom: 55px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  padding: 18px;
+  background: var(--paper);
+  box-shadow: 0 14px 46px #18204c25;
+  width: 210px;
+}
+.dock7 a,
+.categories7 a {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 6px;
+  font-size: 14px;
+}
+.dock7 a:hover,
+.categories7 a:hover {
+  color: var(--purple);
+}
+#sidebar .pin7,
+.focus7,
+.categories7 button,
+.try7 {
+  background: var(--hero);
+  color: var(--purple);
+  width: auto;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 650;
+  padding: 10px 14px;
+  margin: 4px;
+}
+.focus7 {
+  float: right;
+}
+.categories7,
+#sidebar .pin7,
+.focused .dock7,
+body:has(.solo7) .dock7 {
+  display: none;
+}
+body:has(.solo7) {
+  overflow: hidden;
+}
+body .panel.solo7 {
+  position: fixed;
+  inset: 0;
+  max-width: none;
+  width: 100%;
+  height: 100dvh;
+  margin: 0;
+  overflow: auto;
+  z-index: 100;
+  border-radius: 0;
+  background: var(--paper);
+}
+.solo7 > .all {
+  display: none;
+}
+main > .grid[hidden],
+main > .heading[hidden] {
+  display: none;
+}
+.homeSettings7 {
+  font-size: 14px;
+  cursor: pointer;
+  padding: 8px;
+}
+.homeSettings7[open] {
+  width: 100%;
+  padding: 18px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.homeSettings7 label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 12px 16px 0 0;
+}
+.homeSettings7 input {
+  accent-color: var(--purple);
+}
+.landing .intro {
+  background:
+    radial-gradient(ellipse at 84% 95%, #baf2e3, transparent 42%),
+    linear-gradient(120deg, #eee8ff, #e6f1ff);
+  box-shadow: 0 10px 32px #352d8308;
+}
+.studios6 {
+  padding: 14px 0;
+}
+@media (min-width: 1250px) {
+  #sidebar .pin7 {
+    display: block;
+  }
+  .rail7 {
+    padding-left: 212px;
+  }
+  .rail7 .categories7 {
+    display: block;
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: 212px;
+    background: var(--paper);
+    padding: 18px;
+    overflow: auto;
+    border-right: 1px solid var(--line);
+  }
+}
+@media (max-width: 820px) {
+  .dock7 {
+    bottom: calc(74px + env(safe-area-inset-bottom));
+    right: 10px;
+  }
+  .dock7 > button {
+    width: 38px;
+    height: 38px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dock7 section,
+  .categories7,
+  .homeSettings7[open] {
+    animation: surface-in 0.19s ease-out;
+  }
+  .panel:not(.solo7) {
+    animation: appear 0.18s ease-out;
+  }
+  @view-transition {
+    navigation: auto;
+  }
+  .lab6:empty,
+  main:empty::after {
+    content: "";
+    display: block;
+    height: 160px;
+    background: linear-gradient(105deg, var(--line), var(--paper), var(--line));
+    border-radius: 18px;
+    background-size: 240% 100%;
+    animation: sweep 1.2s infinite;
+  }
+}
+@media print {
+  .dock7,
+  .categories7,
+  .focus7 {
+    display: none !important;
+  }
+}
+#compare7 > div {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  margin: 16px 0;
+  background: white;
+}
+#compare7 img {
+  display: block;
+  width: 100%;
+  max-height: 60vh;
+  object-fit: contain;
+}
+#compare7 img + img {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  background: white;
+}
+#compare7 input {
+  width: 100%;
+}
+.resume7 {
+  background: #fff;
+  color: #242337;
+  padding: 24px;
+  white-space: pre-wrap;
+  border-top: 6px solid currentColor;
+  border-radius: 6px;
+  box-shadow: 0 5px 20px #1f244510;
+  font: 16px/1.55 system-ui;
+}
+.resume7::first-line {
+  font-size: 24px;
+  font-weight: bold;
+}
+.resume7[data-template="Forest"] {
+  color: #09634f;
+}
+.resume7[data-template="Ocean"] {
+  color: #065887;
+}
+.fields7 label {
+  display: block;
+  margin: 10px auto;
+}
+@media (max-width: 550px) {
+  .focus7 {
+    float: none;
+  }
+}

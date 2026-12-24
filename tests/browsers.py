@@ -280,4 +280,19 @@ with sync_playwright() as p:
   t.goto(url+'#games');t.wait_for_selector('.gameHero')
   assert t.locator('.grid article').count()==35
   assert not errors,errors
+  t.goto(url);t.click('.try7');assert 'words' in t.inner_text('.start5 pre')
+  t.click('.homeSettings7 summary')
+  t.get_by_label('Popular tools',exact=True).uncheck();t.reload()
+  assert t.locator('main h2:text-is("Popular tools")').is_hidden()
+  t.click('#menu');t.click('#sidebar .pin7');t.wait_for_selector('.categories7')
+  t.click('.categories7 button');t.click('.dock7 button');assert t.locator('.dock7 section').is_visible()
+  t.goto(url+'tools/design-canvas/');t.select_option('#template7','Poster')
+  t.get_by_text('Add arrow',exact=True).click();assert t.locator('#layers option').count()==4
+  t.get_by_text('Undo',exact=True).click();assert t.locator('#layers option').count()==3
+  t.get_by_text('Redo',exact=True).click();assert t.locator('#layers option').count()==4
+  t.click('.focus7');assert t.locator('.panel.solo7').count()
+  t.click('.focus7')
+  t.goto(url+'tools/resume-builder/');t.get_by_text('Add section',exact=True).click()
+  assert 'NEW SECTION' in t.inner_text('output')
+  assert not errors,errors
   b.close()
