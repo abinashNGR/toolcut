@@ -24,9 +24,9 @@ export function register(add, games) {
       "Select fields, add filters and sort results. Generates a query without connecting to an org.",
       () => {
         const presets = {
-          Opportunity: ["Id", "Name", "StageName", "Amount", "CloseDate"],
+          Opportunity: ["Id", "Name", "StageName", "Amount", "CloseDate", "Account.Name", "Owner.Name"],
           Account: ["Id", "Name", "Industry", "Phone"],
-          Contact: ["Id", "FirstName", "LastName", "Email"],
+          Contact: ["Id", "FirstName", "LastName", "Email", "Account.Name"],
           Case: ["Id", "CaseNumber", "Subject", "Status"],
           Custom: [],
         };

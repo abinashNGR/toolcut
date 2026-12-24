@@ -102,6 +102,33 @@ export function lab(key) {
       field("Bearer token (optional)", "token6", "", "password");
     const headers = field6("Headers (JSON)", "headers6", "{}"),
       body = field6("Request body", "body6");
+    const requests = [];
+    const list = document.createElement("select");
+    list.setAttribute("aria-label","Requests in this session");
+    list.add(new Option("Session requests · cleared on exit",""));
+    fields.append(list);
+    button("Keep request in memory", () => {
+      const url = new URL(val("url6"));
+      checkInput(url.protocol === "https:" && !url.username && !url.password,"Use HTTPS without embedded credentials.");
+      checkInput(requests.length < 20,"Session collection is full.");
+      const method = val("method6");
+      const safe = new Headers(JSON.parse(headers.value));
+      const selected = Object.fromEntries([...safe].filter(([k]) => ["accept","content-type"].includes(k)));
+      requests.push({url:url.href,method,body:body.value,headers:JSON.stringify(selected)});
+      list.add(new Option(requests.length+" · "+method+" "+url.host,requests.length));
+      return "Kept URL, body, Accept and Content-Type in this studio until exit. Credentials must be re-entered.";
+    });
+    list.onchange = () => {
+      const q = requests[Number(list.value)-1];
+      if (!q) return;
+      $("#url6").value=q.url;
+      $("#method6").value=q.method;
+      $("#token6").value="";
+      headers.value=q.headers;
+      body.value=q.body;
+      show("Request restored. Check headers before sending.");
+      list.selectedIndex=0;
+    };
     button("Send request", async () => {
       const url = new URL(val("url6"));
       checkInput(url.protocol === "https:", "Use HTTPS.");
@@ -237,7 +264,40 @@ export function lab(key) {
       mode === "Regex"
         ? field6("Test text", "against6", "Welcome to ToolCut")
         : null;
+    let table = [], history;
+    if (!b) {
+      history = document.createElement("select");
+      history.setAttribute("aria-label","SQL history");
+      history.add(new Option("Recent SQL · this session",""));
+      fields.append(history);
+      history.onchange = () => {
+        if (history.value) a.value=history.value;
+        history.selectedIndex=0;
+        table=[];
+      };
+      a.oninput=()=>table=[];
+      button("Two-table example",()=>{
+        if (!confirm("Replace this script with a JOIN example?")) return;
+        table=[];
+        a.value="CREATE TABLE teams(id INTEGER, name TEXT);\nCREATE TABLE people(name TEXT, team INTEGER);\nINSERT INTO teams VALUES (1,'Design'),(2,'Development');\nINSERT INTO people VALUES ('Ada',2),('Sam',1);\nSELECT p.name, t.name AS team FROM people p JOIN teams t ON p.team=t.id;";
+      });
+      button("Export CSV",()=>{
+        checkInput(table.length,"Run a query with rows first.");
+        const quote=v=>{
+          let s=String(v??"");
+          if(typeof v==="string" && /^\s*[=+@-]/.test(s)) s="'"+s;
+          return '"'+s.replaceAll('"','""')+'"';
+        };
+        downloadBlob(new Blob([table.map(row=>row.map(quote).join(",")).join("\r\n")],{type:"text/csv"}),"results.csv");
+      });
+    }
     function run() {
+      const script=a.value;
+      table=[];
+      if(history && script && history.options[1]?.value!==script){
+        history.add(new Option(script.slice(0,65),script),1);
+        if(history.length>21) history.remove(21);
+      }
       worker?.terminate();
       clearTimeout(timeout);
       worker = new Worker(new URL("./lab-worker.js", import.meta.url));
@@ -255,7 +315,10 @@ export function lab(key) {
         b ? 1500 : 20000,
       );
       active.onerror = () => done("Worker unavailable. Check your connection.");
-      active.onmessage = (e) => done(e.data);
+      active.onmessage = ({data}) => {
+        if(active===worker && script===a.value) table=data.table||[];
+        done(data.text??data);
+      };
       active.postMessage([mode, a.value, b?.value]);
     }
     if (b) {
@@ -267,16 +330,41 @@ export function lab(key) {
     } else
       fields.insertAdjacentHTML(
         "beforeend",
-        "<p>Fresh in-memory SQLite database for every run. First use requires a connection.</p>",
+        "<p>CSV exports the last nonempty result (up to 500 rows). Fresh in-memory SQLite database for every run. First use requires a connection.</p>",
       );
     button("Run", run);
     return;
   }
   const b = field6("Compare with", "against6", a.value);
+  const filter=document.createElement("input");
+  filter.type="search";
+  filter.placeholder="Filter tree · first 500 nodes";
+  filter.setAttribute("aria-label","Filter tree");
+  preview.before(filter);
+  function searchTree(){
+    for(const el of preview.querySelectorAll("details,div"))
+      el.hidden=!el.textContent.toLowerCase().includes(filter.value.toLowerCase());
+  }
+  filter.oninput=searchTree;
   function format() {
     preview.replaceChildren();
     if (mode === "XML") {
       const root = xml(a.value);
+      let remaining=500;
+      function branch(el,parent){
+        if(--remaining<0) return;
+        const d=document.createElement("details"), label=document.createElement("summary");
+        label.textContent=el.nodeName+" "+[...el.attributes].map(a=>a.name+"="+a.value).join(" ");
+        d.open=true;
+        d.append(label);
+        parent.append(d);
+        for(const child of el.childNodes){
+          if(remaining<=0) break;
+          if(child.nodeType===1) branch(child,d);
+          else if(child.nodeValue?.trim()) d.append(document.createTextNode(child.nodeValue));
+        }
+      }
+      branch(root,preview);
       function pretty(el, n = 0) {
         if (
           !el.children.length ||
@@ -294,12 +382,13 @@ export function lab(key) {
         }
         el.append("\n" + "  ".repeat(n));
       }
+      searchTree();
       pretty(root);
       return new XMLSerializer().serializeToString(root);
     }
     const data = JSON.parse(a.value);
     let budget = 500;
-    function tree(node, k, v) {
+    function tree(node, k, v, parent) {
       if (--budget < 0) return;
       if (v && typeof v === "object") {
         const d = document.createElement("details"),
@@ -310,15 +399,31 @@ export function lab(key) {
         node.append(d);
         for (const [key, val] of Object.entries(v)) {
           if (budget <= 0) break;
-          tree(d, key, val);
+          tree(d, key, val, v);
         }
       } else {
         const row = document.createElement("div");
         row.textContent = k + " = " + JSON.stringify(v);
+        if(parent){
+          const edit=document.createElement("button");
+          edit.textContent="Edit";
+          edit.onclick=()=>{
+            const next=prompt("JSON value for "+k,JSON.stringify(v));
+            if(next===null) return;
+            try{
+              parent[k]=JSON.parse(next);
+              a.value=JSON.stringify(data,null,2);
+              format();
+              show("Updated "+k);
+            }catch(e){show(e.message)}
+          };
+          row.append(edit);
+        }
         node.append(row);
       }
     }
     tree(preview, "Root", data);
+    searchTree();
     return JSON.stringify(data, null, 2);
   }
   button("Validate and format", () => {

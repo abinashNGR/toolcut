@@ -10,6 +10,11 @@ export function mountCode(initial, apex = false) {
       area +
       '<div class="editorBar" id="completions"></div><pre aria-label="Highlighted code"></pre></div>',
     {
+      "Format JSON": guarded(() => {
+        box.value = JSON.stringify(JSON.parse(box.value), null, 2);
+        paint();
+        return "Formatted JSON";
+      }),
       "Indent selection": () => {
         const a = box.selectionStart,
           b = box.selectionEnd;
@@ -29,6 +34,32 @@ export function mountCode(initial, apex = false) {
   const box = $("textarea"),
     preview = $(".v4 pre"),
     buttons = $("#completions");
+  const docs = [initial], tabs = document.createElement("div");
+  tabs.className = "editorBar";
+  let active = 0;
+  function switchFile(i) {
+    docs[active] = box.value;
+    active = i;
+    box.value = docs[i];
+    paint();
+    tabs.replaceChildren();
+    docs.forEach((_, index) => {
+      const tab = document.createElement("button");
+      tab.textContent = "File " + (index + 1);
+      tab.setAttribute("aria-pressed", index === active);
+      tab.onclick = () => switchFile(index);
+      tabs.append(tab);
+    });
+    const plus = document.createElement("button");
+    plus.textContent = "New file";
+    plus.disabled = docs.length >= 8;
+    plus.onclick = () => switchFile(docs.push("") - 1);
+    tabs.append(plus);
+    box.focus({preventScroll:true});
+  }
+  box.before(tabs);
+  box.value = initial;
+  switchFile(0);
   box.spellcheck = false;
   box.value = initial;
   function paint() {

@@ -223,8 +223,9 @@ function registerUtilities() {
     "Regex Tester",
     "Find matches with JavaScript patterns",
     () => {
-      let worker, timer, url;
+      let worker, timer, url, debounce;
       cleanup = () => {
+        clearTimeout(debounce);
         worker?.terminate();
         clearTimeout(timer);
         if (url) URL.revokeObjectURL(url);
@@ -241,7 +242,7 @@ function registerUtilities() {
                 [
                   `onmessage=({data:[pattern,flags,text]})=>{
  try{const r=new RegExp(pattern,flags);let results=[];
- for(const m of r.global?text.matchAll(r):[r.exec(text)]){if(!m)break;results.push(m.index+' → '+JSON.stringify(m[0].slice(0,500)));if(results.length>=500)break}
+ for(const m of r.global?text.matchAll(r):[r.exec(text)]){if(!m)break;results.push(m.index+' → '+JSON.stringify(m[0].slice(0,500)));m.slice(1,21).forEach((v,i)=>results.push('Group '+(i+1)+' = '+(v?.slice(0,200)??'unmatched')));if(results.length>=500)break}
  postMessage(results.join('\\n')||'No matches')}catch(e){postMessage(e.message)}}`,
                 ],
                 { type: "text/javascript" },
@@ -260,6 +261,10 @@ function registerUtilities() {
           },
         },
       );
+      $("#work").addEventListener("input",()=>{
+        cleanup();
+        debounce=setTimeout(()=>$("#work .action")?.click(),300);
+      });
     },
   );
   add("Productivity", "Notes", "Autosaved on this browser", () => {

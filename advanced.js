@@ -555,10 +555,20 @@ function extraTools() {
     "Salesforce",
     "Apex Log Viewer",
     "Filter a debug log down to user messages and exceptions.",
-    (s) =>
-      lines(s)
-        .filter((x) => /\|(USER_DEBUG|EXCEPTION_THROWN|FATAL_ERROR)\|/.test(x))
-        .join("\n") || "No matching events.",
+    (s) => {
+      const log = lines(s), limits = [], events = [], messages = [];
+      let failures = 0;
+      for (const line of log) {
+        const m = line.match(/^\s*([^:|]+):\s*(\d+)\s+out of\s+(\d+)/i);
+        if (m && Number(m[3])) limits.push(m[1]+" · "+m[2]+"/"+m[3]+" ("+Math.round(100*m[2]/m[3])+"%)");
+        if (/\|(EXCEPTION_THROWN|FATAL_ERROR)\|/.test(line)) failures++;
+        if (/\|(USER_DEBUG|EXCEPTION_THROWN|FATAL_ERROR)\|/.test(line)) messages.push(line);
+        if (/\|(METHOD_ENTRY|METHOD_EXIT|SOQL_EXECUTE_BEGIN|SOQL_EXECUTE_END|DML_BEGIN|DML_END)\|/.test(line)) events.push(line);
+      }
+      return ["Exception events · "+failures,...messages,
+        limits.length?"Governor usage":"",...limits,
+        events.length?"Execution timeline":"",...events].filter(Boolean).join("\n");
+    },
   );
   transform(
     "Salesforce",
