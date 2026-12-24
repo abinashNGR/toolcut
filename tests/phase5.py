@@ -80,5 +80,11 @@ with sync_playwright() as p:
  t.goto(url+'#studio/JSON')
  t.wait_for_selector('#source6')
  assert t.locator('#preview6 details').count()
+ t.goto(url+'#studio/XML');t.wait_for_selector('#preview6 details details')
+ t.goto(url+'#studio/Image');t.wait_for_selector('#inputs6 input[type=file]')
+ visit('connect-four','games');t.select_option('#rival8',index=2)
+ t.locator('.connect button').first.click()
+ t.reload();t.wait_for_selector('.connect button[style]')
+ assert t.locator('.connect button[style]').count()==2
  t.context.set_offline(False)
  print('Phase 5 interactions and offline checks',errors);assert not errors,errors

@@ -893,7 +893,11 @@ function shell7() {
     '<button aria-label="Quick access" aria-expanded="false">' +
     icon("bolt") +
     '</button><section hidden><strong>Quick access</strong><a href="#workspace">Workspace</a><a href="#dashboard">Dashboard</a><a href="#studio/Image">Photo studio</a><a href="tools/pdf-desk/">PDF Desk</a><a href="#favorites">Saved tools</a></section>';
-  document.body.append(dock);
+  const mobile = document.createElement("div");
+  mobile.className = "mobile8";
+  mobile.innerHTML = '<a href="#tools">'+icon("grid")+'Tools</a><a href="#games">'+icon("games")+'Games</a><a href="#favorites">'+icon("bookmark")+'Saved</a><button>'+icon("search")+'Find</button>';
+  mobile.querySelector("button").onclick = launch8;
+  document.body.append(mobile,dock);
   const toggle = dock.firstChild,
     links = dock.lastChild;
   function reveal(on) {

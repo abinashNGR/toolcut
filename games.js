@@ -285,9 +285,11 @@ export function register(add, games) {
       boost = 0,
       particles = [];
     const walls = new Set();
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const light = navigator.deviceMemory <= 2 || navigator.hardwareConcurrency <= 2;
     function burst(x, y) {
-      if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
-        for (let i = 0; i < 9; i++)
+      if (!reduced.matches)
+        for (let i = 0; i < (light ? 3 : 9); i++)
           particles.push([
             x,
             y,
@@ -320,6 +322,10 @@ export function register(add, games) {
     const best = document.createElement("small");
     best.textContent =
       "Personal best · " + (read("achievements", {})[name] || 0);
+    const rank = value => value >= (snake ? 15 : 80) ? "Gold" :
+      value >= (snake ? 8 : 40) ? "Silver" : value >= (snake ? 3 : 10) ? "Bronze" : "";
+    const medal = rank(read("achievements", {})[name] || 0);
+    if (medal) best.textContent += " · " + medal;
     canvas.before(best);
     let startTouch,
       previous = [],
@@ -419,7 +425,7 @@ export function register(add, games) {
       if (score > (scores[name] || 0)) {
         scores[name] = score;
         save("achievements", scores);
-        best.textContent = "New best · " + score;
+        best.textContent = "New best · " + score + (rank(score) ? " · "+rank(score) : "");
       }
       show(message + " · Score " + score);
     }
@@ -511,9 +517,20 @@ export function register(add, games) {
       ctx.fillStyle = color;
       ctx.fillRect(...args);
     }
+    const background = document.createElement("canvas");
+    background.width = background.height = 400;
+    const layer = background.getContext("2d");
+    const wash = layer.createLinearGradient(0, 0, 380, 400);
+    wash.addColorStop(0, "#25234b");
+    wash.addColorStop(1, "#11142a");
+    layer.fillStyle = wash;
+    layer.fillRect(0,0,400,400);
+    layer.fillStyle = "#ffffff20";
+    for(let i=10;i<400;i+=20)
+      for(let j=10;j<400;j+=20) layer.fillRect(i,j,2,2);
     function draw(alpha = 1) {
       const mix = (a, b) => a + (b - a) * alpha;
-      rect("#1b1937", 0, 0, 400, 400);
+      ctx.drawImage(background, 0, 0);
       if (snake) {
         body.forEach(([a, b], i) =>
           rect(
@@ -554,7 +571,7 @@ export function register(add, games) {
         ctx.fill();
       }
       const now = playClock.now();
-      particles = particles.filter(([x, y, u, v, t]) => {
+      if (particles.length) particles = particles.filter(([x, y, u, v, t]) => {
         const age = (now - t) / 12;
         if (age > 24) return false;
         rect("#ffcf67", x + age * u, y + age * v, 3, 3);
@@ -567,6 +584,7 @@ export function register(add, games) {
         (boost ? (snake ? " · Slow motion" : " · Shield") : "");
       if (!done && $("output").textContent !== status) show(status);
     }
+    let lastDraw = -Infinity;
     function loop(now) {
       const ms =
         (snake ? (boost ? 190 : 135) : 1000 / 60) *
@@ -577,7 +595,10 @@ export function register(add, games) {
         tick();
         last += ms;
       }
-      draw(running ? (now - last) / ms : 1);
+      if (!running || !light || now - lastDraw >= 32) {
+        draw(running ? (now - last) / ms : 1);
+        lastDraw = now;
+      }
       if (running) frame = playClock.frame(loop);
     }
     draw();

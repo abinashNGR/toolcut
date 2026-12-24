@@ -1364,3 +1364,30 @@ body.roomy8 .grid .card small { line-height: 1.65; }
   .picker8[open] { animation: appear8 140ms ease-out; }
   @keyframes appear8 { from { opacity: 0; transform: translateY(8px); } }
 }
+.mobile8 { display: none; }
+@media screen and (max-width: 580px) {
+  body:not(.embedded):not(.inBench):not(:has(.panel)) .mobile8 {
+    position: fixed;
+    z-index: 14;
+    bottom: 0;
+    inset-inline: 0;
+    padding: 5px 66px calc(5px + env(safe-area-inset-bottom)) 6px;
+    display: grid;
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    border-top: 1px solid var(--line);
+    background: var(--paper);
+  }
+  body:has(.mobile8):not(:has(.panel)) { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+  .mobile8 :is(button,a) {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 4px;
+    font-size: 12px;
+    height: 52px;
+    background: transparent;
+    color: var(--ink);
+    padding: 0;
+  }
+  .mobile8 svg { height: 20px; width: 20px; color: var(--purple); }
+}

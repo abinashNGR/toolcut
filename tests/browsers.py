@@ -314,11 +314,27 @@ with sync_playwright() as p:
   assert t.input_value('#work textarea')=='let x = 1'
   t.goto(url+'#studio/JSON');t.fill('[aria-label="Filter tree"]','Ada')
   assert 'Ada' in t.inner_text('#preview6')
-  t.once('dialog',lambda d:d.accept('"Grace"'))
   t.locator('#preview6 button:visible').first.click()
+  t.get_by_label('JSON value for name').fill('"Grace"')
+  t.get_by_text('Apply value',exact=True).click()
   assert 'Grace' in t.input_value('#source6')
   t.goto(url+'#studio/XML');t.wait_for_selector('#preview6 details details')
-  t.goto(url+'#studio/Regex');t.fill('#source6','(Tool)(Cut)')
+  t.goto(url+'#studio/Regex');t.wait_for_selector('#against6');t.fill('#source6','(Tool)(Cut)')
   t.wait_for_function("document.querySelector('.lab6 output').textContent.includes('Group 2 = Cut')")
+  assert not errors,errors
+  t.goto(url+'#dashboard');t.get_by_text('Spacious layout',exact=True).click()
+  t.goto(url+'#tools/Developer');t.wait_for_selector('.sort7')
+  t.set_viewport_size({'width':390,'height':844})
+  t.click('#view');t.evaluate("window.scrollTo(0,0)")
+  first_card=t.locator('article').first
+  list_image=Image.open(io.BytesIO(first_card.screenshot(animations='disabled'))).convert('RGB')
+  t.click('#tiles7');t.click('#view')
+  after=Image.open(io.BytesIO(first_card.screenshot(animations='disabled'))).convert('RGB')
+  assert list_image.size==after.size
+  delta=ImageChops.difference(list_image,after).convert('L')
+  assert sum(delta.histogram()[40:])<after.width*after.height*.03
+  t.click('.mobile8 button');t.wait_for_selector('.picker8[open]')
+  t.keyboard.press('Escape')
+  assert not t.evaluate("document.documentElement.scrollWidth>innerWidth")
   assert not errors,errors
   b.close()

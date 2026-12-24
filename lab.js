@@ -412,15 +412,36 @@ export function lab(key) {
         if(parent){
           const edit=document.createElement("button");
           edit.textContent="Edit";
-          edit.onclick=()=>{
-            const next=prompt("JSON value for "+k,JSON.stringify(v));
-            if(next===null) return;
-            try{
-              parent[k]=JSON.parse(next);
-              a.value=JSON.stringify(data,null,2);
-              format();
-              show("Updated "+k);
-            }catch(e){show(e.message)}
+          edit.onclick = () => {
+            const value = document.createElement("input");
+            value.setAttribute("aria-label","JSON value for "+k);
+            value.value = JSON.stringify(v);
+            const apply = document.createElement("button");
+            apply.textContent = "Apply value";
+            apply.onclick = () => {
+              try {
+                parent[k] = JSON.parse(value.value);
+                a.value = JSON.stringify(data,null,2);
+                filter.value = "";
+                format();
+                show("Updated "+k);
+              } catch(e) {
+                show(e.message);
+                value.focus();
+              }
+            };
+            const cancel = document.createElement("button");
+            cancel.textContent = "Cancel";
+            cancel.onclick = () => {
+              row.replaceChildren(k+" = "+JSON.stringify(v),edit);
+              edit.focus();
+            };
+            value.onkeydown = e => {
+              if (e.key === "Enter") apply.click();
+              if (e.key === "Escape") cancel.click();
+            };
+            row.replaceChildren(k+" = ",value,apply,cancel);
+            value.select();
           };
           row.append(edit);
         }

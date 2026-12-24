@@ -112,3 +112,11 @@ The catalog contains 300 tools and 35 games. Tiles and List share a saved prefer
 The audit found a fixed seven-game daily rotation in the home and dashboard paths. Both now use the current challenge pool. On startup, saved pins, recent items, visits, scores and leaderboard entries are checked against the current catalog. Old backups can still restore valid visit counts after games leave the catalog.
 
 The PDF Organizer, PDF Desk and PDF Studio overlap in page operations. JSON Formatter and JSON Studio both reformat JSON. Keep the existing URLs and consider linking related tools directly before consolidating them. Regression checks cover route availability, control labels, selected end-to-end flows and all calculator examples. They cannot establish correctness for every file, calculation or game state.
+
+## Studio and arcade updates
+
+Ctrl+K or Cmd+K opens the site switcher with the default shortcut. In Workspace it opens the tab picker. On mobile, Find is available on catalog pages. On the dashboard, turn both layout buttons off for the standard spacing. Favorites can be ordered by dragging or using the arrow buttons under Reorder favorites.
+
+The API studio keeps up to 20 requests in memory until you leave. Each entry retains the entire URL and body plus Accept and Content-Type. Do not put credentials in URLs or bodies. Authorization headers and the separate bearer field are excluded. SQL history also lasts only for the current studio. Each run starts with a new database. CSV exports the last nonempty result, capped at 500 rows, with a leading apostrophe for formula-like strings. The JSON and XML trees preview the first 500 nodes. JSON edits use JSON syntax, including quotes for strings.
+
+Connect Four saves unfinished rounds locally. Restart clears the current round. Select a computer opponent before the first move. The adaptive option in Snake and Brick Breaker gradually increases speed with score. Bronze, silver and gold start at 3, 8 and 15 fruit or 10, 40 and 80 bricks respectively. Previously cached optional dependencies survive upgrades only when their exact pinned URL remains in use.

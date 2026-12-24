@@ -40,8 +40,9 @@ onmessage = async ({ data: [mode, s, t] }) => {
           table = [stmt.getColumnNames()];
           rows.push(table[0].join(" | "));
         }
-        table.push(stmt.get());
-        rows.push(stmt.get().join(" | "));
+        const row = stmt.get();
+        table.push(row);
+        rows.push(row.join(" | "));
         if (n === 500) {
           rows.push("Showing 500 rows");
           break;

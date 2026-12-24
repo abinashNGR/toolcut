@@ -7,7 +7,18 @@ self.addEventListener('install',e=>e.waitUntil((async()=>{
  await self.skipWaiting()
 })()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
- for(const name of await caches.keys())if(name.startsWith('toolcut-')&&name!==cacheName)await caches.delete(name);
+ const current=await caches.open(cacheName);
+ for(const name of await caches.keys()){
+   if(!name.startsWith('toolcut-')||name===cacheName)continue;
+   const old=await caches.open(name);
+   // Keep previously downloaded libraries only while their exact pinned URLs are still used.
+   await Promise.all([...optional].map(async url=>{
+     const saved=await old.match(url);
+     if(saved?.ok && saved.type==='cors' && !saved.redirected)
+       await current.put(url,saved);
+   })).catch(()=>{});
+   await caches.delete(name);
+ }
  await self.clients.claim()
 })()));
 // Only cache fixed, versioned tool dependencies requested by this app.
@@ -36,8 +47,9 @@ self.addEventListener('fetch',e=>{
  }
  if(req.method!=='GET'||!req.url.startsWith(self.registration.scope))return;
  e.respondWith((async()=>{
- const cache=await caches.open(cacheName);
- const hit=await cache.match(req,{ignoreSearch:true});
+ const cache=await caches.open(cacheName).catch(()=>null);
+ if(!cache)return fetch(req);
+ const hit=await cache.match(req,{ignoreSearch:true}).catch(()=>null);
  if(hit&&req.mode!=='navigate')return hit;
  try{
  const response=await fetch(req);

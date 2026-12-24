@@ -135,13 +135,10 @@ function sortedGrid(title, list, symbol) {
   function sorted() {
     const ordered = list.slice();
     const direction = sort.selectedIndex === 1 ? 1 : -1;
-    if (sort.selectedIndex === 3)
-      ordered.sort(
-        (a, b) =>
-          Number(favorites.includes(slug(b))) -
-          Number(favorites.includes(slug(a))),
-      );
-    else if (sort.selectedIndex)
+    if (sort.selectedIndex === 3) {
+      const saved = new Set(favorites);
+      ordered.sort((a,b) => Number(saved.has(slug(b))) - Number(saved.has(slug(a))));
+    } else if (sort.selectedIndex)
       ordered.sort((a, b) => direction * byTitle.compare(a[0], b[0]));
     return ordered;
   }
@@ -347,6 +344,8 @@ function render() {
     }
     main.innerHTML = `<section class="panel"><a class="all" href="#${games.includes(item) ? "games" : "tools"}">← Back to ${games.includes(item) ? "games" : "tools"}</a><div class="heading"><h1>${icon(item[2])}${item[0]}</h1></div><p>${item[1]}</p><div id="work"></div><output aria-live="polite"></output></section>`;
     if (games.includes(item)) playClock = new PlayClock();
+    if (page === "connect-four")
+      $(".panel p").textContent = "Play locally or face the computer. Your unfinished round resumes on this device.";
     item[4]();
     enhanceWorkspace(item);
     if (games.includes(item)) mountConsole(item);

@@ -55,13 +55,12 @@ export function mountCode(initial, apex = false) {
     plus.disabled = docs.length >= 8;
     plus.onclick = () => switchFile(docs.push("") - 1);
     tabs.append(plus);
-    box.focus({preventScroll:true});
+    if (box.isConnected && document.activeElement?.closest('.editorBar')) box.focus({preventScroll:true});
   }
   box.before(tabs);
   box.value = initial;
   switchFile(0);
   box.spellcheck = false;
-  box.value = initial;
   function paint() {
     const text = box.value.slice(0, 50000);
     preview.replaceChildren();
@@ -100,7 +99,6 @@ export function mountCode(initial, apex = false) {
       }
   }
   box.oninput = box.onclick = paint;
-  paint();
 }
 export function register(add) {
   const editor = (name, desc, fn) => add("Editors", name, desc, fn);
