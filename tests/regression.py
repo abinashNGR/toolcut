@@ -38,6 +38,8 @@ with sync_playwright() as p:
   if links.index(link)%25==0:print(links.index(link),link,flush=True)
   t.goto(url+link)
   assert t.locator('#work').count(), (link,errors)
+  assert t.locator('#work').evaluate("el=>el.childElementCount>0 || !!el.innerText.trim()"),link
+  assert not errors,(link,errors)
   assert t.locator('link[rel=canonical]').get_attribute('href').endswith('/toolcut/'+link)
   assert not t.evaluate('document.documentElement.scrollWidth>innerWidth'),link
   unnamed=t.evaluate("""[...document.querySelectorAll('#work input,#work select,#work textarea,#work button')].filter(el=>el.getClientRects().length&&!el.textContent.trim()&&!el.labels?.length&&!el.getAttribute('aria-label')&&!el.getAttribute('aria-labelledby')&&!el.title).map(el=>el.outerHTML.slice(0,100))""")

@@ -1,4 +1,3 @@
-import { media } from "./media6.js";
 const modes = [
   "JSON",
   "API",
@@ -92,8 +91,14 @@ export function lab(key) {
     clearTimeout(timeout);
     clearTimeout(timer);
   };
-  if (["PDF", "Image", "Signature"].includes(mode))
-    return media(mode, fields, preview, button);
+  if (["PDF", "Image", "Signature"].includes(mode)) {
+    fields.setAttribute("aria-busy", "true");
+    return import("./media6.js").then(({media}) => {
+      if (fields.isConnected) media(mode, fields, preview, button);
+    }).catch(() => {
+      if (fields.isConnected) show("Studio unavailable. Check the connection and reload.");
+    }).finally(() => fields.removeAttribute("aria-busy"));
+  }
   if (mode === "API") {
     fields.innerHTML =
       "<p>Requests go directly to the specified URL. Browser CORS rules apply. Use a test endpoint. Credentials are never saved.</p>" +
@@ -107,17 +112,6 @@ export function lab(key) {
     list.setAttribute("aria-label","Requests in this session");
     list.add(new Option("Session requests · cleared on exit",""));
     fields.append(list);
-    button("Keep request in memory", () => {
-      const url = new URL(val("url6"));
-      checkInput(url.protocol === "https:" && !url.username && !url.password,"Use HTTPS without embedded credentials.");
-      checkInput(requests.length < 20,"Session collection is full.");
-      const method = val("method6");
-      const safe = new Headers(JSON.parse(headers.value));
-      const selected = Object.fromEntries([...safe].filter(([k]) => ["accept","content-type"].includes(k)));
-      requests.push({url:url.href,method,body:body.value,headers:JSON.stringify(selected)});
-      list.add(new Option(requests.length+" · "+method+" "+url.host,requests.length));
-      return "Kept URL, body, Accept and Content-Type in this studio until exit. Credentials must be re-entered.";
-    });
     list.onchange = () => {
       const q = requests[Number(list.value)-1];
       if (!q) return;
@@ -170,6 +164,17 @@ export function lab(key) {
         "\n\n" +
         text.slice(0, 300000)
       );
+    });
+    button("Keep request in memory", () => {
+      const url = new URL(val("url6"));
+      checkInput(url.protocol === "https:" && !url.username && !url.password,"Use HTTPS without embedded credentials.");
+      checkInput(requests.length < 20,"Session collection is full.");
+      const method = val("method6");
+      const safe = new Headers(JSON.parse(headers.value));
+      const selected = Object.fromEntries([...safe].filter(([k]) => ["accept","content-type"].includes(k)));
+      requests.push({url:url.href,method,body:body.value,headers:JSON.stringify(selected)});
+      list.add(new Option(requests.length+" · "+method+" "+url.host,requests.length));
+      return "Kept URL, body, Accept and Content-Type in this studio until exit. Credentials must be re-entered.";
     });
     return;
   }
@@ -332,7 +337,7 @@ export function lab(key) {
         "beforeend",
         "<p>CSV exports the last nonempty result (up to 500 rows). Fresh in-memory SQLite database for every run. First use requires a connection.</p>",
       );
-    button("Run", run);
+    $("#actions6").prepend(button("Run", run));
     return;
   }
   const b = field6("Compare with", "against6", a.value);

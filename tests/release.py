@@ -176,6 +176,9 @@ with sync_playwright() as p:
   t.wait_for_function("document.querySelector('.lab6 output').textContent.includes('ToolCut')",timeout=25000)
   assert not errors,errors
 
+  with t.expect_download() as resultCsv:hit('Export CSV')
+  assert 'ToolCut' in resultCsv.value.path().read_text()
+  assert t.get_by_label('SQL history').locator('option').count()>=2
   visit('image-compressor');upload(im);hit('Compress to JPEG')
   t.wait_for_selector('#compare7 img')
   assert t.evaluate("document.querySelectorAll('#compare7 img').length===2")

@@ -245,6 +245,12 @@ with sync_playwright() as p:
   t.route('https://example.test/demo',lambda route:route.fulfill(status=200,headers={'Access-Control-Allow-Origin':'*'},body='{"ok":true}'))
   t.fill('#url6','https://example.test/demo');t.click('#actions6 button')
   t.wait_for_function("document.querySelector('.lab6 output').textContent.includes('true')")
+  t.fill('#token6','private');t.fill('#headers6','{"Authorization":"private"}')
+  t.get_by_text('Keep request in memory',exact=True).click()
+  t.fill('#url6','https://example.test/other')
+  t.get_by_label('Requests in this session').select_option(index=1)
+  assert t.input_value('#url6')=='https://example.test/demo'
+  assert t.input_value('#token6')=='' and 'private' not in t.input_value('#headers6')
   t.goto(url+'#studio/Salesforce');t.select_option('#kind6','Permission sets')
   t.fill('#source6','<PermissionSet><fieldPermissions><field>A.B</field><editable>false</editable></fieldPermissions></PermissionSet>')
   t.fill('#against6',t.input_value('#source6').replace('false','true'));t.click('#actions6 button')
@@ -294,5 +300,25 @@ with sync_playwright() as p:
   t.click('.focus7')
   t.goto(url+'tools/resume-builder/');t.get_by_text('Add section',exact=True).click()
   assert 'NEW SECTION' in t.inner_text('output')
+  assert not errors,errors
+  t.evaluate("save('shortcut','k');save('favorites',['word-counter','chess'])")
+  t.goto(url+'#favorites');t.reload()
+  t.click('.order8 summary');t.get_by_role('button',name='Move Chess up',exact=True).click()
+  t.reload();assert t.locator('.grid .save').first.get_attribute('data-id')=='chess'
+  t.keyboard.press('Control+k');t.fill('.picker8 input','code editor')
+  t.press('.picker8 input','Enter');t.wait_for_url('**/tools/code-editor/')
+  t.fill('#work textarea','let x = 1')
+  t.get_by_text('New file',exact=True).click()
+  assert not t.input_value('#work textarea')
+  t.get_by_text('File 1',exact=True).click()
+  assert t.input_value('#work textarea')=='let x = 1'
+  t.goto(url+'#studio/JSON');t.fill('[aria-label="Filter tree"]','Ada')
+  assert 'Ada' in t.inner_text('#preview6')
+  t.once('dialog',lambda d:d.accept('"Grace"'))
+  t.locator('#preview6 button:visible').first.click()
+  assert 'Grace' in t.input_value('#source6')
+  t.goto(url+'#studio/XML');t.wait_for_selector('#preview6 details details')
+  t.goto(url+'#studio/Regex');t.fill('#source6','(Tool)(Cut)')
+  t.wait_for_function("document.querySelector('.lab6 output').textContent.includes('Group 2 = Cut')")
   assert not errors,errors
   b.close()

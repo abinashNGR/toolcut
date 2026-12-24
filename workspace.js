@@ -653,8 +653,19 @@ function arrange5() {
     '<h2>My shortcuts</h2><p>Drag to reorder or use the arrow buttons. Pin more from any tool or game.</p><div></div><button id="density5">Compact layout</button>';
   main.prepend(deck);
   settings6(deck);
-  const density = $("#density5");
+  const density = $("#density5"), space = document.createElement("button");
+  space.textContent = "Spacious layout";
+  density.after(space);
+  function setSize(name) {
+    for (const key of ["compact5", "roomy8"]) {
+      document.body.classList.toggle(key, key === name);
+      save(key, key === name);
+    }
+    sync();
+  }
+  space.onclick = () => setSize(document.body.classList.contains("roomy8") ? "" : "roomy8");
   function sync() {
+    space.setAttribute("aria-pressed",document.body.classList.contains("roomy8"));
     density.setAttribute(
       "aria-pressed",
       document.body.classList.contains("compact5"),
@@ -662,8 +673,7 @@ function arrange5() {
   }
   sync();
   density.onclick = () => {
-    save("compact5", document.body.classList.toggle("compact5"));
-    sync();
+    setSize(document.body.classList.contains("compact5") ? "" : "compact5");
   };
   let from;
   const pins = read("pins", []).filter((id) => itemById.has(id));
@@ -1008,4 +1018,94 @@ function customizeHome7() {
     quick.querySelector("textarea").focus({ preventScroll: true });
   };
   main.querySelector(".studios6").append(demo);
+}
+
+function launch8() {
+  const box = document.createElement("dialog");
+  box.className = "picker8";
+  box.setAttribute("aria-label", "Quick switcher");
+  box.innerHTML = '<div><input type="search" aria-label="Find a tool, game or page" placeholder="Find a tool, game or page…" autofocus><button>Close</button></div><section></section>';
+  const field = box.querySelector("input"), list = box.lastChild;
+  const options = [
+    ["Workspace", "#workspace"], ["Dashboard", "#dashboard"],
+    ["Favorites", "#favorites"], ["All games", "#games"],
+    ...[...new Set([...favorites,...recent,...itemById.keys()])].map(id => {
+      const item = itemById.get(id);
+      return [item[0],hrefFor(item),categoryFor(item)];
+    })
+  ];
+  function suggest() {
+    const q = field.value.trim().toLowerCase();
+    list.replaceChildren();
+    const matches = options.filter(([name,,group]) =>
+      (name+" "+(group || "")).toLowerCase().includes(q));
+    matches.sort(([a],[b]) => Number(b.toLowerCase().startsWith(q))-Number(a.toLowerCase().startsWith(q)));
+    for (const [name,path,group] of matches.slice(0,12)) {
+      const link = document.createElement("a");
+      link.href = path;
+      link.textContent = name;
+      const meta = document.createElement("small");
+      meta.textContent = group || "Navigate";
+      link.append(meta);
+      link.onclick = () => box.close();
+      list.append(link);
+    }
+    if (!matches.length) list.textContent = "No matches. Try a shorter name.";
+  }
+  box.querySelector("button").onclick = () => box.close();
+  field.oninput = suggest;
+  box.onkeydown = e => {
+    if (e.isComposing) return;
+    if (e.key === "Enter" && e.target === field) list.firstChild?.click?.();
+    if (!["ArrowDown","ArrowUp"].includes(e.key)) return;
+    e.preventDefault();
+    const rows = [field,...list.children];
+    rows[(rows.indexOf(e.target)+(e.key==="ArrowUp"?-1:1)+rows.length)%rows.length].focus();
+  };
+  box.onclose = () => box.remove();
+  document.body.append(box);
+  suggest();
+  box.showModal();
+}
+
+function arrangeFavorites8() {
+  if (favorites.length < 2) return;
+  let source;
+  const grid = main.querySelector(".grid");
+  const controls = document.createElement("details");
+  controls.className = "order8";
+  controls.innerHTML = "<summary>Reorder favorites</summary>";
+  grid.before(controls);
+  function move(i,j) {
+    if (!Number.isInteger(i) || i===j || j<0 || j>=favorites.length) return;
+    favorites.splice(j,0,...favorites.splice(i,1));
+    save("favorites",favorites);
+    render();
+    const next = main.querySelector(".order8");
+    next.open = true;
+    next.querySelectorAll("div")[j].focus();
+  }
+  favorites.forEach((id,i) => {
+    const row = document.createElement("div");
+    const name = itemById.get(id)[0];
+    row.draggable = true;
+    row.tabIndex = -1;
+    row.textContent = "⠿  "+name;
+    row.ondragstart = e => {
+      source = i;
+      e.dataTransfer.setData("text/plain",name);
+    };
+    row.ondragend = () => source = undefined;
+    row.ondragover = e => e.preventDefault();
+    row.ondrop = e => { e.preventDefault(); move(source,i); };
+    for (const dir of [-1,1]) {
+      const btn = document.createElement("button");
+      btn.textContent = dir<0 ? "↑" : "↓";
+      btn.setAttribute("aria-label","Move "+name+(dir<0?" up":" down"));
+      btn.disabled = !favorites[i+dir];
+      btn.onclick = () => move(i,i+dir);
+      row.append(btn);
+    }
+    controls.append(row);
+  });
 }

@@ -106,6 +106,7 @@ async function boot(register) {
   if (window === window.parent) shell7();
   localize6();
   document.body.classList.toggle("compact5", read("compact5", false));
+  document.body.classList.toggle("roomy8", read("roomy8", false) && !read("compact5", false));
   $("#finder kbd").textContent = "Ctrl " + read("shortcut", "k").toUpperCase();
   render();
   if (location.search === "?focus=search") search.focus();
@@ -471,7 +472,7 @@ function render() {
   if (page === "dashboard") {
     cards(
       "Favorites",
-      items.filter((x) => favorites.includes(slug(x))),
+      favorites.map(id => itemById.get(id)).filter(Boolean),
       "bookmark",
     );
     if (recent.length)
@@ -503,12 +504,14 @@ function render() {
     backupPanel();
     return;
   }
-  if (page === "favorites")
-    return cards(
+  if (page === "favorites") {
+    cards(
       "Favorites",
-      items.filter((x) => favorites.includes(slug(x))),
+      favorites.map(id => itemById.get(id)).filter(Boolean),
       "bookmark",
     );
+    return arrangeFavorites8();
+  }
   main.insertAdjacentHTML(
     "beforeend",
     '<section class="studios6"><strong>Studios</strong><a href="#studio/JSON">Developer</a><a href="#studio/Salesforce">Salesforce</a><a href="#studio/PDF">PDF pages</a><a href="#studio/Image">Photo</a><a href="#studio/Signature">Signature</a></section>',
@@ -617,6 +620,10 @@ document.addEventListener("keydown", (e) => {
     e.key.toLowerCase() === read("shortcut", "k")
   ) {
     e.preventDefault();
+    if (e.key.toLowerCase() === "k" && window === window.parent) {
+      if (!$("dialog[open]")) launch8();
+      return;
+    }
     if ($("#hero").hidden) {
       if (document.body.dataset.page) {
         location.href = "./?focus=search";
