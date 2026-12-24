@@ -104,5 +104,36 @@ with sync_playwright() as p:
   t.reload();assert t.locator('.questPanel progress').evaluate('e=>e.value')==1,game
  visit('text-compare');t.fill('#work textarea:first-child','A');t.fill('#other','B');hit('Compare')
  assert t.locator('.diff9 .different').count()==2 and 'Line 1' in out()
- print('Game and persistence checks passed' ,errors)
+ for tool,sample,needle in [
+  ('list-joiner','a\nb','a, b'),('html-entities','<a>','&lt;a&gt;'),
+  ('duplicate-line-remover','hello\nhello','hello'),
+  ('line-sorter','b\na','a\nb'),('text-reverser','ab','ba'),
+  ('whitespace-cleaner',' a    b ','a b'),('reading-time','one two','seconds'),
+  ('word-frequency','hello HELLO','hello × 2'),('palindrome-checker','Level','Palindrome'),
+  ('line-numberer','ab','1. ab'),('initials-maker','John Doe','JD'),
+  ('json-string-escaper','ab','"ab"'),('json-key-sorter','{"z":1,"a":2}','"a": 2'),
+  ('json-lines-converter','[1,2]','1\n2'),('query-string-parser','?key=ABC','ABC'),
+  ('json-pointer',None,'Ada'),('environment-to-json',None,'8000'),('sql-list-builder',None,'Alice'),
+  ('url-batch-inspector',None,'example.org'),('soql-to-apex',None,'List<Account>'),
+  ('anonymous-apex-builder',None,'Database.rollback'),('object-id-lookup',None,'Account'),
+  ('apex-test-class-builder',None,'Calculator'),('trigger-framework',None,'Account'),
+  ('lwc-record-form',None,'lightning-record'),('apex-http-integration',None,'callout:Loan_API'),
+  ('formula-validator',None,'structure passed'),('soql-playground',None,'Lotus'),
+  ('apex-loop-practice',None,'Integer total'),('hourly-rate',None,'708.33'),
+  ('final-exam-target',None,'86'),('apex-formatter','class Demo { }','Demo'),
+  ('id-prefix-finder','001A000010khO8J','Account'),
+  ('debug-log-analyzer','12:00|USER_DEBUG|[1]|DEBUG|Sample','USER_DEBUG')]:
+  visit(tool)
+  if sample is not None:t.locator('#work textarea').first.fill(sample)
+  t.locator('#work .action').first.click()
+  assert needle in out(),(tool,out())
+ visit('find-and-replace');t.fill('#work textarea','aba');t.fill('#find','a');t.fill('#replace','x')
+ hit('Replace');assert out()=='xbx'
+ visit('stopwatch');hit('Lap');assert t.locator('#work li').count()==1
+ visit('to-do-list');t.fill('#task','Audit');t.press('#task','Enter');t.reload()
+ assert 'Audit' in t.inner_text('#tasks')
+ for tool in ['pomodoro','countdown']:
+  visit(tool);t.locator('#work .action').first.click();assert ':' in out()
+ visit('timestamp-converter');t.fill('#unix','0');hit('To local time');assert t.input_value('#local')
+ print('Game and persistence checks passed'  ,errors)
  assert not errors,errors

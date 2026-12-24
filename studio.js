@@ -207,7 +207,7 @@ export function register(add) {
         });
         if (ext !== "xlsx") return;
         const view = document.createElement("details");
-        view.innerHTML = '<summary>Explore a workbook</summary><p>Select one file above. Sheets use internal XML names. Formula results are cached, not recalculated.</p><button>List sheets</button><label>Worksheet<select></select></label>'+field("Find cells","find9")+choice("Order","by9",["File order","Value ascending","Value descending"])+'<pre></pre>';
+        view.innerHTML = '<summary>Explore a workbook</summary><p>Select one file above. Sheets use internal XML names. Formula results are cached, not recalculated.</p><button>List sheets</button><label>Worksheet<select aria-label="Worksheet"></select></label>'+field("Find cells","find9")+choice("Order","by9",["File order","Value ascending","Value descending"])+'<pre></pre>';
         $("#work").append(view);
         const list = view.querySelector("select"), preview = view.querySelector("pre");
         let data=[], revision=0;

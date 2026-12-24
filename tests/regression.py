@@ -48,6 +48,15 @@ with sync_playwright() as p:
   assert not t.evaluate('document.documentElement.scrollWidth>innerWidth'),link
   unnamed=t.evaluate("""[...document.querySelectorAll('#work input,#work select,#work textarea,#work button')].filter(el=>el.getClientRects().length&&!el.textContent.trim()&&!el.labels?.length&&!el.getAttribute('aria-label')&&!el.getAttribute('aria-labelledby')&&!el.title).map(el=>el.outerHTML.slice(0,100))""")
   assert not unnamed,(link,unnamed)
+  # Probe seeded calculators before mutating any defaults. Exercise missing-input validation separately.
+  if t.evaluate("['desk','extras','daily'].includes(itemById.get(document.body.dataset.page)[6])") and t.locator('#work .action').first.count() and t.locator('#work .action').first.inner_text()=='Calculate' and t.locator('#work input[type=number]').count():
+   t.locator('#work .action').first.click()
+   answer=t.inner_text('output')
+   assert any(c.isdigit() for c in answer) and not any(x in answer for x in ['NaN','Infinity','undefined']),(link,answer)
+   first=t.locator('#work input[type=number]').first
+   original=first.input_value();first.fill('');t.locator('#work .action').first.click()
+   assert t.inner_text('output')!=answer,(link,'No validation on empty input')
+   first.fill(original)
   if link.startswith('games/'):
    t.click('#hold5')
    assert t.evaluate("document.querySelector('#work').inert && playClock.paused!==null"),link

@@ -72,6 +72,15 @@ with sync_playwright() as p:
   with zipfile.ZipFile(run('image-workflow',[im,im],'Process')) as z:assert len(z.namelist())==2
   t.select_option('#destination','PDF');hit('Process')
   with fitz.open(stream=download().read_bytes(),filetype='pdf') as d:assert len(d)==2
+  for tool in ['image-converter','image-watermark','flip-image','photo-adjustments','pixel-art-maker','photo-filters','photo-enhancer','meme-generator','screenshot-beautifier']:
+   visit(tool);upload(im);t.locator('#work .action').first.click()
+   with Image.open(download()) as picture:
+    assert picture.width>0 and picture.height>0,tool
+    picture.verify()
+  for tool,entry in [('pdf-to-word','word/document.xml'),('pdf-to-excel','xl/worksheets/sheet1.xml')]:
+   with zipfile.ZipFile(run(tool,pdf,'Convert')) as z:assert entry in z.namelist()
+  assert Image.open(run('pdf-to-jpg',pdf,'Export JPG')).format=='JPEG'
+  with fitz.open(stream=run('pdf-compressor',pdf,'Compress').read_bytes(),filetype='pdf') as compressed:assert len(compressed)==1
   visit('qr-generator');t.fill('textarea','toolcut');t.locator('#work .action').first.click()
   with t.expect_download() as d:t.locator('#result a').first.click()
   qr=tmp/'qr.png';d.value.save_as(qr)
@@ -113,7 +122,7 @@ with sync_playwright() as p:
    z.writestr('xl/worksheets/sheet2.xml','<worksheet><c r="B2"><v>900</v></c></worksheet>')
   upload(a);t.get_by_text('Explore a workbook',exact=True).click();hit('List sheets')
   t.wait_for_selector('#work details pre:not(:empty)')
-  t.get_by_label('Worksheet',exact=True).select_option(index=1)
+  t.get_by_role('combobox',name='Worksheet',exact=True).select_option(index=1,timeout=8000)
   t.wait_for_function("document.querySelector('#work details pre').innerText.includes('900')")
   import io
   alpha=tmp/'alpha.png';Image.new('RGBA',(400,240),(30,60,90,0)).save(alpha)
