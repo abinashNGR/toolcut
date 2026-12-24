@@ -612,27 +612,29 @@ function registerCollection() {
     "World Clock",
     "See the current time across major cities",
     () => {
-      setup("");
-      const paint = () =>
-        show(
-          [
-            "Asia/Kolkata",
-            "Asia/Tokyo",
-            "Asia/Dubai",
-            "Europe/London",
-            "America/New_York",
-            "America/Los_Angeles",
-            "Australia/Sydney",
-          ]
-            .map(
-              (z) =>
-                z.split("/")[1].replaceAll("_", " ") +
-                " · " +
-                new Date().toLocaleString("en-GB", { timeZone: z }),
-            )
-            .join("\n"),
-        );
-      paint();
+      setup(choice("Time display","clock9",["24-hour","12-hour"]));
+      const zones = ["Asia/Kolkata","Asia/Tokyo","Asia/Dubai","Europe/London",
+        "America/New_York","America/Los_Angeles","Australia/Sydney"];
+      const clock = $("#clock9");
+      const out = $("output");
+      // Avoid announcing all seven times to assistive technology every second.
+      out.setAttribute("aria-live","off");
+      let clocks;
+      function paint() {
+        if(document.hidden) return;
+        const now = new Date();
+        show(clocks.map(([city,fmt])=>city+" · "+fmt.format(now)).join("\n"));
+      }
+      clock.onchange = () => {
+        clocks = zones.map(zone=>[
+          zone.split("/")[1].replaceAll("_"," "),
+          new Intl.DateTimeFormat("en-GB",{
+            timeZone:zone,dateStyle:"short",timeStyle:"medium",hour12:clock.selectedIndex===1
+          })
+        ]);
+        paint();
+      };
+      clock.onchange();
       const timer = setInterval(paint, 1000);
       cleanup = () => clearInterval(timer);
     },
