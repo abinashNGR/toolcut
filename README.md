@@ -104,3 +104,11 @@ Chess clocks start after the first move. Hard Snake adds obstacles and every fou
 ### Audit scope
 
 The regression checks cover all routes and labels, the 26 calculator entries with known answers, selected construction estimates, workflow fixtures and game interactions. They also check repeated navigation for orphaned workers and frames. They do not prove numerical accuracy for every possible input, absence of heap leaks, or physical device frame rates. Related tools such as PDF Desk and PDF Studio share a file type but handle different operations. Existing URLs are preserved.
+
+## Catalog audit and layout refresh
+
+The catalog contains 300 tools and 35 games. Tiles and List share a saved preference across categories, search and favorites. Catalog sorting offers default order, ascending and descending names, and favorites first. Search keeps relevance ranking. Compact mode hides descriptions. Long catalogs defer offscreen layout in supporting browsers. Sorting reorders existing elements.
+
+The audit found a fixed seven-game daily rotation in the home and dashboard paths. Both now use the current challenge pool. On startup, saved pins, recent items, visits, scores and leaderboard entries are checked against the current catalog. Old backups can still restore valid visit counts after games leave the catalog.
+
+The PDF Organizer, PDF Desk and PDF Studio overlap in page operations. JSON Formatter and JSON Studio both reformat JSON. Keep the existing URLs and consider linking related tools directly before consolidating them. Regression checks cover route availability, control labels, selected end-to-end flows and all calculator examples. They cannot establish correctness for every file, calculation or game state.

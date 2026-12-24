@@ -267,6 +267,13 @@ with sync_playwright() as p:
     if view=='view':assert t.evaluate("getComputedStyle(document.querySelector('.grid')).gridTemplateColumns.split(' ').length===1")
   t.click('#view');t.reload();t.wait_for_selector('.sort7')
   assert t.input_value('.sort7')=='A to Z' and t.evaluate("document.body.classList.contains('list')")
+  t.goto(url+'#tools');t.wait_for_selector('.longCatalog')
+  last=t.locator('.longCatalog article').last
+  last.scroll_into_view_if_needed()
+  assert last.locator('strong a').is_visible()
+  t.select_option('.sort7','Favorites first')
+  assert t.locator('.longCatalog strong a').first.inner_text()==names[0]
+  t.click('#tiles7');t.click('#theme')
   t.goto(url+'#games');t.wait_for_selector('.gameHero')
   assert t.locator('.grid article').count()==35
   assert not errors,errors

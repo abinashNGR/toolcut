@@ -1069,3 +1069,25 @@ body.compact5.list .grid .card {
     font-size: 17px;
   }
 }
+
+/* Reserve space for offscreen catalog cards. Keep short sections and print fully rendered. */
+@media screen {
+  .longCatalog > .card {
+    content-visibility: auto;
+    contain-intrinsic-block-size: 145px;
+  }
+  .list .longCatalog > .card {
+    contain-intrinsic-block-size: 42px;
+  }
+  .compact5 .longCatalog > .card {
+    contain-intrinsic-block-size: 84px;
+  }
+  .compact5.list .longCatalog > .card {
+    contain-intrinsic-block-size: 42px;
+  }
+}
+@media screen and (max-width: 850px) {
+  .list .longCatalog > .card {
+    contain-intrinsic-block-size: 62px;
+  }
+}

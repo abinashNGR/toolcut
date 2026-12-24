@@ -1,5 +1,6 @@
 // Only ToolCut-owned keys participate in export and restore.
 const knownKeys = [
+  "sort7",
   "appearance",
   "lang6",
   "sizes6",
@@ -97,6 +98,8 @@ function exportBackup() {
   );
 }
 function validSetting(k, v) {
+  if (k === "sort7")
+    return ["Default order", "A to Z", "Z to A", "Favorites first"].includes(v);
   if (k === "appearance")
     return ["Light", "Dark", "AMOLED", "System"].includes(v);
   if (k === "lang6") return ["English", "हिन्दी", "ଓଡ଼ିଆ"].includes(v);

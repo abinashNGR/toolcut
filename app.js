@@ -124,17 +124,14 @@ const cardIcons = [
   [/convert| to |compar|swap|reverse/i, "convert", "#1768cb"],
 ];
 function sortedGrid(title, list, symbol) {
-  const original = list.slice();
-  cards(title, original, symbol);
-  const grid = main.querySelector(".grid"),
-    heading = grid.previousElementSibling;
+  const byTitle = new Intl.Collator("en", { numeric: true });
   const sort = document.createElement("select");
   sort.className = "sort7";
   sort.setAttribute("aria-label", "Sort catalog");
   for (const name of ["Default order", "A to Z", "Z to A", "Favorites first"])
     sort.add(new Option(name, name));
-  function refresh() {
-    const ordered = original.slice();
+  function sorted() {
+    const ordered = list.slice();
     const direction = sort.selectedIndex === 1 ? 1 : -1;
     if (sort.selectedIndex === 3)
       ordered.sort(
@@ -143,17 +140,21 @@ function sortedGrid(title, list, symbol) {
           Number(favorites.includes(slug(a))),
       );
     else if (sort.selectedIndex)
-      ordered.sort(
-        (a, b) => direction * a[0].localeCompare(b[0], "en", { numeric: true }),
-      );
-    grid.innerHTML = ordered.map(cardMarkup).join("");
+      ordered.sort((a, b) => direction * byTitle.compare(a[0], b[0]));
+    return ordered;
   }
+  sort.value = read("sort7", "Default order");
+  if (sort.selectedIndex < 0) sort.selectedIndex = 0;
+  const initial = sorted();
+  cards(title, initial, symbol);
+  const grid = main.querySelector(".grid"),
+    heading = grid.previousElementSibling;
+  if (initial.length >= 50) grid.classList.add("longCatalog");
+  const nodes = new Map(initial.map((item, i) => [item, grid.children[i]]));
   sort.onchange = () => {
     save("sort7", sort.value);
-    refresh();
+    grid.replaceChildren(...sorted().map((item) => nodes.get(item)));
   };
-  sort.value = read("sort7", "Default order");
-  if (sort.selectedIndex > 0) refresh();
   heading.append(sort);
 }
 function cardMarkup(item) {
@@ -199,6 +200,12 @@ main.addEventListener("click", (e) => {
   favorites = favorites.includes(id)
     ? favorites.filter((x) => x !== id)
     : [...favorites, id];
+  const sort = main.querySelector(".sort7");
+  if (sort?.selectedIndex === 3) {
+    const keyboard = btn.matches(":focus-visible");
+    sort.onchange();
+    if (keyboard) btn.focus();
+  }
   softReveal(btn.querySelector("svg"), 0.7);
   if (save("favorites", favorites))
     toast(
