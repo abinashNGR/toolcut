@@ -88,50 +88,87 @@ export function register(add, games) {
     };
   }
   function connect() {
-    let moves = 0,
-      done = false;
-    const grid = Array(42).fill(0);
-    setup('<div class="board connect"></div>', { Restart: render });
-    show("Red to play");
-    const cells = grid.map((_, i) => {
-      const el = document.createElement("button");
-      el.setAttribute("aria-label", "Drop into column " + ((i % 7) + 1));
-      el.onclick = () => {
-        let col = i % 7,
-          row = 5;
-        while (row >= 0 && grid[row * 7 + col]) row--;
-        if (done || row < 0) return;
-        const p = 1 + (moves++ % 2);
-        grid[row * 7 + col] = p;
-        cells[row * 7 + col].style.background = p === 1 ? "#ee3454" : "#ffc930";
-        for (const [dx, dy] of [
-          [1, 0],
-          [0, 1],
-          [1, 1],
-          [1, -1],
-        ]) {
-          let n = 1;
-          for (const dir of [-1, 1]) {
-            let x = col + dx * dir,
-              y = row + dy * dir;
-            while (x >= 0 && x < 7 && grid[y * 7 + x] === p) {
-              n++;
-              x += dx * dir;
-              y += dy * dir;
-            }
-          }
-          if (n >= 4) {
-            done = true;
-            return show((p === 1 ? "Red" : "Yellow") + " wins!");
+    const grid = Array(42).fill(0), moves = [];
+    const order = [3, 2, 4, 1, 5, 0, 6];
+    let done = false;
+    setup(choice("Players", "rival8", ["Two players", "Computer · casual", "Computer · tactical"]) +
+      '<div class="board connect"></div>', {
+      Restart: () => { save("round8", null); render(); },
+    });
+    const rival = $("#rival8");
+    function landing(col) {
+      let i = col + 35;
+      while (i >= 0 && grid[i]) i -= 7;
+      return i;
+    }
+    function line(i, player) {
+      for (const [dx, dy] of [[1,0],[0,1],[1,1],[1,-1]]) {
+        const cells = [i];
+        for (const dir of [-1,1]) {
+          let x = i % 7, at = i;
+          while (true) {
+            x += dx * dir;
+            at += (dx + dy * 7) * dir;
+            if (x < 0 || x > 6 || grid[at] !== player) break;
+            cells.push(at);
           }
         }
-        show(
-          moves === 42 ? "Draw" : p === 1 ? "Yellow to play" : "Red to play",
-        );
-      };
+        if (cells.length >= 4) return cells;
+      }
+    }
+    function choose() {
+      const legal = order.filter(col => landing(col) >= 0);
+      if (rival.selectedIndex === 1) return legal[Math.floor(Math.random()*legal.length)];
+      for (const player of [2,1]) {
+        const win = legal.find(col => line(landing(col),player));
+        if (win !== undefined) return win;
+      }
+      // Avoid supporting a winning reply when there is a safe alternative.
+      return legal.find(col => {
+        const i = landing(col);
+        grid[i] = 2;
+        const threat = i >= 7 && line(i-7,1);
+        grid[i] = 0;
+        return !threat;
+      }) ?? legal[0];
+    }
+    function drop(col, replay = false) {
+      const i = landing(col);
+      if (done || i < 0) return;
+      const player = 1 + moves.length % 2;
+      rival.disabled = true;
+      moves.push(col);
+      grid[i] = player;
+      const cell = cells[i];
+      cell.style.background = player === 1 ? "#ee3454" : "#ffc930";
+      cell.setAttribute("aria-label", (player === 1 ? "Red" : "Yellow") + " in column " + (col+1));
+      if (!replay && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+        cell.animate([{transform:"translateY(-65%)",opacity:0.3},{transform:"none",opacity:1}],{duration:180,easing:"ease-out"});
+      const won = line(i,player);
+      done = !!won || moves.length === 42;
+      if (won) {
+        for (const n of won) cells[n].style.boxShadow = "inset 0 0 0 4px #382080";
+        show((player === 1 ? "Red" : "Yellow") + " wins!");
+      } else show(done ? "Draw" : player === 1 ? "Yellow to play" : "Red to play");
+      if (replay) return;
+      if (!done && player === 1 && rival.selectedIndex) return drop(choose());
+      save("round8", done ? null : {moves, mode:rival.selectedIndex});
+    }
+    const cells = grid.map((_,i) => {
+      const el = document.createElement("button");
+      el.setAttribute("aria-label", "Drop into column " + (i%7+1));
+      el.onclick = () => drop(i%7);
       $(".board").append(el);
       return el;
     });
+    show("Red to play");
+    const saved = read("round8", null);
+    if (Array.isArray(saved?.moves) && saved.moves.length < 42 &&
+        [0,1,2].includes(saved.mode) && (!saved.mode || saved.moves.length%2 === 0) &&
+        saved.moves.every(col => order.includes(col))) {
+      rival.selectedIndex = saved.mode;
+      saved.moves.forEach(col => drop(col,true));
+    }
   }
   function sudoku() {
     const seed =
@@ -233,7 +270,7 @@ export function register(add, games) {
       score = 0;
     const keys = snake ? ["Left", "Up", "Down", "Right"] : ["Left", "Right"];
     setup(
-      choice("Difficulty", "pace", ["Easy", "Medium", "Hard"]) +
+      choice("Difficulty", "pace", ["Easy", "Medium", "Hard", "Adaptive"]) +
         "<p>Use arrow keys or the buttons below. " +
         (snake
           ? "Swipe on the board to turn."
@@ -533,7 +570,7 @@ export function register(add, games) {
     function loop(now) {
       const ms =
         (snake ? (boost ? 190 : 135) : 1000 / 60) *
-        [1.35, 1, 0.75][$("#pace").selectedIndex];
+        [1.35, 1, 0.75, Math.max(0.78, 1.25 - score / (snake ? 30 : 95))][$("#pace").selectedIndex];
       if (now - last > 300) last = now - ms;
       while (running && now - last >= ms) {
         if (boost) boost--;

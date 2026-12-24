@@ -87,5 +87,9 @@ with sync_playwright() as p:
  visit('connect-four','games')
  for i in [0,1,0,1,0,1,0]:t.locator('.connect button').nth(i).click()
  assert 'wins' in out()
+ t.reload();t.select_option("#rival8",index=2);t.locator(".connect button").first.click()
+ assert t.evaluate("read('round8',{}).moves.join()")=="0,3"
+ t.reload();assert t.locator(".connect button[style]").count()==2
+ t.get_by_role("button",name="Restart",exact=True).click()
  print('Game and persistence checks passed',errors)
  assert not errors,errors

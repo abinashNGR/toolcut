@@ -204,6 +204,7 @@ function mountConsole(item) {
   hold.onclick = () => freeze(!work.inert);
   $("#reset5").onclick = () => {
     if (confirm("Restart this game?")) {
+      if (slug(item) === "connect-four") save("round8", null);
       if (slug(item) === "sudoku") save("sudoku6", null);
       if (item[6] === "quests") localStorage.removeItem("quest-" + slug(item));
       render();
