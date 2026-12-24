@@ -2,6 +2,14 @@ const $ = (selector) => document.querySelector(selector);
 const main = $("main"),
   search = $("#search");
 const paths = {
+  database:
+    "M4 6a8 3 0 1 0 16 0a8 3 0 1 0-16 0M4 6v12a8 3 0 0 0 16 0V6M4 12a8 3 0 0 0 16 0",
+  branch:
+    "M6 8v8m12-8v1q0 3-4 3H6M4 5a2 2 0 1 0 4 0a2 2 0 1 0-4 0M4 19a2 2 0 1 0 4 0a2 2 0 1 0-4 0M16 5a2 2 0 1 0 4 0a2 2 0 1 0-4 0",
+  check: "M9 4H5v17h14V4h-4M9 3h6v4H9ZM8 14l3 3 5-6",
+  layers: "M2 7l10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5",
+  pulse: "M2 12h5l3-8 4 16 3-8h5",
+  convert: "M3 7h17l-4-4M21 17H4l4 4",
   moon: "M21 13A9 9 0 1 1 11 3A8 8 0 0 0 21 13Z",
   sun: "M16 12a4 4 0 1 1-8 0a4 4 0 1 1 8 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1",
   search: "M18 10a8 8 0 1 1-16 0a8 8 0 1 1 16 0M16 16l6 6",
@@ -20,6 +28,7 @@ const paths = {
   clock: "M21 12a9 9 0 1 1-18 0a9 9 0 1 1 18 0M12 7v5l4 2",
   type: "M2 19L8 5l6 14M5 14h6M16 11q6-3 6 2v6m0-5q-8-1-6 4q3 3 6-1",
   games: "M8 6h8q4 0 5 8t-5 2H8q-6 6-5-2t5-8M6 11h4m-2-2v4m7-1h.2m2-2h.2",
+  list: "M4 6h1m4 0h11M4 12h1m4 0h11M4 18h1m4 0h11",
   grid: "M3 3h7v7H3ZM14 3h7v7h-7ZM3 14h7v7H3ZM14 14h7v7h-7Z",
   bolt: "M14 2L4 14h7l-1 8 10-12h-8Z",
 };
@@ -78,6 +87,14 @@ async function boot(register) {
   }
   favorites = cleanHistory("favorites", favorites);
   recent = cleanHistory("recent", recent);
+  cleanHistory("pins", read("pins", []));
+  const podium = read("podium", []),
+    remaining = podium.filter(([name]) => games.some((g) => g[0] === name));
+  if (remaining.length !== podium.length) save("podium", remaining);
+  const visits = read("visits", {}),
+    valid = Object.entries(visits).filter(([id]) => itemById.has(id));
+  if (valid.length !== Object.keys(visits).length)
+    save("visits", Object.fromEntries(valid));
   const scores = read("achievements", {});
   const active = Object.fromEntries(
     Object.entries(scores).filter(([name]) => games.some((x) => x[0] === name)),
@@ -97,11 +114,69 @@ function cleanHistory(key, list) {
   if (!Array.isArray(list) || list.length !== next.length) save(key, next);
   return next;
 }
+const cardIcons = [
+  [/soql|sql|database|record|schema/i, "database", "#087fa2"],
+  [/log |debug|performance|timeline/i, "pulse", "#cc4b69"],
+  [/lookup|finder|inspect|search/i, "search", "#7257cd"],
+  [/test |check|review|validat|quiz/i, "check", "#00826b"],
+  [/flow|dependency|trigger|relationship/i, "branch", "#bb650e"],
+  [/deploy|merge|package|layer|batch/i, "layers", "#7657c7"],
+  [/convert| to |compar|swap|reverse/i, "convert", "#1768cb"],
+];
+function sortedGrid(title, list, symbol) {
+  const original = list.slice();
+  cards(title, original, symbol);
+  const grid = main.querySelector(".grid"),
+    heading = grid.previousElementSibling;
+  const sort = document.createElement("select");
+  sort.className = "sort7";
+  sort.setAttribute("aria-label", "Sort catalog");
+  for (const name of ["Default order", "A to Z", "Z to A", "Favorites first"])
+    sort.add(new Option(name, name));
+  function refresh() {
+    const ordered = original.slice();
+    const direction = sort.selectedIndex === 1 ? 1 : -1;
+    if (sort.selectedIndex === 3)
+      ordered.sort(
+        (a, b) =>
+          Number(favorites.includes(slug(b))) -
+          Number(favorites.includes(slug(a))),
+      );
+    else if (sort.selectedIndex)
+      ordered.sort(
+        (a, b) => direction * a[0].localeCompare(b[0], "en", { numeric: true }),
+      );
+    grid.innerHTML = ordered.map(cardMarkup).join("");
+  }
+  sort.onchange = () => {
+    save("sort7", sort.value);
+    refresh();
+  };
+  sort.value = read("sort7", "Default order");
+  if (sort.selectedIndex > 0) refresh();
+  heading.append(sort);
+}
 function cardMarkup(item) {
-  const [name, desc, id, tone] = item,
-    game = games.includes(item);
+  const [name, desc, defaultIcon, defaultTone] = item,
+    [, id, tone] = (item[5] !== "Games" &&
+      cardIcons.find(([pattern]) => pattern.test(name))) || [
+      null,
+      defaultIcon,
+      defaultTone,
+    ],
+    game = games.includes(item),
+    label = game
+      ? localOnly.has(slug(item))
+        ? "2 players"
+        : multiplayer(item)
+          ? "Solo or duo"
+          : item[6] === "quests"
+            ? "Quest"
+            : "Solo"
+      : categoryFor(item);
   return `<article class="card ${game ? "play" : ""}" style="--tone:${tone}">
  ${game ? gameArt(item) : '<div class="icon" style="color:' + tone + '">' + icon(id) + "</div>"}
+ <span class="kind7">${label}</span>
  <strong><a href="${hrefFor(item)}">${name}</a></strong><small>${desc}</small>
  <button class="save" data-id="${slug(item)}" aria-label="Favorite ${name}" aria-pressed="${favorites.includes(slug(item))}">${icon("bookmark")}</button></article>`;
 }
@@ -340,12 +415,14 @@ function render() {
   if (page.split("/")[0] === "tools") {
     browse();
     const list = Object.hasOwn(groups, category) ? groups[category] : tools;
-    return cards(list === tools ? "All Tools" : category, list, "grid");
+    return sortedGrid(list === tools ? "All Tools" : category, list, "grid");
   }
   if (page.split("/")[0] === "games") {
     main.insertAdjacentHTML(
       "beforeend",
-      '<div class="gameHero"><small>TOOLCUT ARCADE · 40 GAMES</small><h1>Ready to play?</h1><p>Try a quick puzzle or pick up a saved quest.</p><a href="games/fraction-trail/">Play Fraction Trail →</a> <a href="#dashboard">My scores</a></div>',
+      '<div class="gameHero"><small>TOOLCUT ARCADE · ' +
+        games.length +
+        ' GAMES</small><h1>Ready to play?</h1><p>Try a quick puzzle or pick up a saved quest.</p><a href="games/fraction-trail/">Play Fraction Trail →</a> <a href="#dashboard">My scores</a></div>',
     );
     const [day, count] = read("arcadeDays", [-1, 0]);
     $(".gameHero p").textContent =
@@ -382,7 +459,7 @@ function render() {
           .join("") +
         "</div>",
     );
-    return cards(selected, [...modes[selected]].reverse(), "games");
+    return sortedGrid(selected, [...modes[selected]].reverse(), "games");
   }
   if (page === "dashboard") {
     cards(
@@ -457,7 +534,7 @@ function render() {
   );
   cards(
     "Play Games",
-    ["chess", "circuit-3d", "maze-escape", "word-search"].map((id) =>
+    ["chess", "circuit-3d", "sudoku", "word-search"].map((id) =>
       itemById.get(id),
     ),
     "games",

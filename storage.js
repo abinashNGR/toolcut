@@ -208,7 +208,22 @@ function validSetting(k, v) {
   return v.every((x) => typeof x === "string");
 }
 function restoreSnapshot(snapshot) {
-  const values = Object.entries(snapshot?.data || {});
+  const values = Object.entries(snapshot?.data || {}).map(([key, value]) => {
+    // Older backups can contain links to retired pages. Keep the remaining data.
+    if (
+      key === "visits" &&
+      value &&
+      typeof value === "object" &&
+      !Array.isArray(value)
+    )
+      return [
+        key,
+        Object.fromEntries(
+          Object.entries(value).filter(([id]) => itemById.has(id)),
+        ),
+      ];
+    return [key, value];
+  });
   if (
     snapshot?.version !== 1 ||
     !values.length ||

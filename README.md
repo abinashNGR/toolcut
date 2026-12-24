@@ -31,7 +31,7 @@ Two-player games share one device. Skyway 3D and Tower Flip 3D project 3D geomet
 
 ## Using ToolCut
 
-The catalog has 300 tools and 40 games. Use the menu to open the dashboard, switch accents or select a category. Preferences, notes, expenses and game records use browser storage on the current device. Local multiplayer shares a screen. Ludo Sprint and Carrom Pocket use simplified rules.
+The catalog has 300 tools and 35 games. Use the menu to open the dashboard, switch accents or select a category. Preferences, notes, expenses and game records use browser storage on the current device. Local multiplayer shares a screen. Ludo Sprint and Carrom Pocket use simplified rules.
 
 The app manifest and service worker support installation in compatible browsers over HTTPS. After initial installation the app shell, local scripts and game engines are cached. Test the offline fallback on a previously unopened route. Refresh after deployment to pick up a new worker.
 
@@ -85,7 +85,7 @@ Workflow Builder saves recipes locally. Review steps before running them. Flatte
 
 ## Release 5
 
-The catalog remains at 300 tools and 40 games. Game callbacks use PlayClock in arena.js. Use its frame, delay, cancel and now methods for gameplay so pausing suspends animation and deadlines together. Escape toggles pause. Hiding the tab pauses play. Per-game Start / Pause buttons still control the underlying simulation. Play streaks use UTC days and follow the activity history preference.
+The catalog now has 300 tools and 35 games. Game callbacks use PlayClock in arena.js. Use its frame, delay, cancel and now methods for gameplay so pausing suspends animation and deadlines together. Escape toggles pause. Hiding the tab pauses play. Per-game Start / Pause buttons still control the underlying simulation. Play streaks use UTC days and follow the activity history preference.
 
 Dashboard widgets and pinned shortcuts support drag ordering and keyboard-accessible arrows. Backup includes workspace collections, workflow recipes and activity preferences. Exported backups can contain personal data. Draft text and file contents are excluded. The homepage reads clipboard text only on request.
 
@@ -95,7 +95,7 @@ Regression checks include all route loads, pause controls, selected gameplay and
 
 ## Release 6
 
-Open #studio/JSON for the developer studios, #studio/Salesforce for the metadata and code helpers, or #studio/PDF, #studio/Image and #studio/Signature for file editing. These share one lazily loaded navigation area and leave all 340 catalog URLs intact. API requests go to the URL you enter and require HTTPS and compatible CORS settings. Use test credentials. SQL runs in a disposable worker using SQLite loaded from a pinned CDN version. Code preview runs in a sandboxed iframe. Only run code you trust. Git history is simulated and Salesforce analysis is heuristic.
+Open #studio/JSON for the developer studios, #studio/Salesforce for the metadata and code helpers, or #studio/PDF, #studio/Image and #studio/Signature for file editing. These share one lazily loaded navigation area and leave all 335 catalog URLs intact. API requests go to the URL you enter and require HTTPS and compatible CORS settings. Use test credentials. SQL runs in a disposable worker using SQLite loaded from a pinned CDN version. Code preview runs in a sandboxed iframe. Only run code you trust. Git history is simulated and Salesforce analysis is heuristic.
 
 The dashboard controls appearance, navigation language, widget sizing and optional file-name history. File contents are excluded. Projects keep tab lists when history is enabled. Drafts are per-project with a shared opt-in. Turning draft saving off removes drafts for all projects. Collections are shared. Project data, draft text, Sudoku progress and recent file names stay local and are outside preference backups.
 

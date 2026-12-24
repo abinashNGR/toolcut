@@ -19,7 +19,6 @@ export function register(add, games) {
       carrom,
     ],
     ["Circuit 3D", "Race against the clock on a winding circuit.", "🏁", race],
-    ["Maze Escape", "Find a path through a new maze.", "↱", maze],
     [
       "Word Search",
       "Select the first and last letters of each word.",
@@ -607,65 +606,6 @@ export function register(add, games) {
       },
       control,
     );
-  }
-  function maze() {
-    const n = 13,
-      open = new Set([0]),
-      stack = [0];
-    let at = 0,
-      moves = 0;
-    while (stack.length) {
-      const i = stack.at(-1),
-        opts = [i - 2, i + 2, i - 2 * n, i + 2 * n].filter(
-          (j) =>
-            j >= 0 &&
-            j < n * n &&
-            Math.abs((i % n) - (j % n)) <= 2 &&
-            !open.has(j),
-        );
-      if (!opts.length) {
-        stack.pop();
-        continue;
-      }
-      const j = opts[Math.floor(Math.random() * opts.length)];
-      open.add((i + j) / 2);
-      open.add(j);
-      stack.push(j);
-    }
-    const cells = tiles(n, (i) => {
-      if (
-        at === n * n - 1 ||
-        !open.has(i) ||
-        Math.abs((i % n) - (at % n)) +
-          Math.abs(Math.floor(i / n) - Math.floor(at / n)) !==
-          1
-      )
-        return;
-      cells[at].textContent = "";
-      at = i;
-      moves++;
-      cells[at].textContent = "●";
-      if (i === n * n - 1)
-        reward(Math.max(1, 200 - moves), "Escaped in " + moves + " moves");
-      else show(moves + " moves");
-    });
-    cells.forEach((b, i) => {
-      if (!open.has(i)) b.className = "wall";
-    });
-    cells[0].textContent = "●";
-    cells.at(-1).textContent = "★";
-    function key(e) {
-      const d = { ArrowUp: -n, ArrowDown: n, ArrowLeft: -1, ArrowRight: 1 }[
-        e.key
-      ];
-      if (d) {
-        e.preventDefault();
-        cells[at + d]?.click();
-      }
-    }
-    window.addEventListener("keydown", key);
-    cleanup = () => window.removeEventListener("keydown", key);
-    show("Use arrow keys or tap an adjacent tile to reach the star.");
   }
   function wordGrid() {
     const words = [

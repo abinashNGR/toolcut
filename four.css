@@ -723,3 +723,349 @@ body.dark.oled6 {
     }
   }
 }
+
+/* Catalog layouts */
+.views7 {
+  display: flex;
+  align-items: center;
+  padding: 3px;
+  gap: 2px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+.views7 :is(button, #view) {
+  width: auto;
+  height: 34px;
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 650;
+  border: none;
+  border-radius: 10px;
+  padding: 0 12px;
+  color: var(--muted);
+  background: transparent;
+}
+.views7 :is(button, #view)[aria-pressed="true"] {
+  color: var(--purple);
+  background: var(--paper);
+  box-shadow: 0 1px 5px #201e4820;
+}
+.views7 svg {
+  width: 17px;
+  height: 17px;
+}
+header .bar nav {
+  margin-right: 0;
+  gap: clamp(12px, 2vw, 32px);
+}
+@media (max-width: 1100px) {
+  .views7 span {
+    display: none;
+  }
+  .views7 :is(button, #view) {
+    width: 34px;
+    padding: 0;
+    justify-content: center;
+  }
+}
+@media (max-width: 820px) {
+  header .bar nav {
+    gap: 0;
+  }
+  header .bar nav a {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+@media (max-width: 370px) {
+  .bar .brand {
+    gap: 3px;
+  }
+  .views7 :is(button, #view) {
+    width: 29px;
+  }
+}
+.grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.grid .card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 36px;
+  grid-template-areas: "art tag save" "name name name" "desc desc desc";
+  grid-template-rows: auto auto 1fr;
+  align-items: center;
+  gap: 0 10px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding: 19px;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  background: linear-gradient(
+    125deg,
+    color-mix(in srgb, var(--tone) 5%, var(--paper)),
+    var(--paper) 58%
+  );
+  box-shadow:
+    0 3px 8px #23205305,
+    0 1px 2px #23205305;
+}
+.grid .card .icon,
+.grid .card .preview {
+  grid-area: art;
+  margin: 0;
+}
+.grid .card .icon {
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 12%, transparent);
+}
+.grid .kind7 {
+  grid-area: tag;
+  font-size: 12px;
+  letter-spacing: 0.012em;
+  font-weight: 600;
+  color: var(--muted);
+}
+.grid .card strong {
+  grid-area: name;
+  margin: 16px 0 5px;
+  font:
+    700 17px/1.27 system-ui,
+    sans-serif;
+  letter-spacing: -0.45px;
+}
+.grid .card small {
+  grid-area: desc;
+  align-self: start;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.48;
+}
+.grid .card .save {
+  grid-area: save;
+  position: relative;
+  top: auto;
+  right: auto;
+  color: var(--muted);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--paper) 80%, transparent);
+}
+.grid .card .save[aria-pressed="true"] {
+  background: var(--hero);
+  color: var(--purple);
+}
+.grid .card.play {
+  background:
+    radial-gradient(
+      ellipse at 16% 0%,
+      color-mix(in srgb, var(--tone) 64%, var(--paper)),
+      transparent 72%
+    ),
+    var(--paper);
+}
+.dark .grid .card.play {
+  background: linear-gradient(
+    140deg,
+    color-mix(in srgb, var(--tone) 18%, var(--paper)),
+    var(--paper) 80%
+  );
+}
+.grid .card .preview {
+  width: 74px;
+  height: 52px;
+  max-width: 100%;
+}
+.grid .card .medallion {
+  width: 52px;
+  height: 49px;
+  font-size: 22px;
+  border-radius: 15px;
+  box-shadow: 0 3px 0 #65548e;
+}
+.list .grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  border-radius: 19px;
+  box-shadow: 0 4px 14px #22205b05;
+}
+body.list .grid .card {
+  grid-template-columns: 48px minmax(155px, 1.3fr) minmax(0, 2.7fr) 110px 36px;
+  grid-template-areas: "art name desc tag save";
+  grid-template-rows: auto;
+  gap: 16px;
+  padding: 13px 20px;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+  border: 0;
+  transform: none;
+}
+.list .grid .card:first-child {
+  border-top-left-radius: 18px;
+  border-top-right-radius: 18px;
+}
+.list .grid .card:last-child {
+  border-bottom-left-radius: 18px;
+  border-bottom-right-radius: 18px;
+}
+body.list .grid .card + .card {
+  border-top: 1px solid var(--line);
+}
+.list .grid .card :is(.icon, .preview) {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  margin: 0;
+}
+.list .grid .card .medallion {
+  font-size: 18px;
+  box-shadow: none;
+}
+.list .grid .card .icon svg {
+  width: 22px;
+  height: 22px;
+}
+.list .grid .card strong {
+  font-size: 15px;
+  margin: 0;
+  letter-spacing: -0.25px;
+}
+.list .grid .card small {
+  align-self: center;
+}
+.list .kind7 {
+  font-size: 11px;
+  background: color-mix(in srgb, var(--tone) 12%, var(--paper));
+  color: var(--ink);
+  border-radius: 7px;
+  padding: 5px 9px;
+  justify-self: start;
+}
+@media (hover: hover) {
+  .grid .card:hover {
+    border-color: color-mix(in srgb, var(--tone) 65%, var(--line));
+    box-shadow: 0 9px 24px #20184c10;
+  }
+  body.list .grid .card:hover,
+  .grid .card .save:hover {
+    background: color-mix(in srgb, var(--purple) 6%, var(--paper));
+  }
+  .grid .card:hover strong,
+  .grid .card .save:hover {
+    color: var(--purple);
+  }
+}
+@media (max-width: 1060px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 850px) {
+  body.list .grid .card {
+    grid-template-areas: "art name save" "art desc save";
+    grid-template-columns: 44px minmax(0, 1fr) 36px;
+    gap: 4px 12px;
+    padding: 14px;
+  }
+  .list .grid .kind7 {
+    display: none;
+  }
+  .list .grid .card small {
+    font-size: 13px;
+  }
+}
+@media (max-width: 760px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .grid .card {
+    padding: 14px;
+    border-radius: 16px;
+    gap: 0 6px;
+  }
+  .grid .card strong {
+    font-size: 15px;
+  }
+  .grid .card small {
+    font-size: 13px;
+  }
+}
+@media (max-width: 580px) {
+  body:not(.list) .grid .card {
+    grid-template-areas: "art save" "tag tag" "name name" "desc desc";
+    grid-template-columns: minmax(0, 1fr) 36px;
+    grid-template-rows: auto auto auto 1fr;
+  }
+  .grid .card .icon,
+  .grid .card .medallion {
+    width: 40px;
+    height: 40px;
+    font-size: 17px;
+  }
+  .grid .card .preview:not(.medallion) {
+    height: 40px;
+  }
+  .grid .kind7 {
+    font-size: 11px;
+    margin-top: 13px;
+  }
+  .grid .card strong {
+    margin: 4px 0 5px;
+  }
+  .grid .card small {
+    font-size: 12.5px;
+  }
+  .studios6 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    text-align: center;
+  }
+  .studios6 a {
+    padding-inline: 3px;
+  }
+}
+body.compact5 .grid .card {
+  padding: 12px;
+}
+body.compact5.list .grid .card {
+  padding-block: 8px;
+  grid-template-areas: "art name name tag save";
+}
+@media (max-width: 850px) {
+  body.compact5.list .grid .card {
+    grid-template-areas: "art name save";
+  }
+}
+
+.sort7 {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--ink);
+  font-size: 13px;
+  padding: 9px;
+  max-width: 45%;
+}
+.heading:has(.sort7) h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.dark .grid .card .icon svg {
+  color: color-mix(in srgb, var(--tone) 55%, white);
+}
+@media (max-width: 420px) {
+  .sort7 {
+    font-size: 12px;
+    padding: 8px 4px;
+  }
+  .heading:has(.sort7) h2 {
+    font-size: 17px;
+  }
+}

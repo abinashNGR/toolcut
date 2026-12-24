@@ -314,10 +314,6 @@
   background: var(--paper);
   border: 1px solid var(--line);
 }
-.tiles .wall {
-  background: #383455;
-  border-radius: 2px;
-}
 .chess {
   gap: 0;
 }

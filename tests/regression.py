@@ -27,7 +27,11 @@ with sync_playwright() as p:
  links=t.evaluate('items.map(hrefFor)')
  assert len(links)==len(set(links)) and len(links)>0
  assert set(links)=={str(path.parent.relative_to(root))+"/" for folder in ("tools","games") for path in (root/folder).glob("*/index.html")}
- assert t.evaluate("[tools.length,games.length]")==[300,40]
+ assert t.evaluate("[tools.length,games.length]")==[300,35]
+ t.evaluate("save('pins',['chess','obsolete-id']);save('visits',{'obsolete-id':5});save('podium',[['Obsolete',10,1,0]])")
+ t.reload()
+ assert t.evaluate("(read('pins',[]).join()==='chess' && !Object.keys(read('visits',{})).length && !read('podium',[]).length)")
+ t.evaluate("save('pins',[])")
  urls={el.text for el in ET.parse(root/'sitemap.xml').findall('.//{*}loc')}
  assert all('https://abinashngr.github.io/toolcut/'+link in urls for link in links)
  for link in links:

@@ -28,7 +28,7 @@ with sync_playwright() as p:
  def result():return t.inner_text('output')
  hit('Browse categories');hit('Ocean theme');hit('Close menu')
  hit('Toggle list view');assert t.evaluate("document.body.classList.contains('list')")
- hit('Toggle list view')
+ hit('Tile view');assert not t.evaluate("document.body.classList.contains('list')")
  visit('visual-soql-builder');hit('Add filter');t.fill('#column0','StageName');t.fill('#value0','Closed Won');hit('Build');assert "StageName = 'Closed Won'" in result()
  visit('json-to-apex');t.fill('textarea','{"owner":{"name":"Ada"},"ids":[3]}');hit('Generate');assert 'List<Decimal> ids' in result() and 'String name' in result()
  visit('package-xml-generator');hit('Generate');ET.fromstring(result())
@@ -44,7 +44,7 @@ with sync_playwright() as p:
  assert 'Black' in result()
  for name,action in [('ludo-sprint','Roll'),('carrom-pocket','Strike'),('circuit-3d','Start / Pause'),('daily-arithmetic','Submit'),('color-recall','Start'),('digit-detective','Guess')]:
   visit(name,'games');hit(action)
- for name in ['maze-escape','minesweeper','word-search','word-rescue','lights-out']:
+ for name in ['minesweeper','word-search','word-rescue','lights-out']:
   visit(name,'games');t.locator('#work button').first.click()
  t.goto(url+'salesforce/')
  t.wait_for_selector('main a[href*="visual-soql-builder"]')

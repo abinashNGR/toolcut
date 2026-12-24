@@ -68,15 +68,12 @@ with sync_playwright() as p:
   assert 'Release' in t.locator('.lanes section').nth(1).inner_text()
   assert t.evaluate("read('recent',[])")==[]
   t.keyboard.press('Control+j');t.wait_for_function("document.activeElement.id==='search'")
-  t.goto(url+'games/parking-shuffle/')
+  t.goto(url+'games/harbor-defense/')
   for level in range(3):
    t.select_option('#level',index=level)
-   for i in (5,10,15,16,17,18,23,24):t.locator('#stage button').nth(i).click()
-   assert 'Parked' in t.inner_text('output')
-   t.get_by_text('Restart',exact=True).click()
-  for item in ['pocket-golf','dusk-runner','orchard-slice','harbor-defense']:
-   t.goto(url+'games/'+item+'/');t.locator('#stage canvas').click()
+   t.locator('#stage canvas').click()
    assert not t.evaluate('document.documentElement.scrollWidth>innerWidth')
+   t.get_by_text('Restart',exact=True).click()
   t.goto(url+'games/sudoku-quartet/');t.locator('#stage button:enabled').first.click()
   t.goto(url+'games/daily-crossword/');t.locator('#stage input:not([readonly])').first.fill('A')
   t.goto(url)
@@ -252,5 +249,25 @@ with sync_playwright() as p:
   t.fill('#source6','<PermissionSet><fieldPermissions><field>A.B</field><editable>false</editable></fieldPermissions></PermissionSet>')
   t.fill('#against6',t.input_value('#source6').replace('false','true'));t.click('#actions6 button')
   assert 'editable=false → editable=true' in t.inner_text('output')
+  assert not errors,errors
+  t.goto(url+'#tools/Developer')
+  t.wait_for_selector('.sort7')
+  t.select_option('.sort7','A to Z')
+  names=t.locator('.grid strong a').all_text_contents()
+  assert len(names)>10
+  t.locator('.grid .save').first.click()
+  for width in [320,768,1280]:
+   t.set_viewport_size({'width':width,'height':840})
+   for view in ['view','tiles7']:
+    t.click('#'+view)
+    assert t.locator('.grid strong a').all_text_contents()==names
+    assert t.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    assert t.locator('#'+view).get_attribute('aria-pressed')=='true'
+    assert t.locator('.grid .save').first.get_attribute('aria-pressed')=='true'
+    if view=='view':assert t.evaluate("getComputedStyle(document.querySelector('.grid')).gridTemplateColumns.split(' ').length===1")
+  t.click('#view');t.reload();t.wait_for_selector('.sort7')
+  assert t.input_value('.sort7')=='A to Z' and t.evaluate("document.body.classList.contains('list')")
+  t.goto(url+'#games');t.wait_for_selector('.gameHero')
+  assert t.locator('.grid article').count()==35
   assert not errors,errors
   b.close()

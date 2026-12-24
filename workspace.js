@@ -23,19 +23,29 @@ function toast(text) {
 function startWorkspace() {
   const drawer = $("#sidebar"),
     menu = $("#menu");
-  const layout = (list) => {
+  const view = $("#view"),
+    tiles = document.createElement("button"),
+    switcher = document.createElement("div");
+  switcher.className = "views7";
+  switcher.setAttribute("role", "group");
+  switcher.setAttribute("aria-label", "Catalog layout");
+  view.before(switcher);
+  switcher.append(tiles, view);
+  tiles.id = "tiles7";
+  tiles.setAttribute("aria-label", "Tile view");
+  tiles.innerHTML = icon("grid") + "<span>Tiles</span>";
+  view.innerHTML = icon("list") + "<span>List</span>";
+  function layout(list) {
     document.body.classList.toggle("list", list);
-    $("#view").innerHTML = list
-      ? icon("grid")
-      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h2m3 0h13M3 12h2m3 0h13M3 18h2m3 0h13"/></svg>';
-    $("#view").setAttribute("aria-pressed", list);
+    view.setAttribute("aria-pressed", list);
+    tiles.setAttribute("aria-pressed", !list);
+    view.title = "List view";
+    tiles.title = "Tile view";
     save("list", list);
-  };
+  }
   layout(read("list", false));
-  $("#view").onclick = () => {
-    layout(!document.body.classList.contains("list"));
-    softReveal(main);
-  };
+  tiles.onclick = () => layout(false);
+  view.onclick = () => layout(true);
   drawer.innerHTML =
     '<div class="brand"><h2>ToolCut</h2><button aria-label="Close menu">×</button></div><a href="#studio/JSON">Studios</a><a href="#workspace">Smart workspace</a><a href="#dashboard">My dashboard</a><a href="salesforce/">Salesforce workspace</a><a href="#games">Games <b>' +
     games.length +
@@ -444,7 +454,8 @@ window.addEventListener("beforeinstallprompt", (e) => {
 });
 function homeLinks() {
   const day = Math.floor(Date.now() / 86400000),
-    daily = games.filter((x) => x[6] === "breaks")[day % 7];
+    rotation = games.filter((x) => x[6] === "breaks"),
+    daily = rotation[day % rotation.length];
   main.insertAdjacentHTML(
     "beforeend",
     '<div class="launch"><a href="tools/image-workflow/"><b>Image workflow</b>Batch edit & export ↗</a><a href="salesforce/"><b>Salesforce</b>Developer workspace ↗</a><a href="' +
@@ -486,7 +497,7 @@ function dashboardSettings() {
     names = games.filter((x) => x[6] === "breaks"),
     days = new Set(
       rows
-        .filter((r) => r[1] > 0 && r[0] === names[r[2] % 7]?.[0])
+        .filter((r) => r[1] > 0 && r[0] === names[r[2] % names.length]?.[0])
         .map((r) => r[2]),
     );
   let day = Math.floor(Date.now() / 86400000),
