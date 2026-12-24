@@ -36,6 +36,21 @@ with sync_playwright() as p:
  assert all('https://abinashngr.github.io/toolcut/'+link in urls for link in links)
  import time,statistics
  timings=[]
+ seeded={
+  'break-even-calculator':'67 units','customer-acquisition-cost':'170','inventory-reorder-point':'180 units',
+  'monthly-runway':'13.333','project-estimate':'51700','sales-conversion':'6%',
+  'concrete-volume':'2.52','paint-quantity':'22.4','scale-drawing':'120 mm','stair-layout':'18 risers',
+  'weighted-grade':'80.7','exam-time-split':'198','percentile-rank':'75.5','study-streak-target':'15 hours',
+  'vector-components':'8.6603','debt-payoff':'12 months','budget-envelopes':'30000','revision-planner':'Day 1',
+  'down-payment-planner':'1100000','real-return':'3.8095','savings-rate':'23000','subscription-audit':'24500',
+  'attendance-planner':'10 classes','quadratic-solver':'2 and 1','distance-between-points':'5',
+  'cylinder-calculator':'785.398','arithmetic-sequence':'155','combinations-calculator':'120',
+  'trip-budget':'7700','reading-planner':'25 pages','packing-weight':'2.5 kg',
+  'step-up-sip-planner':f'{sum(60000*1.1**i for i in range(10)):.2f}',
+  'salary-calculator':'64000.00','loan-schedule':'833.33','inflation-planner':f'{50000*1.06**10:.2f}',
+  'recurring-deposit':f'{sum(1000*1.005**i for i in range(1,25)):.2f}',
+  'emergency-fund':'90000.00','freelance-rate':'637.04','rent-split':'7111.11','data-transfer-cost':'650.00'}
+ checked=set()
  for link in links:
   start=time.monotonic()
   if links.index(link)%25==0:print(links.index(link),link,flush=True)
@@ -52,6 +67,10 @@ with sync_playwright() as p:
   if t.evaluate("['desk','extras','daily'].includes(itemById.get(document.body.dataset.page)[6])") and t.locator('#work .action').first.count() and t.locator('#work .action').first.inner_text()=='Calculate' and t.locator('#work input[type=number]').count():
    t.locator('#work .action').first.click()
    answer=t.inner_text('output')
+   key=link.split('/')[1]
+   if key in seeded:
+    assert seeded[key] in answer.replace(',',''),(link,answer,seeded[key])
+    checked.add(key)
    assert any(c.isdigit() for c in answer) and not any(x in answer for x in ['NaN','Infinity','undefined']),(link,answer)
    first=t.locator('#work input[type=number]').first
    original=first.input_value();first.fill('');t.locator('#work .action').first.click()
@@ -68,6 +87,7 @@ with sync_playwright() as p:
     if e.inner_text()!='Print':e.evaluate('e=>e.click()')
   if link=='tools/qr-generator/':
    t.fill('textarea','hello');t.click('.action');t.wait_for_selector('#result a')
+ assert checked==set(seeded),set(seeded)-checked
  print('Local navigation ms, median / p95 / slowest',statistics.median(x for x,_ in timings),sorted(timings)[int(.95*len(timings))][0],sorted(timings,reverse=True)[:5],flush=True)
  print('routes',len(links),errors,flush=True)
  t.goto(url+'#json-formatter');t.wait_for_url('**/tools/json-formatter/')

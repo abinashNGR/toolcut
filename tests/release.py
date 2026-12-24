@@ -81,9 +81,13 @@ with sync_playwright() as p:
    with zipfile.ZipFile(run(tool,pdf,'Convert')) as z:assert entry in z.namelist()
   assert Image.open(run('pdf-to-jpg',pdf,'Export JPG')).format=='JPEG'
   with fitz.open(stream=run('pdf-compressor',pdf,'Compress').read_bytes(),filetype='pdf') as compressed:assert len(compressed)==1
-  visit('qr-generator');t.fill('textarea','toolcut');t.locator('#work .action').first.click()
+  visit('social-quote-card');hit('Create')
+  assert Image.open(download()).size==(1080,1080)
+  visit('qr-generator');t.fill('textarea','toolcut');t.select_option('#scale9','12')
+  t.fill('#ink9','#19254e');upload(im);t.locator('#work .action').first.click()
   with t.expect_download() as d:t.locator('#result a').first.click()
   qr=tmp/'qr.png';d.value.save_as(qr)
+  assert Image.open(qr).size==(348,348)
   visit('qr-scanner');upload(qr);hit('Read');t.wait_for_function("document.querySelector('output').textContent==='toolcut'")
   with zipfile.ZipFile(run('pdf-to-powerpoint',pdf)) as z:assert 'ppt/slides/slide1.xml' in z.namelist()
   assert 'TOOLCUT' in run('scanned-pdf-ocr',pdf).read_text().upper()
@@ -152,6 +156,16 @@ with sync_playwright() as p:
   t.click('#work canvas')
   with t.expect_download() as d:hit('Save PDF')
   with fitz.open(d.value.path()) as doc:assert 'Reviewed' in doc[0].get_text()
+  t.select_option('#mark','Freehand')
+  canvas=t.locator('#work canvas')
+  canvas.evaluate("c=>c.scrollIntoView({block:'center'})")
+  box=canvas.bounding_box();x=box['x']+box['width']*.25;y=box['y']+box['height']*.4
+  t.mouse.move(x,y);t.mouse.down();t.mouse.move(x+80,y,steps=8);t.mouse.up()
+  with t.expect_download() as d:hit('Save PDF')
+  with fitz.open(d.value.path()) as doc:
+   page=doc[0]
+   assert page.get_images() and not page.get_text()
+   assert min(page.get_pixmap(clip=fitz.Rect(145,330,165,345)).samples)<180
   for name in ['design-canvas','layered-image-editor']:
    visit(name)
    if name=='layered-image-editor':
@@ -180,6 +194,11 @@ with sync_playwright() as p:
   assert Image.open(d.value.path()).size==(298,230)
   for name in ['resume-builder','invoice-generator']:
    visit(name)
+   if name=='invoice-generator':
+    upload(im);t.fill('#company6','Test shop')
+    hit('Save invoice settings locally');t.fill('#company6','Changed')
+    hit('Restore invoice settings');assert t.input_value('#company6')=='Test shop'
+   else:t.select_option('#template5','Slate')
    with t.expect_download() as d:hit('Download PDF')
    with fitz.open(d.value.path()) as doc:assert len(doc)==1
   assert not errors,errors

@@ -120,3 +120,13 @@ Ctrl+K or Cmd+K opens the site switcher with the default shortcut. In Workspace 
 The API studio keeps up to 20 requests in memory until you leave. Each entry retains the entire URL and body plus Accept and Content-Type. Do not put credentials in URLs or bodies. Authorization headers and the separate bearer field are excluded. SQL history also lasts only for the current studio. Each run starts with a new database. CSV exports the last nonempty result, capped at 500 rows, with a leading apostrophe for formula-like strings. The JSON and XML trees preview the first 500 nodes. JSON edits use JSON syntax, including quotes for strings.
 
 Connect Four saves unfinished rounds locally. Restart clears the current round. Select a computer opponent before the first move. The adaptive option in Snake and Brick Breaker gradually increases speed with score. Bronze, silver and gold start at 3, 8 and 15 fruit or 10, 40 and 80 bricks respectively. Previously cached optional dependencies survive upgrades only when their exact pinned URL remains in use.
+
+## ToolCut 9
+
+[Coverage inventory](COVERAGE.md) lists every route and its test references. The regression job also logs local navigation timing and checks initialized controls, calculator defaults, missing inputs, selected file contents, game interactions and browser layouts. Local timings depend on runner load.
+
+- In Compare Excel, use Explore a workbook for a single XLSX. Choose an internal sheet filename to inspect and filter cell values or formulas. This does not recalculate a workbook. The comparison action still compares the first worksheet of each file.
+- PDF Studio cropping changes the visible page boundary. Content outside the boundary remains in the file. PDF Desk freehand strokes flatten the document during export. Save a separate copy to retain interactive fields.
+- Invoice settings are stored only when requested. Company, rates and template are saved locally and included in backups. Select a logo again for each session. The invoice logo appears in the PDF.
+- LWC Starter previews text substitutions with a sample record ID. It does not run an LWC engine or connect to an org. Dependency analysis is heuristic. Review generated source, metadata, and references in a Salesforce development environment.
+- The desktop split workspace has a 30–70% divider control. Smaller displays retain stacked panels.

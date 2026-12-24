@@ -10,22 +10,22 @@ Regenerate with `python tests/inventory.py` after catalog or test changes.
 
 | Route | Category | Module | Direct references |
 |---|---|---|---|
-| [Break Even Calculator](tools/break-even-calculator/) | Business | [daily](daily.js) | Group checks only |
-| [Customer Acquisition Cost](tools/customer-acquisition-cost/) | Business | [daily](daily.js) | Group checks only |
-| [Delivery Note](tools/delivery-note/) | Business | [extras](extras.js) | Group checks only |
-| [Expense Claim](tools/expense-claim/) | Business | [extras](extras.js) | Group checks only |
+| [Break Even Calculator](tools/break-even-calculator/) | Business | [daily](daily.js) | [regression.py](tests/regression.py) |
+| [Customer Acquisition Cost](tools/customer-acquisition-cost/) | Business | [daily](daily.js) | [regression.py](tests/regression.py) |
+| [Delivery Note](tools/delivery-note/) | Business | [extras](extras.js) | [interactions.py](tests/interactions.py) |
+| [Expense Claim](tools/expense-claim/) | Business | [extras](extras.js) | [interactions.py](tests/interactions.py) |
 | [Expense Tracker](tools/expense-tracker/) | Business | [daily](daily.js) | [phase5.py](tests/phase5.py) |
 | [Hourly Rate](tools/hourly-rate/) | Business | [daily](daily.js) | [interactions.py](tests/interactions.py) |
-| [Inventory Reorder Point](tools/inventory-reorder-point/) | Business | [daily](daily.js) | Group checks only |
+| [Inventory Reorder Point](tools/inventory-reorder-point/) | Business | [daily](daily.js) | [regression.py](tests/regression.py) |
 | [Invoice Generator](tools/invoice-generator/) | Business | [daily](daily.js) | [browsers.py](tests/browsers.py), [phase5.py](tests/phase5.py), [release.py](tests/release.py) |
-| [Monthly Runway](tools/monthly-runway/) | Business | [daily](daily.js) | Group checks only |
-| [Payment Receipt](tools/payment-receipt/) | Business | [extras](extras.js) | Group checks only |
-| [Project Brief](tools/project-brief/) | Business | [extras](extras.js) | Group checks only |
-| [Project Estimate](tools/project-estimate/) | Business | [daily](daily.js) | Group checks only |
-| [Purchase Order](tools/purchase-order/) | Business | [extras](extras.js) | Group checks only |
-| [Quotation Generator](tools/quotation-generator/) | Business | [desk](desk.js) | Group checks only |
+| [Monthly Runway](tools/monthly-runway/) | Business | [daily](daily.js) | [regression.py](tests/regression.py) |
+| [Payment Receipt](tools/payment-receipt/) | Business | [extras](extras.js) | [interactions.py](tests/interactions.py) |
+| [Project Brief](tools/project-brief/) | Business | [extras](extras.js) | [interactions.py](tests/interactions.py) |
+| [Project Estimate](tools/project-estimate/) | Business | [daily](daily.js) | [regression.py](tests/regression.py) |
+| [Purchase Order](tools/purchase-order/) | Business | [extras](extras.js) | [interactions.py](tests/interactions.py) |
+| [Quotation Generator](tools/quotation-generator/) | Business | [desk](desk.js) | [interactions.py](tests/interactions.py) |
 | [Resume Builder](tools/resume-builder/) | Business | [daily](daily.js) | [browsers.py](tests/browsers.py), [release.py](tests/release.py) |
-| [Sales Conversion](tools/sales-conversion/) | Business | [daily](daily.js) | Group checks only |
+| [Sales Conversion](tools/sales-conversion/) | Business | [daily](daily.js) | [regression.py](tests/regression.py) |
 | [Age Calculator](tools/age-calculator/) | Calculators | [utilities](utilities.js) | [regression.py](tests/regression.py) |
 | [Aspect Ratio](tools/aspect-ratio/) | Calculators | [collection](collection.js) | [regression.py](tests/regression.py) |
 | [Average Speed](tools/average-speed/) | Calculators | [collection](collection.js) | [regression.py](tests/regression.py) |
@@ -53,30 +53,30 @@ Regenerate with `python tests/inventory.py` after catalog or test changes.
 | [Triangle Calculator](tools/triangle-calculator/) | Calculators | [collection](collection.js) | [regression.py](tests/regression.py) |
 | [Weighted Average](tools/weighted-average/) | Calculators | [advanced](advanced.js) | [interactions.py](tests/interactions.py), [regression.py](tests/regression.py) |
 | [Brick Count](tools/brick-count/) | Construction | [extras](extras.js) | [regression.py](tests/regression.py) |
-| [Concrete Volume](tools/concrete-volume/) | Construction | [extras](extras.js) | Group checks only |
+| [Concrete Volume](tools/concrete-volume/) | Construction | [extras](extras.js) | [regression.py](tests/regression.py) |
 | [Floor Plan Sketch](tools/floor-plan-sketch/) | Construction | [extras](extras.js) | [browsers.py](tests/browsers.py) |
-| [Paint Quantity](tools/paint-quantity/) | Construction | [extras](extras.js) | Group checks only |
-| [Scale Drawing](tools/scale-drawing/) | Construction | [extras](extras.js) | Group checks only |
-| [Stair Layout](tools/stair-layout/) | Construction | [extras](extras.js) | Group checks only |
+| [Paint Quantity](tools/paint-quantity/) | Construction | [extras](extras.js) | [regression.py](tests/regression.py) |
+| [Scale Drawing](tools/scale-drawing/) | Construction | [extras](extras.js) | [regression.py](tests/regression.py) |
+| [Stair Layout](tools/stair-layout/) | Construction | [extras](extras.js) | [regression.py](tests/regression.py) |
 | [Tank Capacity](tools/tank-capacity/) | Construction | [extras](extras.js) | [regression.py](tests/regression.py) |
 | [Tapered Plot Area](tools/tapered-plot-area/) | Construction | [extras](extras.js) | [regression.py](tests/regression.py) |
-| [Border Radius Designer](tools/border-radius-designer/) | Design | [daily](daily.js) | Group checks only |
-| [Box Shadow Designer](tools/box-shadow-designer/) | Design | [daily](daily.js) | Group checks only |
-| [Button Designer](tools/button-designer/) | Design | [daily](daily.js) | Group checks only |
-| [Caption Planner](tools/caption-planner/) | Design | [extras](extras.js) | Group checks only |
-| [Fluid Type Designer](tools/fluid-type-designer/) | Design | [daily](daily.js) | Group checks only |
-| [Social Quote Card](tools/social-quote-card/) | Design | [extras](extras.js) | Group checks only |
-| [Stripe Pattern Maker](tools/stripe-pattern-maker/) | Design | [daily](daily.js) | Group checks only |
-| [Text Shadow Designer](tools/text-shadow-designer/) | Design | [daily](daily.js) | Group checks only |
+| [Border Radius Designer](tools/border-radius-designer/) | Design | [daily](daily.js) | [interactions.py](tests/interactions.py) |
+| [Box Shadow Designer](tools/box-shadow-designer/) | Design | [daily](daily.js) | [interactions.py](tests/interactions.py) |
+| [Button Designer](tools/button-designer/) | Design | [daily](daily.js) | [interactions.py](tests/interactions.py) |
+| [Caption Planner](tools/caption-planner/) | Design | [extras](extras.js) | [interactions.py](tests/interactions.py) |
+| [Fluid Type Designer](tools/fluid-type-designer/) | Design | [daily](daily.js) | [interactions.py](tests/interactions.py) |
+| [Social Quote Card](tools/social-quote-card/) | Design | [extras](extras.js) | [release.py](tests/release.py) |
+| [Stripe Pattern Maker](tools/stripe-pattern-maker/) | Design | [daily](daily.js) | [interactions.py](tests/interactions.py) |
+| [Text Shadow Designer](tools/text-shadow-designer/) | Design | [daily](daily.js) | [interactions.py](tests/interactions.py) |
 | [Base64 Converter](tools/base64-converter/) | Developer | [basic](basic.js) | [interactions.py](tests/interactions.py) |
-| [Byte Counter](tools/byte-counter/) | Developer | [collection](collection.js) | Group checks only |
-| [CSS Minifier](tools/css-minifier/) | Developer | [collection](collection.js) | Group checks only |
+| [Byte Counter](tools/byte-counter/) | Developer | [collection](collection.js) | [interactions.py](tests/interactions.py) |
+| [CSS Minifier](tools/css-minifier/) | Developer | [collection](collection.js) | [interactions.py](tests/interactions.py) |
 | [CSV to JSON](tools/csv-to-json/) | Developer | [collection](collection.js) | [regression.py](tests/regression.py) |
 | [Environment to JSON](tools/environment-to-json/) | Developer | [extras](extras.js) | [interactions.py](tests/interactions.py) |
-| [Gradient Generator](tools/gradient-generator/) | Developer | [collection](collection.js) | Group checks only |
+| [Gradient Generator](tools/gradient-generator/) | Developer | [collection](collection.js) | [interactions.py](tests/interactions.py) |
 | [HTML Entities](tools/html-entities/) | Developer | [collection](collection.js) | [interactions.py](tests/interactions.py) |
 | [HTTP Headers to JSON](tools/http-headers-to-json/) | Developer | [advanced](advanced.js) | [interactions.py](tests/interactions.py) |
-| [JSON Flatten](tools/json-flatten/) | Developer | [extras](extras.js) | Group checks only |
+| [JSON Flatten](tools/json-flatten/) | Developer | [extras](extras.js) | [interactions.py](tests/interactions.py) |
 | [JSON Formatter](tools/json-formatter/) | Developer | [basic](basic.js) | [browsers.py](tests/browsers.py), [interactions.py](tests/interactions.py), [phase5.py](tests/phase5.py), [regression.py](tests/regression.py) |
 | [JSON Key Sorter](tools/json-key-sorter/) | Developer | [collection](collection.js) | [interactions.py](tests/interactions.py) |
 | [JSON Lines Converter](tools/json-lines-converter/) | Developer | [collection](collection.js) | [interactions.py](tests/interactions.py) |
@@ -96,7 +96,7 @@ Regenerate with `python tests/inventory.py` after catalog or test changes.
 | [URL Encoder](tools/url-encoder/) | Developer | [utilities](utilities.js) | [interactions.py](tests/interactions.py) |
 | [UTF8 Hex Converter](tools/utf8-hex-converter/) | Developer | [collection](collection.js) | [regression.py](tests/regression.py) |
 | [UUID Generator](tools/uuid-generator/) | Developer | [basic](basic.js) | [interactions.py](tests/interactions.py) |
-| [Unicode Inspector](tools/unicode-inspector/) | Developer | [collection](collection.js) | Group checks only |
+| [Unicode Inspector](tools/unicode-inspector/) | Developer | [collection](collection.js) | [interactions.py](tests/interactions.py) |
 | [Unix Permissions](tools/unix-permissions/) | Developer | [advanced](advanced.js) | [interactions.py](tests/interactions.py) |
 | [XML Formatter](tools/xml-formatter/) | Developer | [utilities](utilities.js) | [interactions.py](tests/interactions.py) |
 | [Code Editor](tools/code-editor/) | Editors | [editors](editors.js) | [browsers.py](tests/browsers.py) |
@@ -104,7 +104,7 @@ Regenerate with `python tests/inventory.py` after catalog or test changes.
 | [Layered Image Editor](tools/layered-image-editor/) | Editors | [editors](editors.js) | [release.py](tests/release.py) |
 | [Markdown Studio](tools/markdown-studio/) | Editors | [editors](editors.js) | [browsers.py](tests/browsers.py) |
 | [PDF Desk](tools/pdf-desk/) | Editors | [editors](editors.js) | [release.py](tests/release.py) |
-| [Rich Text Editor](tools/rich-text-editor/) | Editors | [editors](editors.js) | Group checks only |
+| [Rich Text Editor](tools/rich-text-editor/) | Editors | [editors](editors.js) | [interactions.py](tests/interactions.py) |
 | [Spreadsheet Studio](tools/spreadsheet-studio/) | Editors | [editors](editors.js) | [browsers.py](tests/browsers.py) |
 | [Video Timeline](tools/video-timeline/) | Editors | [editors](editors.js) | [release.py](tests/release.py) |
 | [Binary Beacon](games/binary-beacon/) | Games | [quests](quests.js) | [interactions.py](tests/interactions.py) |
@@ -204,42 +204,42 @@ Regenerate with `python tests/inventory.py` after catalog or test changes.
 | [Rotate PDF](tools/rotate-pdf/) | PDF | [files](files.js) | [media.py](tests/media.py) |
 | [Split PDF](tools/split-pdf/) | PDF | [files](files.js) | [media.py](tests/media.py) |
 | [Watermark PDF](tools/watermark-pdf/) | PDF | [advanced](advanced.js) | [media.py](tests/media.py) |
-| [Budget Envelopes](tools/budget-envelopes/) | Planning | [extras](extras.js) | Group checks only |
-| [Data Transfer Cost](tools/data-transfer-cost/) | Planning | [desk](desk.js) | Group checks only |
-| [Debt Payoff](tools/debt-payoff/) | Planning | [extras](extras.js) | Group checks only |
-| [Decision Maker](tools/decision-maker/) | Planning | [daily](daily.js) | Group checks only |
-| [Down Payment Planner](tools/down-payment-planner/) | Planning | [extras](extras.js) | Group checks only |
-| [Emergency Fund](tools/emergency-fund/) | Planning | [desk](desk.js) | Group checks only |
-| [Freelance Rate](tools/freelance-rate/) | Planning | [desk](desk.js) | Group checks only |
+| [Budget Envelopes](tools/budget-envelopes/) | Planning | [extras](extras.js) | [regression.py](tests/regression.py) |
+| [Data Transfer Cost](tools/data-transfer-cost/) | Planning | [desk](desk.js) | [regression.py](tests/regression.py) |
+| [Debt Payoff](tools/debt-payoff/) | Planning | [extras](extras.js) | [regression.py](tests/regression.py) |
+| [Decision Maker](tools/decision-maker/) | Planning | [daily](daily.js) | [interactions.py](tests/interactions.py) |
+| [Down Payment Planner](tools/down-payment-planner/) | Planning | [extras](extras.js) | [regression.py](tests/regression.py) |
+| [Emergency Fund](tools/emergency-fund/) | Planning | [desk](desk.js) | [regression.py](tests/regression.py) |
+| [Freelance Rate](tools/freelance-rate/) | Planning | [desk](desk.js) | [regression.py](tests/regression.py) |
 | [Habit Tracker](tools/habit-tracker/) | Planning | [daily](daily.js) | [phase5.py](tests/phase5.py) |
-| [Inflation Planner](tools/inflation-planner/) | Planning | [desk](desk.js) | Group checks only |
+| [Inflation Planner](tools/inflation-planner/) | Planning | [desk](desk.js) | [regression.py](tests/regression.py) |
 | [Loan Comparison](tools/loan-comparison/) | Planning | [desk](desk.js) | [browsers.py](tests/browsers.py) |
-| [Loan Schedule](tools/loan-schedule/) | Planning | [desk](desk.js) | Group checks only |
-| [Meeting Agenda](tools/meeting-agenda/) | Planning | [daily](daily.js) | Group checks only |
-| [Packing Weight](tools/packing-weight/) | Planning | [daily](daily.js) | Group checks only |
-| [Reading Planner](tools/reading-planner/) | Planning | [daily](daily.js) | Group checks only |
-| [Real Return](tools/real-return/) | Planning | [extras](extras.js) | Group checks only |
-| [Recipe Scaler](tools/recipe-scaler/) | Planning | [daily](daily.js) | Group checks only |
-| [Recurring Deposit](tools/recurring-deposit/) | Planning | [desk](desk.js) | Group checks only |
-| [Rent Split](tools/rent-split/) | Planning | [desk](desk.js) | Group checks only |
-| [Salary Calculator](tools/salary-calculator/) | Planning | [desk](desk.js) | Group checks only |
-| [Savings Rate](tools/savings-rate/) | Planning | [extras](extras.js) | Group checks only |
-| [Shopping List](tools/shopping-list/) | Planning | [daily](daily.js) | Group checks only |
-| [Step Up SIP Planner](tools/step-up-sip-planner/) | Planning | [desk](desk.js) | Group checks only |
-| [Subscription Audit](tools/subscription-audit/) | Planning | [extras](extras.js) | Group checks only |
-| [Trip Budget](tools/trip-budget/) | Planning | [daily](daily.js) | Group checks only |
+| [Loan Schedule](tools/loan-schedule/) | Planning | [desk](desk.js) | [regression.py](tests/regression.py) |
+| [Meeting Agenda](tools/meeting-agenda/) | Planning | [daily](daily.js) | [interactions.py](tests/interactions.py) |
+| [Packing Weight](tools/packing-weight/) | Planning | [daily](daily.js) | [regression.py](tests/regression.py) |
+| [Reading Planner](tools/reading-planner/) | Planning | [daily](daily.js) | [regression.py](tests/regression.py) |
+| [Real Return](tools/real-return/) | Planning | [extras](extras.js) | [regression.py](tests/regression.py) |
+| [Recipe Scaler](tools/recipe-scaler/) | Planning | [daily](daily.js) | [interactions.py](tests/interactions.py) |
+| [Recurring Deposit](tools/recurring-deposit/) | Planning | [desk](desk.js) | [regression.py](tests/regression.py) |
+| [Rent Split](tools/rent-split/) | Planning | [desk](desk.js) | [regression.py](tests/regression.py) |
+| [Salary Calculator](tools/salary-calculator/) | Planning | [desk](desk.js) | [regression.py](tests/regression.py) |
+| [Savings Rate](tools/savings-rate/) | Planning | [extras](extras.js) | [regression.py](tests/regression.py) |
+| [Shopping List](tools/shopping-list/) | Planning | [daily](daily.js) | [interactions.py](tests/interactions.py) |
+| [Step Up SIP Planner](tools/step-up-sip-planner/) | Planning | [desk](desk.js) | [regression.py](tests/regression.py) |
+| [Subscription Audit](tools/subscription-audit/) | Planning | [extras](extras.js) | [regression.py](tests/regression.py) |
+| [Trip Budget](tools/trip-budget/) | Planning | [daily](daily.js) | [regression.py](tests/regression.py) |
 | [Business Days](tools/business-days/) | Productivity | [advanced](advanced.js) | [interactions.py](tests/interactions.py) |
 | [Countdown](tools/countdown/) | Productivity | [utilities](utilities.js) | [interactions.py](tests/interactions.py) |
-| [Date Difference](tools/date-difference/) | Productivity | [collection](collection.js) | Group checks only |
-| [Date Offset](tools/date-offset/) | Productivity | [collection](collection.js) | Group checks only |
+| [Date Difference](tools/date-difference/) | Productivity | [collection](collection.js) | [interactions.py](tests/interactions.py) |
+| [Date Offset](tools/date-offset/) | Productivity | [collection](collection.js) | [interactions.py](tests/interactions.py) |
 | [Kanban Board](tools/kanban-board/) | Productivity | [desk](desk.js) | [browsers.py](tests/browsers.py) |
 | [Notes](tools/notes/) | Productivity | [utilities](utilities.js) | [interactions.py](tests/interactions.py) |
 | [Pomodoro](tools/pomodoro/) | Productivity | [utilities](utilities.js) | [interactions.py](tests/interactions.py) |
 | [Stopwatch](tools/stopwatch/) | Productivity | [basic](basic.js) | [interactions.py](tests/interactions.py) |
 | [To-Do List](tools/to-do-list/) | Productivity | [utilities](utilities.js) | [interactions.py](tests/interactions.py) |
-| [Work Hours](tools/work-hours/) | Productivity | [collection](collection.js) | Group checks only |
+| [Work Hours](tools/work-hours/) | Productivity | [collection](collection.js) | [interactions.py](tests/interactions.py) |
 | [Workflow Builder](tools/workflow-builder/) | Productivity | [pipeline](pipeline.js) | [browsers.py](tests/browsers.py), [release.py](tests/release.py) |
-| [World Clock](tools/world-clock/) | Productivity | [collection](collection.js) | Group checks only |
+| [World Clock](tools/world-clock/) | Productivity | [collection](collection.js) | [interactions.py](tests/interactions.py) |
 | [Anonymous Apex Builder](tools/anonymous-apex-builder/) | Salesforce | [pro](pro.js) | [interactions.py](tests/interactions.py) |
 | [Apex Dependency Map](tools/apex-dependency-map/) | Salesforce | [sfstudio](sfstudio.js) | [browsers.py](tests/browsers.py) |
 | [Apex Formatter](tools/apex-formatter/) | Salesforce | [hub](hub.js) | [interactions.py](tests/interactions.py) |
@@ -250,15 +250,15 @@ Regenerate with `python tests/inventory.py` after catalog or test changes.
 | [Apex String Generator](tools/apex-string-generator/) | Salesforce | [utilities](utilities.js) | [interactions.py](tests/interactions.py) |
 | [Apex Studio](tools/apex-studio/) | Salesforce | [sfstudio](sfstudio.js) | [browsers.py](tests/browsers.py) |
 | [Apex Test Class Builder](tools/apex-test-class-builder/) | Salesforce | [pro](pro.js) | [interactions.py](tests/interactions.py) |
-| [Apex Test Data Generator](tools/apex-test-data-generator/) | Salesforce | [hub](hub.js) | Group checks only |
+| [Apex Test Data Generator](tools/apex-test-data-generator/) | Salesforce | [hub](hub.js) | [interactions.py](tests/interactions.py) |
 | [Bulk ID Converter](tools/bulk-id-converter/) | Salesforce | [hub](hub.js) | [phase5.py](tests/phase5.py) |
 | [Custom Field Name Builder](tools/custom-field-name-builder/) | Salesforce | [advanced](advanced.js) | [interactions.py](tests/interactions.py) |
 | [Debug Log Analyzer](tools/debug-log-analyzer/) | Salesforce | [hub](hub.js) | [interactions.py](tests/interactions.py) |
-| [Deployment Checklist](tools/deployment-checklist/) | Salesforce | [hub](hub.js) | Group checks only |
+| [Deployment Checklist](tools/deployment-checklist/) | Salesforce | [hub](hub.js) | [interactions.py](tests/interactions.py) |
 | [Deployment Manifest](tools/deployment-manifest/) | Salesforce | [pro](pro.js) | [browsers.py](tests/browsers.py) |
 | [Execution Waterfall](tools/execution-waterfall/) | Salesforce | [sfstudio](sfstudio.js) | [browsers.py](tests/browsers.py) |
 | [Flow Map](tools/flow-map/) | Salesforce | [sfstudio](sfstudio.js) | [browsers.py](tests/browsers.py) |
-| [Formula Formatter](tools/formula-formatter/) | Salesforce | [hub](hub.js) | Group checks only |
+| [Formula Formatter](tools/formula-formatter/) | Salesforce | [hub](hub.js) | [interactions.py](tests/interactions.py) |
 | [Formula Validator](tools/formula-validator/) | Salesforce | [pro](pro.js) | [interactions.py](tests/interactions.py) |
 | [Governor Limit Chart](tools/governor-limit-chart/) | Salesforce | [pro](pro.js) | [browsers.py](tests/browsers.py) |
 | [ID Prefix Finder](tools/id-prefix-finder/) | Salesforce | [hub](hub.js) | [interactions.py](tests/interactions.py) |
@@ -269,16 +269,16 @@ Regenerate with `python tests/inventory.py` after catalog or test changes.
 | [Metadata Compare](tools/metadata-compare/) | Salesforce | [sfstudio](sfstudio.js) | [browsers.py](tests/browsers.py) |
 | [Object ID Lookup](tools/object-id-lookup/) | Salesforce | [pro](pro.js) | [interactions.py](tests/interactions.py) |
 | [Package XML Generator](tools/package-xml-generator/) | Salesforce | [hub](hub.js) | [phase5.py](tests/phase5.py) |
-| [Record Factory](tools/record-factory/) | Salesforce | [sfstudio](sfstudio.js) | Group checks only |
-| [Record URL Builder](tools/record-url-builder/) | Salesforce | [hub](hub.js) | Group checks only |
+| [Record Factory](tools/record-factory/) | Salesforce | [sfstudio](sfstudio.js) | [interactions.py](tests/interactions.py) |
+| [Record URL Builder](tools/record-url-builder/) | Salesforce | [hub](hub.js) | [interactions.py](tests/interactions.py) |
 | [SOQL Builder](tools/soql-builder/) | Salesforce | [utilities](utilities.js) | [interactions.py](tests/interactions.py) |
 | [SOQL IN List](tools/soql-in-list/) | Salesforce | [advanced](advanced.js) | [interactions.py](tests/interactions.py) |
 | [SOQL Playground](tools/soql-playground/) | Salesforce | [pro](pro.js) | [interactions.py](tests/interactions.py) |
-| [SOQL Relationship Map](tools/soql-relationship-map/) | Salesforce | [sfstudio](sfstudio.js) | Group checks only |
+| [SOQL Relationship Map](tools/soql-relationship-map/) | Salesforce | [sfstudio](sfstudio.js) | [interactions.py](tests/interactions.py) |
 | [SOQL to Apex](tools/soql-to-apex/) | Salesforce | [pro](pro.js) | [interactions.py](tests/interactions.py) |
 | [Salesforce ID Converter](tools/salesforce-id-converter/) | Salesforce | [utilities](utilities.js) | [interactions.py](tests/interactions.py) |
 | [Salesforce ID Extractor](tools/salesforce-id-extractor/) | Salesforce | [advanced](advanced.js) | [interactions.py](tests/interactions.py) |
-| [Salesforce Interview Lab](tools/salesforce-interview-lab/) | Salesforce | [sfstudio](sfstudio.js) | Group checks only |
+| [Salesforce Interview Lab](tools/salesforce-interview-lab/) | Salesforce | [sfstudio](sfstudio.js) | [interactions.py](tests/interactions.py) |
 | [Trigger Framework](tools/trigger-framework/) | Salesforce | [pro](pro.js) | [interactions.py](tests/interactions.py) |
 | [Visual SOQL Builder](tools/visual-soql-builder/) | Salesforce | [hub](hub.js) | [browsers.py](tests/browsers.py), [phase5.py](tests/phase5.py) |
 | [Background Replacement](tools/background-replacement/) | Studio | [studio](studio.js) | [release.py](tests/release.py) |
@@ -291,57 +291,57 @@ Regenerate with `python tests/inventory.py` after catalog or test changes.
 | [PDF to PowerPoint](tools/pdf-to-powerpoint/) | Studio | [studio](studio.js) | [release.py](tests/release.py) |
 | [QR Scanner](tools/qr-scanner/) | Studio | [studio](studio.js) | [release.py](tests/release.py) |
 | [Scanned PDF OCR](tools/scanned-pdf-ocr/) | Studio | [studio](studio.js) | [release.py](tests/release.py) |
-| [Arithmetic Sequence](tools/arithmetic-sequence/) | Study | [daily](daily.js) | Group checks only |
-| [Attendance Planner](tools/attendance-planner/) | Study | [daily](daily.js) | Group checks only |
+| [Arithmetic Sequence](tools/arithmetic-sequence/) | Study | [daily](daily.js) | [regression.py](tests/regression.py) |
+| [Attendance Planner](tools/attendance-planner/) | Study | [daily](daily.js) | [regression.py](tests/regression.py) |
 | [CGPA Calculator](tools/cgpa-calculator/) | Study | [daily](daily.js) | [phase5.py](tests/phase5.py) |
-| [Combinations Calculator](tools/combinations-calculator/) | Study | [daily](daily.js) | Group checks only |
-| [Cylinder Calculator](tools/cylinder-calculator/) | Study | [daily](daily.js) | Group checks only |
-| [Distance Between Points](tools/distance-between-points/) | Study | [daily](daily.js) | Group checks only |
-| [Exam Time Split](tools/exam-time-split/) | Study | [extras](extras.js) | Group checks only |
+| [Combinations Calculator](tools/combinations-calculator/) | Study | [daily](daily.js) | [regression.py](tests/regression.py) |
+| [Cylinder Calculator](tools/cylinder-calculator/) | Study | [daily](daily.js) | [regression.py](tests/regression.py) |
+| [Distance Between Points](tools/distance-between-points/) | Study | [daily](daily.js) | [regression.py](tests/regression.py) |
+| [Exam Time Split](tools/exam-time-split/) | Study | [extras](extras.js) | [regression.py](tests/regression.py) |
 | [Final Exam Target](tools/final-exam-target/) | Study | [daily](daily.js) | [interactions.py](tests/interactions.py) |
 | [Flashcard Maker](tools/flashcard-maker/) | Study | [daily](daily.js) | [phase5.py](tests/phase5.py) |
-| [Percentile Rank](tools/percentile-rank/) | Study | [extras](extras.js) | Group checks only |
-| [Quadratic Solver](tools/quadratic-solver/) | Study | [daily](daily.js) | Group checks only |
-| [Revision Planner](tools/revision-planner/) | Study | [extras](extras.js) | Group checks only |
+| [Percentile Rank](tools/percentile-rank/) | Study | [extras](extras.js) | [regression.py](tests/regression.py) |
+| [Quadratic Solver](tools/quadratic-solver/) | Study | [daily](daily.js) | [regression.py](tests/regression.py) |
+| [Revision Planner](tools/revision-planner/) | Study | [extras](extras.js) | [regression.py](tests/regression.py) |
 | [Scientific Calculator](tools/scientific-calculator/) | Study | [daily](daily.js) | [browsers.py](tests/browsers.py), [phase5.py](tests/phase5.py) |
-| [Study Streak Target](tools/study-streak-target/) | Study | [extras](extras.js) | Group checks only |
-| [Timetable Maker](tools/timetable-maker/) | Study | [daily](daily.js) | Group checks only |
-| [Typing Practice](tools/typing-practice/) | Study | [daily](daily.js) | Group checks only |
-| [Vector Components](tools/vector-components/) | Study | [extras](extras.js) | Group checks only |
-| [Weighted Grade](tools/weighted-grade/) | Study | [extras](extras.js) | Group checks only |
-| [Action Item Extractor](tools/action-item-extractor/) | Text | [desk](desk.js) | Group checks only |
+| [Study Streak Target](tools/study-streak-target/) | Study | [extras](extras.js) | [regression.py](tests/regression.py) |
+| [Timetable Maker](tools/timetable-maker/) | Study | [daily](daily.js) | [interactions.py](tests/interactions.py) |
+| [Typing Practice](tools/typing-practice/) | Study | [daily](daily.js) | [interactions.py](tests/interactions.py) |
+| [Vector Components](tools/vector-components/) | Study | [extras](extras.js) | [regression.py](tests/regression.py) |
+| [Weighted Grade](tools/weighted-grade/) | Study | [extras](extras.js) | [regression.py](tests/regression.py) |
+| [Action Item Extractor](tools/action-item-extractor/) | Text | [desk](desk.js) | [interactions.py](tests/interactions.py) |
 | [Anagram Checker](tools/anagram-checker/) | Text | [advanced](advanced.js) | [interactions.py](tests/interactions.py) |
 | [Case Converter](tools/case-converter/) | Text | [basic](basic.js) | [interactions.py](tests/interactions.py) |
 | [Duplicate Line Remover](tools/duplicate-line-remover/) | Text | [collection](collection.js) | [interactions.py](tests/interactions.py) |
 | [Email List Extractor](tools/email-list-extractor/) | Text | [advanced](advanced.js) | [interactions.py](tests/interactions.py) |
 | [Find and Replace](tools/find-and-replace/) | Text | [collection](collection.js) | [interactions.py](tests/interactions.py) |
 | [Initials Maker](tools/initials-maker/) | Text | [collection](collection.js) | [interactions.py](tests/interactions.py) |
-| [JSON Schema Draft](tools/json-schema-draft/) | Text | [desk](desk.js) | Group checks only |
+| [JSON Schema Draft](tools/json-schema-draft/) | Text | [desk](desk.js) | [interactions.py](tests/interactions.py) |
 | [Line Numberer](tools/line-numberer/) | Text | [collection](collection.js) | [interactions.py](tests/interactions.py) |
 | [Line Sorter](tools/line-sorter/) | Text | [collection](collection.js) | [interactions.py](tests/interactions.py) |
 | [List Comparison](tools/list-comparison/) | Text | [advanced](advanced.js) | [interactions.py](tests/interactions.py) |
 | [List Joiner](tools/list-joiner/) | Text | [collection](collection.js) | [interactions.py](tests/interactions.py) |
-| [Meeting Minutes](tools/meeting-minutes/) | Text | [desk](desk.js) | Group checks only |
+| [Meeting Minutes](tools/meeting-minutes/) | Text | [desk](desk.js) | [interactions.py](tests/interactions.py) |
 | [Palindrome Checker](tools/palindrome-checker/) | Text | [collection](collection.js) | [interactions.py](tests/interactions.py) |
 | [Paragraph Formatter](tools/paragraph-formatter/) | Text | [advanced](advanced.js) | [interactions.py](tests/interactions.py) |
 | [Reading Time](tools/reading-time/) | Text | [collection](collection.js) | [interactions.py](tests/interactions.py) |
 | [Slug Generator](tools/slug-generator/) | Text | [collection](collection.js) | [regression.py](tests/regression.py) |
 | [Text Compare](tools/text-compare/) | Text | [utilities](utilities.js) | [interactions.py](tests/interactions.py) |
-| [Text Redactor](tools/text-redactor/) | Text | [desk](desk.js) | Group checks only |
+| [Text Redactor](tools/text-redactor/) | Text | [desk](desk.js) | [interactions.py](tests/interactions.py) |
 | [Text Reverser](tools/text-reverser/) | Text | [collection](collection.js) | [interactions.py](tests/interactions.py) |
 | [URL Extractor](tools/url-extractor/) | Text | [advanced](advanced.js) | [interactions.py](tests/interactions.py) |
 | [Whitespace Cleaner](tools/whitespace-cleaner/) | Text | [collection](collection.js) | [interactions.py](tests/interactions.py) |
 | [Word Counter](tools/word-counter/) | Text | [basic](basic.js) | [browsers.py](tests/browsers.py), [interactions.py](tests/interactions.py) |
 | [Word Frequency](tools/word-frequency/) | Text | [collection](collection.js) | [interactions.py](tests/interactions.py) |
-| [Coin Toss](tools/coin-toss/) | Utilities | [collection](collection.js) | Group checks only |
-| [Color Picker](tools/color-picker/) | Utilities | [collection](collection.js) | Group checks only |
-| [Contrast Checker](tools/contrast-checker/) | Utilities | [collection](collection.js) | Group checks only |
-| [Dice Roller](tools/dice-roller/) | Utilities | [collection](collection.js) | Group checks only |
+| [Coin Toss](tools/coin-toss/) | Utilities | [collection](collection.js) | [interactions.py](tests/interactions.py) |
+| [Color Picker](tools/color-picker/) | Utilities | [collection](collection.js) | [interactions.py](tests/interactions.py) |
+| [Contrast Checker](tools/contrast-checker/) | Utilities | [collection](collection.js) | [interactions.py](tests/interactions.py) |
+| [Dice Roller](tools/dice-roller/) | Utilities | [collection](collection.js) | [interactions.py](tests/interactions.py) |
 | [Palette Generator](tools/palette-generator/) | Utilities | [collection](collection.js) | [regression.py](tests/regression.py) |
 | [Password Generator](tools/password-generator/) | Utilities | [basic](basic.js) | [interactions.py](tests/interactions.py) |
 | [QR Generator](tools/qr-generator/) | Utilities | [files](files.js) | [regression.py](tests/regression.py), [release.py](tests/release.py) |
-| [Random Number Generator](tools/random-number-generator/) | Utilities | [collection](collection.js) | Group checks only |
+| [Random Number Generator](tools/random-number-generator/) | Utilities | [collection](collection.js) | [interactions.py](tests/interactions.py) |
 | [Random Picker](tools/random-picker/) | Utilities | [basic](basic.js) | [interactions.py](tests/interactions.py) |
-| [Spin Wheel](tools/spin-wheel/) | Utilities | [utilities](utilities.js) | Group checks only |
-| [Team Generator](tools/team-generator/) | Utilities | [collection](collection.js) | Group checks only |
-| [Unit Converter](tools/unit-converter/) | Utilities | [utilities](utilities.js) | Group checks only |
+| [Spin Wheel](tools/spin-wheel/) | Utilities | [utilities](utilities.js) | [interactions.py](tests/interactions.py) |
+| [Team Generator](tools/team-generator/) | Utilities | [collection](collection.js) | [interactions.py](tests/interactions.py) |
+| [Unit Converter](tools/unit-converter/) | Utilities | [utilities](utilities.js) | [interactions.py](tests/interactions.py) |

@@ -105,6 +105,20 @@ with sync_playwright() as p:
  visit('text-compare');t.fill('#work textarea:first-child','A');t.fill('#other','B');hit('Compare')
  assert t.locator('.diff9 .different').count()==2 and 'Line 1' in out()
  for tool,sample,needle in [
+  ('byte-counter','abc','3 bytes'),('unicode-inspector','A','U+0041'),
+  ('css-minifier','a    b','a b'),('json-flatten',None,'/data/name'),
+  ('formula-formatter','IF(TRUE,1,0)','IF'),('record-factory',None,'Sample 5'),
+  ('apex-test-data-generator',None,'Test loan'),('soql-relationship-map',None,'Account'),
+  ('salesforce-interview-lab',None,'Batch Apex'),('action-item-extractor',None,'Send quote'),
+  ('text-redactor',None,'[email]'),('meeting-minutes',None,'Ship Friday'),('json-schema-draft',None,'properties'),
+  ('quotation-generator',None,'QUOTATION'),('timetable-maker',None,'Maths'),
+  ('decision-maker',None,'Option B · 13'),('meeting-agenda',None,'09:10'),('recipe-scaler',None,'375'),
+  ('border-radius-designer',None,'border-radius:'),('box-shadow-designer',None,'box-shadow:'),
+  ('button-designer',None,'padding:'),('fluid-type-designer',None,'clamp('),
+  ('stripe-pattern-maker',None,'repeating-linear-gradient'),('text-shadow-designer',None,'text-shadow:'),
+  ('caption-planner','News','News'),('color-picker',None,'rgb('),('gradient-generator',None,'linear-gradient'),
+  ('contrast-checker',None,': 1'),('unit-converter',None,'0.001 km'),('work-hours',None,'8 hours'),
+  ('team-generator','Ana\nBob\nEve\nZoe','Ana'),('spin-wheel','One','choices'),
   ('list-joiner','a\nb','a, b'),('html-entities','<a>','&lt;a&gt;'),
   ('duplicate-line-remover','hello\nhello','hello'),
   ('line-sorter','b\na','a\nb'),('text-reverser','ab','ba'),
@@ -129,6 +143,19 @@ with sync_playwright() as p:
   assert needle in out(),(tool,out())
  visit('find-and-replace');t.fill('#work textarea','aba');t.fill('#find','a');t.fill('#replace','x')
  hit('Replace');assert out()=='xbx'
+ for tool in ['payment-receipt','purchase-order','expense-claim','project-brief','delivery-note']:
+  visit(tool);t.fill('#doc0','Example');hit('Preview');assert 'Example' in out(),tool
+ visit('world-clock');assert 'Kolkata' in out()
+ visit('date-difference');t.fill('#start','2024-02-28');t.fill('#end','2024-03-01');hit('Calculate');assert '2 days' in out()
+ visit('date-offset');t.fill('#start','2024-02-28');t.fill('#days','1');t.click('#work .action');assert '2024-02-29' in out()
+ visit('coin-toss');hit('Flip');assert out().startswith(('Heads','Tails'))
+ visit('dice-roller');t.click('#work .action');assert 2<=int(out().split('=')[-1])<=12
+ visit('random-number-generator');t.click('#work .action');assert 1<=int(out())<=100
+ visit('record-url-builder');t.fill('#rid','001A000010khO8J');hit('Build');assert '/001A000010khO8J/' in out()
+ visit('deployment-checklist');t.locator('#tasks input').first.check();t.reload();assert t.locator('#tasks input').first.is_checked()
+ visit('typing-practice');t.fill('#practice',t.locator('#work textarea').first.input_value());assert 'Complete!' in out()
+ visit('rich-text-editor');t.fill('[contenteditable]','Example');hit('Use result');assert 'Example' in out()
+ visit('shopping-list');t.fill('#entry','Apples');hit('Add');t.reload();assert 'Apples' in t.inner_text('#entries')
  visit('stopwatch');hit('Lap');assert t.locator('#work li').count()==1
  visit('to-do-list');t.fill('#task','Audit');t.press('#task','Enter');t.reload()
  assert 'Audit' in t.inner_text('#tasks')

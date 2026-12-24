@@ -118,6 +118,9 @@ with sync_playwright() as p:
   t.goto(url+'#workspace')
   t.wait_for_selector('#splitView')
   t.click('#splitView')
+  t.wait_for_selector('.panes.dual')
+  t.locator('.resize9 input').evaluate("e=>{e.value=55;e.dispatchEvent(new Event('input'))}")
+  assert t.locator('.panes').evaluate("e=>e.style.getPropertyValue('--left9')")=='55fr'
   source=t.frame_locator('iframe[title="JSON Formatter"]')
   target=t.frame_locator('iframe[title="JSON to Apex"]')
   source.locator('textarea').fill('{"account":"Test"}')
