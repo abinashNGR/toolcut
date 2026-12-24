@@ -56,7 +56,11 @@ with sync_playwright() as p:
  visit('notes');t.fill('textarea','Saved note');t.reload();assert t.input_value('textarea')=='Saved note'
  visit('password-generator');assert len(out())==16
  visit('uuid-generator');hit('Generate');assert len(out())==36
- t.goto(url);t.locator('.save').first.click();t.click('[href="#favorites"]');t.wait_for_selector('.card')
+ t.goto(url)
+ saved=t.locator('.save').first.get_attribute('data-id')
+ t.locator('.save').first.click();t.click('nav [href="#favorites"]')
+ t.wait_for_selector('main h2:text-is("Favorites")')
+ assert t.locator('.save').first.get_attribute('data-id')==saved
  assert t.locator('article').count()==1
  hit('Toggle dark mode');t.reload();assert t.evaluate("document.body.classList.contains('dark')")
  hit('Toggle dark mode')
