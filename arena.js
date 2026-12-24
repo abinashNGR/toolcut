@@ -187,7 +187,11 @@ function mountConsole(item) {
   strip.className = "deck5";
   strip.innerHTML =
     '<button id="hold5">Pause game</button><button id="reset5">Start over</button><small></small>';
-  work.before(strip);
+  const volume=document.createElement('input')
+ volume.type='range';volume.value=read('volume6',70);volume.setAttribute('aria-label','Game volume')
+ volume.oninput=()=>save('volume6',+volume.value)
+ strip.insertBefore(volume,strip.lastChild)
+ work.before(strip);
   const hold = strip.firstChild;
   function freeze(on) {
     clock.freeze(on);
@@ -198,6 +202,7 @@ function mountConsole(item) {
   hold.onclick = () => freeze(!work.inert);
   $("#reset5").onclick = () => {
     if (confirm("Restart this game?")) {
+      if(slug(item)==="sudoku")save("sudoku6",null)
       if (item[6] === "quests") localStorage.removeItem("quest-" + slug(item));
       render();
     }

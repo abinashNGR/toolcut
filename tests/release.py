@@ -162,3 +162,16 @@ with sync_playwright() as p:
    with t.expect_download() as d:hit('Download PDF')
    with fitz.open(d.value.path()) as doc:assert len(doc)==1
   assert not errors,errors
+  t.goto(url+'#studio/PDF');t.locator('#inputs6 input').set_input_files(pdf)
+  t.wait_for_selector('.pages6 canvas')
+  t.check('.pages6 input');hit('Rotate selected')
+  with t.expect_download() as d:hit('Export PDF')
+  with fitz.open(d.value.path()) as doc:assert doc[0].rotation==90
+  t.goto(url+'#studio/Image');t.locator('#inputs6 input[type=file]').set_input_files(im)
+  t.wait_for_function("document.querySelector('#preview6 canvas')?.width===310")
+  t.fill('#water6','ToolCut')
+  with t.expect_download() as d:hit('Export PNG')
+  assert Image.open(d.value.path()).size==(310,240)
+  t.goto(url+'#studio/SQL');hit('Run')
+  t.wait_for_function("document.querySelector('.lab6 output').textContent.includes('ToolCut')",timeout=25000)
+  assert not errors,errors

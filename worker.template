@@ -11,7 +11,7 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{
  await self.clients.claim()
 })()));
 // Only cache fixed, versioned tool dependencies requested by this app.
-const optional=new Set([
+const optional=new Set(["sql.js@1.13.0/dist/sql-wasm.js","sql.js@1.13.0/dist/sql-wasm.wasm",
   "papaparse@5.5.3/papaparse.min.js",
   "gifenc@1.0.3/dist/gifenc.esm.js",
   "jsqr@1.4.0/dist/jsQR.js",

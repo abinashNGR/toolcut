@@ -34,8 +34,14 @@ function theme(dark) {
   $("#theme").innerHTML = icon(dark ? "sun" : "moon");
   save("dark", dark);
 }
-theme(read("dark", false));
-$("#theme").onclick = () => theme(!document.body.classList.contains("dark"));
+const system6=matchMedia('(prefers-color-scheme: dark)')
+function applyTheme6(mode){
+ document.body.classList.toggle('oled6',mode==='AMOLED')
+ theme(mode==='System'?system6.matches:['Dark','AMOLED'].includes(mode))
+}
+applyTheme6(read('appearance',read('dark',false)?'Dark':'Light'))
+system6.onchange=()=>{if(read('appearance','')==='System')applyTheme6('System')}
+$('#theme').onclick=()=>{const mode=document.body.classList.contains('dark')?'Light':'Dark';save('appearance',mode);applyTheme6(mode);if($('#look6'))$('#look6').value=mode}
 const tools = catalog.filter((x) => x[5] !== "Games"),
   games = catalog.filter((x) => x[5] === "Games");
 const items = [...tools, ...games];
@@ -70,7 +76,7 @@ async function boot(register) {
   if (Object.keys(scores).length !== Object.keys(active).length)
     save("achievements", active);
 
-  startWorkspace();
+  startWorkspace();localize6();
   document.body.classList.toggle("compact5", read("compact5", false));
   $("#finder kbd").textContent = "Ctrl " + read("shortcut", "k").toUpperCase();
   render();
@@ -169,6 +175,11 @@ function render() {
   document.body.classList.toggle("inBench", page === "workspace");
   $("#hero").hidden = !!item || page === "workspace";
   if (page === "workspace" && !embedded) return workbench();
+  if(!q&&page.startsWith('studio/')){
+ const pending=document.createElement('p');pending.textContent='Opening studio…';main.append(pending)
+ import('./lab.js').then(m=>{if(pending.isConnected)m.lab(page.split('/')[1])}).catch(e=>{pending.textContent=e.message})
+ return
+ }
   if (q) {
     const matches = rankItems(q);
     const batch = 24;
@@ -396,6 +407,7 @@ function render() {
       items.filter((x) => favorites.includes(slug(x))),
       "bookmark",
     );
+  main.insertAdjacentHTML("beforeend",'<section class="studios6"><strong>Studios</strong><a href="#studio/JSON">Developer</a><a href="#studio/Salesforce">Salesforce</a><a href="#studio/PDF">PDF pages</a><a href="#studio/Image">Photo</a><a href="#studio/Signature">Signature</a></section>')
   homeLinks();
   quickStart();
   main.insertAdjacentHTML(

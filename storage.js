@@ -1,5 +1,5 @@
 // Only ToolCut-owned keys participate in export and restore.
-const knownKeys = [
+const knownKeys = ["appearance","lang6","sizes6","volume6",
   "sudokuLevel",
   "kanban",
   "compact5",
@@ -93,6 +93,10 @@ function exportBackup() {
   );
 }
 function validSetting(k, v) {
+ if(k==='appearance')return ['Light','Dark','AMOLED','System'].includes(v)
+ if(k==='lang6')return ['English','हिन्दी','ଓଡ଼ିଆ'].includes(v)
+ if(k==='sizes6')return v&&typeof v==='object'&&!Array.isArray(v)&&Object.values(v).every(n=>[70,85,100].includes(n))
+ if(k==='volume6')return Number.isInteger(v)&&v>=0&&v<=100
   const ids = (a) =>
     Array.isArray(a) &&
     a.length <= 8 &&

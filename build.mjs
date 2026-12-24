@@ -213,7 +213,7 @@ import { createHash } from "node:crypto";
 const assets = [...template.matchAll(/<script defer src="([^"]+)"/g)].map(
   (match) => match[1],
 );
-assets.push(
+assets.push("lab.js","lab-worker.js","media6.js",
   "extensions.js",
   "scan-worker.js",
   "compress-worker.js",

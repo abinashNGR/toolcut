@@ -212,4 +212,21 @@ with sync_playwright() as p:
   assert 'JSON Formatter' in t.inner_text('.start5')
   assert t.evaluate('Object.entries(backupData().data).every(([k,v])=>validSetting(k,v))')
   assert not errors,errors
+  # Studio checks
+  for width in [360,768,1280]:
+   t.set_viewport_size({'width':width,'height':850})
+   for name in ['JSON','API','SQL','Regex','Code','Git','XML','Salesforce','PDF','Image','Signature']:
+    t.goto(url+'#studio/'+name)
+    t.wait_for_selector('.lab6 h1:text-is("'+name+' Studio")')
+    assert t.evaluate('document.documentElement.scrollWidth<=innerWidth'),(name,width)
+  t.goto(url+'#studio/JSON');t.fill('#source6','{"key":2}');t.fill('#against6','{"key":4}')
+  t.click('#actions6 button:last-child');assert '/key' in t.inner_text('output')
+  t.goto(url+'#studio/Regex');t.wait_for_function("document.querySelector('.lab6 output')?.textContent.includes('Welcome')")
+  t.goto(url+'#studio/Salesforce');t.select_option('#kind6','SOQL review');t.fill('#source6','SELECT Id FROM Contact');t.click('#actions6 button')
+  assert 'WHERE' in t.inner_text('output')
+  t.goto(url+'#studio/Git');t.click('#actions6 button:first-child');assert 'feature' in t.inner_text('output')
+  t.goto(url+'games/sudoku/');t.check('#pencil6')
+  cell=t.locator('.board input:enabled').first;cell.fill('3');t.reload();assert cell.get_attribute('placeholder')=='3'
+  t.goto(url+'#dashboard');t.select_option('#look6','AMOLED');t.reload();assert t.evaluate("document.body.classList.contains('oled6')")
+  assert not errors,errors
   b.close()

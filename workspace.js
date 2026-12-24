@@ -37,7 +37,7 @@ function startWorkspace() {
     softReveal(main);
   };
   drawer.innerHTML =
-    '<div class="brand"><h2>ToolCut</h2><button aria-label="Close menu">×</button></div><a href="#workspace">Smart workspace</a><a href="#dashboard">My dashboard</a><a href="salesforce/">Salesforce workspace</a><a href="#games">Games <b>' +
+    '<div class="brand"><h2>ToolCut</h2><button aria-label="Close menu">×</button></div><a href="#studio/JSON">Studios</a><a href="#workspace">Smart workspace</a><a href="#dashboard">My dashboard</a><a href="salesforce/">Salesforce workspace</a><a href="#games">Games <b>' +
     games.length +
     "</b></a><h3>Tool categories</h3>" +
     Object.entries(groups)
@@ -240,7 +240,7 @@ function workspaceTools(item, work, panel) {
     }
     sync();
     work.addEventListener("click", (e) => {
-      if (!sound || !e.target.closest("button") || !window.AudioContext) return;
+      if (!sound || !read("volume6",70) || !e.target.closest("button") || !window.AudioContext) return;
       gameAudio ??= new AudioContext();
       const osc = gameAudio.createOscillator(),
         gain = gameAudio.createGain(),
@@ -250,7 +250,7 @@ function workspaceTools(item, work, panel) {
         slug(item).length * 17 +
         (e.target.closest("button").textContent.length % 6) * 35;
       osc.type = item[6] === "arcade" ? "triangle" : "sine";
-      gain.gain.setValueAtTime(0.045, t);
+      gain.gain.setValueAtTime(0.045*read("volume6",70)/100, t);
       gain.gain.exponentialRampToValueAtTime(0.001, t + 0.085);
       osc.connect(gain).connect(gameAudio.destination);
       osc.start();
@@ -614,7 +614,7 @@ function arrange5() {
   deck.className = "start5";
   deck.innerHTML =
     '<h2>My shortcuts</h2><p>Drag to reorder or use the arrow buttons. Pin more from any tool or game.</p><div></div><button id="density5">Compact layout</button>';
-  main.prepend(deck);
+  main.prepend(deck);settings6(deck);
   const density = $("#density5");
   function sync() {
     density.setAttribute(
@@ -723,7 +723,38 @@ function orderDashboard() {
         b.focus();
       };
     });
+    const size=document.createElement('button')
+ size.textContent='Resize';size.setAttribute('aria-label','Resize '+key)
+ function resize(n){widget.style.width=n+'%';size.textContent=n+'% ↔'}
+ resize(read('sizes6',{})[key]||100)
+ size.onclick=()=>{const map=read('sizes6',{});map[key]=widget.style.width==='100%'?70:widget.style.width==='70%'?85:100;save('sizes6',map);resize(map[key])}
+ handle.append(size)
     widget.prepend(handle);
     main.append(widget);
   }
 }
+function localize6(){
+ const languages={'हिन्दी':['hi','होम','सभी टूल','खेल','कार्यस्थल','पसंदीदा','टूल या खेल खोजें','काम पूरा करें।','थोड़ा खेलें।','फ़ाइल संपादित करें, वर्कफ़्लो बनाएँ या कोई खेल खेलें।'],
+ 'ଓଡ଼ିଆ':['or','ମୂଳ ପୃଷ୍ଠା','ସମସ୍ତ ଟୁଲ୍','ଖେଳ','କାର୍ଯ୍ୟକ୍ଷେତ୍ର','ପସନ୍ଦ','ଟୁଲ୍ କିମ୍ବା ଖେଳ ଖୋଜନ୍ତୁ','କାମ ସାରନ୍ତୁ।','ଟିକେ ଖେଳନ୍ତୁ।','ଫାଇଲ୍ ସମ୍ପାଦନ କରନ୍ତୁ, କାର୍ଯ୍ୟଧାରା ତିଆରି କରନ୍ତୁ କିମ୍ବା ଖେଳ ଖେଳନ୍ତୁ।']}
+ const l=languages[read('lang6','English')];if(!l)return
+ document.querySelectorAll('nav a').forEach((a,i)=>{a.lang=l[0];a.textContent=l[i+1]})
+ search.placeholder=l[6];search.setAttribute('aria-label',l[6])
+ const h=$('.intro h1');if(h){h.firstChild.textContent=l[7];h.querySelector('span').textContent=l[8];$('.intro p').textContent=l[9];$('.intro').lang=l[0]}
+}
+function settings6(deck){
+ const settings=document.createElement('section');settings.className='deck5'
+ settings.innerHTML=choice('Appearance','look6',['Light','Dark','System','AMOLED'])+choice('Home and navigation','language6',['English','हिन्दी','ଓଡ଼ିଆ'])+'<label><input type="checkbox" id="files6"> Remember file names on this device</label><button>Clear file names</button><pre></pre>'
+ deck.append(settings)
+ $('#look6').value=read('appearance',read('dark',false)?'Dark':'Light')
+ $('#look6').onchange=e=>{save('appearance',e.target.value);applyTheme6(e.target.value)}
+ $('#language6').value=read('lang6','English')
+ $('#language6').onchange=e=>{save('lang6',e.target.value);location.reload()}
+ const files=$('#files6');files.checked=read('fileConsent6',false)
+ function clear(){save('names6',[]);settings.lastChild.textContent=''}
+ files.onchange=()=>{save('fileConsent6',files.checked);if(!files.checked)clear()}
+ settings.querySelector('button').onclick=clear
+ if(files.checked)settings.lastChild.textContent=read('names6',[]).join('\n')
+}
+document.addEventListener('change',e=>{
+ if(e.target.type==='file'&&read('fileConsent6',false))save('names6',[...new Set([...Array.from(e.target.files,f=>f.name),...read('names6',[])])].slice(0,12))
+})

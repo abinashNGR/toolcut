@@ -140,7 +140,7 @@ export function register(add, games) {
     const cells = tiles(
       8,
       (i) => {
-        if (!game || game.game_over()) return;
+        if (!game || game.game_over()||expired) return;
         const s = sq(i);
         if (
           selected &&
@@ -153,12 +153,15 @@ export function register(add, games) {
                 : val("promotion")[0].toLowerCase(),
           })
         ) {
+          if(!started&&minutes.value!=='Off'){started=true;minutes.disabled=true;left=[+minutes.value*60,+minutes.value*60];last=playClock.now();clockTick()}
           $("#opponent").disabled = true;
           if ($("#opponent").selectedIndex && !game.game_over()) {
             const moves = game.moves({ verbose: true });
             const values = { q: 9, r: 5, b: 3, n: 3, p: 1 };
+            function risk(m){if($('#opponent').selectedIndex!==2)return 0
+ game.move(m);const loss=Math.max(0,...game.moves({verbose:true}).map(r=>r.san.includes('#')?100:values[r.captured]||0));game.undo();return loss}
             const score = (m) =>
-              Math.random() +
+              Math.random() - risk(m) +
               ($("#opponent").selectedIndex === 2
                 ? m.san.includes("#")
                   ? 100
@@ -199,6 +202,17 @@ export function register(add, games) {
         ]),
     );
     $(".tiles").classList.add("chess");
+ $('.tiles').insertAdjacentHTML('beforebegin',choice('Board','board6',['Classic','Forest','Ocean'])+choice('Minutes per player','minutes6',['Off','3','5','10'])+'<strong id="clock6"></strong>')
+ const minutes=$('#minutes6')
+ let started=false,expired=false,left,last
+ $('#board6').onchange=()=>$('.tiles').dataset.board=val('board6')
+ function clockTick(){
+ if(!game||game.game_over()||expired)return
+ const now=playClock.now(),side=game.turn()==='w'?0:1;left[side]-=(now-last)/1000;last=now
+ $('#clock6').textContent=left.map((n,i)=>(i?'Black ':'White ')+Math.ceil(Math.max(0,n))+'s').join(' · ')
+ if(left[side]<=0){expired=true;show((side?'White':'Black')+' wins on time');return}
+ playClock.delay(clockTick,100)
+ }
     $(".tiles").insertAdjacentHTML(
       "afterend",
       '<p id="moves5"></p><button id="pgn5">Save game (PGN)</button>',
@@ -240,7 +254,7 @@ export function register(add, games) {
           }),
         );
         span.textContent = marks || (i % 12 === 0 ? "★ " : "") + (i + 1);
-        track.append(span);
+        if(marks)span.classList.add("token6");track.append(span);
       }
       show(
         msg +
@@ -272,11 +286,12 @@ export function register(add, games) {
       draw();
     }
     setup(
-      '<p>Roll six to enter or roll again. Stars are safe. Land exactly on step 24.</p><div id="track"></div>',
+      '<p>Roll six to enter or roll again. Stars are safe. Land exactly on step 24.</p><span id="dice6">⚄</span><div id="track"></div>',
       {
         Roll: () => {
           if (die || done) return;
           die = 1 + Math.floor(Math.random() * 6);
+ $('#dice6').textContent=String.fromCodePoint(0x267f+die);softReveal($('#dice6'),.35)
           if (!lanes[p].some(legal)) {
             const prev = die;
             die = 0;
@@ -380,7 +395,7 @@ export function register(add, games) {
       lastShot = now;
       const steps = Math.ceil(dt * 3);
       for (let step = 0; step < steps; step++) {
-        const all = [striker, ...pieces];
+        let all = [striker, ...pieces];
         for (const b of all) {
           b.x += (b.vx * dt) / steps;
           b.y += (b.vy * dt) / steps;
@@ -402,12 +417,14 @@ export function register(add, games) {
           b.x = Math.max(140 + b.r, Math.min(500 - b.r, b.x));
           b.y = Math.max(20 + b.r, Math.min(380 - b.r, b.y));
         }
-        all.forEach((a, i) => {
+        all=[striker,...pieces];all.forEach((a, i) => {
           for (const b of all.slice(i + 1)) {
             const dx = b.x - a.x,
               dy = b.y - a.y,
               d = Math.hypot(dx, dy) || 0.01;
             if (d >= a.r + b.r) continue;
+            const gap=(a.r+b.r-d)/(2*d)
+ a.x-=dx*gap;a.y-=dy*gap;b.x+=dx*gap;b.y+=dy*gap
             const impulse = ((a.vx - b.vx) * dx + (a.vy - b.vy) * dy) / (d * d);
             if (impulse > 0) {
               a.vx -= impulse * dx;
@@ -434,6 +451,9 @@ export function register(add, games) {
     }
     cleanup = () => playClock.cancel(frame);
     $("#aim").oninput = draw;
+ g.canvas.onpointerdown=e=>{if(moving)return;const r=g.canvas.getBoundingClientRect()
+ const dx=(e.clientX-r.left)*640/r.width-320,dy=334-(e.clientY-r.top)*400/r.height
+ $('#aim').value=Math.atan2(dx,dy)*180/Math.PI;$('#force').value=Math.hypot(dx,dy)/18;draw()}
     draw();
     show("Player 1 to strike");
   }
@@ -441,7 +461,7 @@ export function register(add, games) {
     let pos = 0,
       x = 0,
       side = 0,
-      speed = 0,
+      boost=3,accelerate=false,speed = 0,
       seconds = 60;
     const g = playSurface(
       "Use ← and → to steer. Stay on the road to complete 900 metres in 60 seconds.",
@@ -475,7 +495,8 @@ export function register(add, games) {
           );
         }
         strip(-2.7, 2.7, Math.floor((pos + z) / 3) % 2 ? "white" : "#e95268");
-        strip(-2.4, 2.4, "#3b3859");
+        strip(-2.4, 2.4, Math.floor((pos+z)/4)%2?'#383853':'#40405e');
+ strip(-2.25,-2.2,'white');strip(2.2,2.25,'white')
         if ((pos + z) % 5 < 2) strip(-0.05, 0.05, "#fafbff");
         if (Math.round(pos + z) % 7 === 0) {
           for (const sign of [-1, 1]) {
@@ -495,15 +516,17 @@ export function register(add, games) {
           Math.ceil(seconds) +
           " s    " +
           Math.round(speed * 3.6) +
-          " km/h",
+          " km/h · Boost "+Math.max(0,boost).toFixed(1),
         15,
         30,
       );
     }
     const control = (k, on) => {
+      if(k==="arrowup")accelerate=on;
       if (k === "arrowleft" || k === "arrowright")
         side = on ? (k === "arrowleft" ? -1 : 1) : 0;
     };
+    pad("Boost", "arrowup", control);
     pad("←", "arrowleft", control);
     pad("→", "arrowright", control);
     const game = engine(
@@ -511,9 +534,10 @@ export function register(add, games) {
       (dt) => {
         x = Math.min(6, Math.max(-6, x + side * 6 * dt));
         seconds -= dt;
+        const turbo=accelerate&&boost>0;if(turbo)boost-=dt
         speed = Math.min(
-          24,
-          Math.max(4, speed + (Math.abs(x - bend(pos + 4)) > 2 ? -28 : 7) * dt),
+          turbo?32:24,
+          Math.max(4, speed + (Math.abs(x - bend(pos + 4)) > 2 ? -28 : turbo?19:7) * dt),
         );
         pos += speed * dt;
         if (pos >= 900) {
