@@ -67,7 +67,7 @@ with sync_playwright() as p:
  t.click('nav [href="#games"]');t.wait_for_selector('.preview')
  assert t.locator('article').count()==t.evaluate('games.length')
  t.click('[href="#games/3D"]');t.wait_for_function("document.querySelectorAll('article').length===games.filter(x=>x[0].includes('3D')).length")
- for mode,count in [('Two-players',9),('Solo',30)]:
+ for mode,count in [('Two-players',7),('Solo',30)]:
   t.click(f'[href="#games/{mode}"]')
   t.wait_for_function(f"document.querySelectorAll('article').length==={count}")
   for game in ['chess','tic-tac-toe','connect-four']:
@@ -76,7 +76,6 @@ with sync_playwright() as p:
  visit('last-lantern','games')
  for _ in range(7):hit('Take 3')
  assert 'wins' in out()
- visit('risky-roll','games');hit('Roll');assert 'Rolled' in out()
  visit('flash-faceoff','games');hit('Start round');t.keyboard.press('a');assert 'Player 2' in out()
  visit('paddle-duel','games');hit('Start / Pause');t.keyboard.press('s');hit('Start / Pause');assert 'Paused' in out()
  visit('tower-flip-3d','games');hit('Start / Pause');hit('Drop');hit('Start / Pause');assert 'Paused' in out()

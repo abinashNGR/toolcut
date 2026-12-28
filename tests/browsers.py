@@ -74,7 +74,6 @@ with sync_playwright() as p:
    t.locator('#stage canvas').click()
    assert not t.evaluate('document.documentElement.scrollWidth>innerWidth')
    t.get_by_text('Restart',exact=True).click()
-  t.goto(url+'games/sudoku-quartet/');t.locator('#stage button:enabled').first.click()
   t.goto(url+'games/daily-crossword/');t.locator('#stage input:not([readonly])').first.fill('A')
   t.goto(url)
   ids=t.evaluate("tools.filter(x=>['desk','pro'].includes(x[6])).map(slug)")
@@ -179,7 +178,7 @@ with sync_playwright() as p:
   assert 'e4' in t.inner_text('#moves5')
   with t.expect_download() as pgn:t.click('#pgn5')
   assert 'e4' in pgn.value.path().read_text()
-  for name in ['snake','brick-breaker','carrom-pocket']:
+  for name in ['snake','brick-breaker']:
    t.goto(url+'games/'+name+'/')
    t.locator('#work .action').first.click()
    t.wait_for_timeout(180)
@@ -290,7 +289,7 @@ with sync_playwright() as p:
   t.wait_for_function("name=>document.querySelector('.longCatalog strong a').innerText===name",arg=names[0])
   t.click('#tiles7');t.click('#theme')
   t.goto(url+'#games');t.wait_for_selector('.gameHero')
-  assert t.locator('.grid article').count()==35
+  assert t.locator('.grid article').count()==32
   assert not errors,errors
   t.goto(url);t.click('.try7');assert 'words' in t.inner_text('.start5 pre')
   t.click('.homeSettings7 summary')

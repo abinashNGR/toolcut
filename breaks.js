@@ -78,43 +78,6 @@ export function register(add, games) {
     });
   }
   enter(
-    "Sudoku Quartet",
-    "4×4",
-    "Fill each row, column and 2×2 box with 1–4. Tap to cycle values.",
-    (root, d, end) => {
-      const cells = grid(root, 4),
-        puzzle = "1234341221434321",
-        blanks = [0, 3, 5, 6, 9, 10, 12, 15, 1, 8, 4, 14].slice(0, 8 + d * 2);
-      let turns = 0;
-      cells.forEach((b, i) => {
-        b.style.background =
-          (Math.floor(i / 8) + Math.floor((i % 4) / 2)) % 2
-            ? "var(--hero)"
-            : "var(--paper)";
-        if (!blanks.includes(i)) {
-          b.textContent = 1 + ((+puzzle[i] + day) % 4);
-          b.disabled = true;
-          return;
-        }
-        b.onclick = () => {
-          b.textContent = (+b.textContent % 4) + 1;
-          turns++;
-          const groups = Array.from({ length: 12 }, () => new Set());
-          cells.forEach((c, j) => {
-            const x = j % 4,
-              y = j >> 2;
-            for (const g of [x, 4 + y, 8 + (x >> 1) + 2 * (y >> 1)])
-              if (c.textContent) groups[g].add(c.textContent);
-          });
-          if (groups.every((g) => g.size === 4)) {
-            cells.forEach((c) => (c.disabled = true));
-            end(Math.max(1, 150 - turns), "Solved");
-          } else show(turns + " moves");
-        };
-      });
-    },
-  );
-  enter(
     "Daily Crossword",
     "Aa",
     "Solve a daily word square. Across and down share clues. Select a tile to type.",

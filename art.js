@@ -71,18 +71,6 @@ function gameArt(game) {
       tile(14 + i * 26, 15, 24, 32, i === 1 ? orange : purple, 12);
       tile(21 + i * 26, 47, 10, 5, dark);
     }
-  } else if (id === "risky-roll") {
-    for (let i = 0; i < 2; i++) {
-      tile(14 + i * 47, 9, 41, 41, i ? purple : dark, 9);
-      for (const n of [0, 2, 6, 8, ...(i ? [4] : [])])
-        tile(
-          21 + i * 47 + (n % 3) * 10,
-          16 + Math.floor(n / 3) * 10,
-          7,
-          7,
-          "white",
-        );
-    }
   } else if (id === "snake") {
     [
       [0, 2],

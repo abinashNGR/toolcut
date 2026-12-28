@@ -235,13 +235,10 @@ main.addEventListener("click", (e) => {
       );
 });
 let cleanup = () => {};
-const shared = new Set(["tic-tac-toe", "chess", "connect-four", "paddle-duel"]);
+const shared = new Set(["tic-tac-toe", "chess", "connect-four", "paddle-duel","ludo-sprint"]);
 const localOnly = new Set([
   "flash-faceoff",
   "last-lantern",
-  "risky-roll",
-  "ludo-sprint",
-  "carrom-pocket",
 ]);
 const multiplayer = (x) => shared.has(slug(x)) || localOnly.has(slug(x));
 let searchTimer;

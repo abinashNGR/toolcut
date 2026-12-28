@@ -31,12 +31,6 @@ export function register(add, games) {
         "#eed4ff",
         lantern,
       ],
-      [
-        "Risky Roll",
-        "Two players · Bank points to reach 50. A one loses your turn score.",
-        "#ffdbce",
-        risk,
-      ],
     ])
       games.push([name, desc, "games", tone, run]);
   }
@@ -67,43 +61,6 @@ export function register(add, games) {
       Restart: render,
     });
     paint();
-  }
-  function risk() {
-    let p = 0,
-      total = [0, 0],
-      pending = 0,
-      over = false;
-    function paint(msg) {
-      $("#score").textContent =
-        "P1  " + total[0] + "   •   " + total[1] + "  P2";
-      show(
-        msg +
-          " · Player " +
-          (p + 1) +
-          (over ? " wins!" : " · Unbanked " + pending),
-      );
-    }
-    setup('<div id="score"></div>', {
-      Roll: () => {
-        if (over) return;
-        const n = 1 + Math.floor(Math.random() * 6);
-        if (n === 1) {
-          p = 1 - p;
-          pending = 0;
-        } else pending += n;
-        paint("Rolled " + n);
-      },
-      Bank: () => {
-        if (over || !pending) return;
-        total[p] += pending;
-        pending = 0;
-        over = total[p] >= 50;
-        if (!over) p = 1 - p;
-        paint("Banked");
-      },
-      Restart: render,
-    });
-    paint("Roll to start");
   }
   function faceoff() {
     let scores = [0, 0],

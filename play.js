@@ -8,15 +8,9 @@ export function register(add, games) {
     ],
     [
       "Ludo Sprint",
-      "Two players · Bring two tokens home on a short track.",
+      "Race a friend or CPU to bring two tokens home.",
       "⚄",
       ludo,
-    ],
-    [
-      "Carrom Pocket",
-      "Two players · Aim the striker and pocket more coins.",
-      "◎",
-      carrom,
     ],
     ["Circuit 3D", "Race against the clock on a winding circuit.", "🏁", race],
     [
@@ -345,166 +339,11 @@ export function register(add, games) {
     );
     draw();
   }
-  function gameCanvas(html, actions) {
-    setup('<canvas class="arena" width="640" height="400"></canvas>' + html, {
-      ...actions,
-      Restart: render,
-    });
-    return $(".arena").getContext("2d");
-  }
   function disk(g, x, y, r, color) {
     g.fillStyle = color;
     g.beginPath();
     g.arc(x, y, r, 0, Math.PI * 2);
     g.fill();
-  }
-  function slider(title, id, min, max, v) {
-    return (
-      "<label>" +
-      title +
-      '<input type="range" id="' +
-      id +
-      '" min="' +
-      min +
-      '" max="' +
-      max +
-      '" value="' +
-      v +
-      '"></label>'
-    );
-  }
-  function carrom() {
-    const pieces = Array.from({ length: 7 }, (_, i) => ({
-      x: i ? 320 + 23 * Math.cos((i * Math.PI) / 3) : 320,
-      y: i ? 200 + 23 * Math.sin((i * Math.PI) / 3) : 200,
-      vx: 0,
-      vy: 0,
-      r: 10,
-    }));
-    const striker = { x: 320, y: 334, r: 13, vx: 0, vy: 0 };
-    let p = 0,
-      frame,
-      moving = false,
-      score = [0, 0],
-      previous = 0;
-    const g = gameCanvas(
-      slider("Aim", "aim", -65, 65, 0) + slider("Force", "force", 3, 16, 10),
-      {
-        Strike: () => {
-          if (moving || !pieces.length) return;
-          moving = true;
-          previous = score[p];
-          const a = (Number(val("aim")) * Math.PI) / 180;
-          striker.vx = Math.sin(a) * val("force");
-          striker.vy = -Math.cos(a) * val("force");
-          lastShot = playClock.now() - 1000 / 60;
-          tick(lastShot + 1000 / 60);
-        },
-      },
-    );
-    const pockets = [
-      [156, 36],
-      [484, 36],
-      [156, 364],
-      [484, 364],
-    ];
-    function draw() {
-      g.fillStyle = "#292040";
-      g.fillRect(0, 0, 640, 400);
-      g.fillStyle = "#f6d69c";
-      g.fillRect(140, 20, 360, 360);
-      disk(g, 320, 200, 52, "#c66c40");
-      disk(g, 320, 200, 48, "#fad99e");
-      for (const [x, y] of pockets) disk(g, x, y, 17, "#241831");
-      for (const b of pieces) disk(g, b.x, b.y, b.r, "#64381e");
-      if (!moving) {
-        const a = (Number(val("aim")) * Math.PI) / 180;
-        for (let r = 20; r < 145; r += 10)
-          disk(g, 320 + r * Math.sin(a), 334 - r * Math.cos(a), 2, "#7045f7");
-      }
-      disk(g, striker.x, striker.y, 13, "#7045f7");
-      g.fillStyle = "white";
-      g.font = "bold 20px Arial";
-      g.fillText("P1 · " + score[0], 25, 65);
-      g.fillText("P2 · " + score[1], 535, 65);
-    }
-    let lastShot;
-    function tick(now) {
-      const dt = Math.min(3, Math.max(0, (now - lastShot) * 0.06));
-      lastShot = now;
-      const steps = Math.ceil(dt * 3);
-      for (let step = 0; step < steps; step++) {
-        let all = [striker, ...pieces];
-        for (const b of all) {
-          b.x += (b.vx * dt) / steps;
-          b.y += (b.vy * dt) / steps;
-          b.vx *= 0.993 ** ((3 * dt) / steps);
-          b.vy *= 0.993 ** ((3 * dt) / steps);
-          if (pockets.some(([x, y]) => Math.hypot(b.x - x, b.y - y) < 18)) {
-            if (b === striker) {
-              b.x = 320;
-              b.y = 334;
-              b.vx = b.vy = 0;
-            } else {
-              pieces.splice(pieces.indexOf(b), 1);
-              score[p]++;
-              continue;
-            }
-          }
-          if (b.x < 140 + b.r || b.x > 500 - b.r) b.vx *= -0.85;
-          if (b.y < 20 + b.r || b.y > 380 - b.r) b.vy *= -0.85;
-          b.x = Math.max(140 + b.r, Math.min(500 - b.r, b.x));
-          b.y = Math.max(20 + b.r, Math.min(380 - b.r, b.y));
-        }
-        all = [striker, ...pieces];
-        all.forEach((a, i) => {
-          for (const b of all.slice(i + 1)) {
-            const dx = b.x - a.x,
-              dy = b.y - a.y,
-              d = Math.hypot(dx, dy) || 0.01;
-            if (d >= a.r + b.r) continue;
-            const gap = (a.r + b.r - d) / (2 * d);
-            a.x -= dx * gap;
-            a.y -= dy * gap;
-            b.x += dx * gap;
-            b.y += dy * gap;
-            const impulse = ((a.vx - b.vx) * dx + (a.vy - b.vy) * dy) / (d * d);
-            if (impulse > 0) {
-              a.vx -= impulse * dx;
-              a.vy -= impulse * dy;
-              b.vx += impulse * dx;
-              b.vy += impulse * dy;
-            }
-          }
-        });
-      }
-      if ([striker, ...pieces].some((b) => Math.hypot(b.vx, b.vy) > 0.12))
-        frame = playClock.frame(tick);
-      else {
-        moving = false;
-        Object.assign(striker, { x: 320, y: 334, vx: 0, vy: 0 });
-        if (previous === score[p]) p = 1 - p;
-        show(
-          pieces.length
-            ? "Player " + (p + 1) + " to strike"
-            : "Player " + (score[0] > score[1] ? 1 : 2) + " wins!",
-        );
-      }
-      draw();
-    }
-    cleanup = () => playClock.cancel(frame);
-    $("#aim").oninput = draw;
-    g.canvas.onpointerdown = (e) => {
-      if (moving) return;
-      const r = g.canvas.getBoundingClientRect();
-      const dx = ((e.clientX - r.left) * 640) / r.width - 320,
-        dy = 334 - ((e.clientY - r.top) * 400) / r.height;
-      $("#aim").value = (Math.atan2(dx, dy) * 180) / Math.PI;
-      $("#force").value = Math.hypot(dx, dy) / 18;
-      draw();
-    };
-    draw();
-    show("Player 1 to strike");
   }
   function race() {
     let pos = 0,

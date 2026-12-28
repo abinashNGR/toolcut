@@ -109,7 +109,6 @@ Regenerate with `python tests/inventory.py` after catalog or test changes.
 | [Video Timeline](tools/video-timeline/) | Editors | [editors](editors.js) | [release.py](tests/release.py) |
 | [Binary Beacon](games/binary-beacon/) | Games | [quests](quests.js) | [interactions.py](tests/interactions.py) |
 | [Brick Breaker](games/brick-breaker/) | Games | [games](games.js) | [browsers.py](tests/browsers.py) |
-| [Carrom Pocket](games/carrom-pocket/) | Games | [play](play.js) | [browsers.py](tests/browsers.py), [phase5.py](tests/phase5.py) |
 | [Chess](games/chess/) | Games | [play](play.js) | [browsers.py](tests/browsers.py), [interactions.py](tests/interactions.py), [phase5.py](tests/phase5.py), [regression.py](tests/regression.py) |
 | [Circuit 3D](games/circuit-3d/) | Games | [play](play.js) | [phase5.py](tests/phase5.py) |
 | [Color Recall](games/color-recall/) | Games | [play](play.js) | [phase5.py](tests/phase5.py) |
@@ -129,12 +128,10 @@ Regenerate with `python tests/inventory.py` after catalog or test changes.
 | [Orbit Arithmetic](games/orbit-arithmetic/) | Games | [quests](quests.js) | [interactions.py](tests/interactions.py) |
 | [Paddle Duel](games/paddle-duel/) | Games | [arcade](arcade.js) | [browsers.py](tests/browsers.py), [interactions.py](tests/interactions.py) |
 | [Reaction Test](games/reaction-test/) | Games | [classic](classic.js) | [browsers.py](tests/browsers.py) |
-| [Risky Roll](games/risky-roll/) | Games | [arcade](arcade.js) | [interactions.py](tests/interactions.py) |
 | [Sequence Steps](games/sequence-steps/) | Games | [quests](quests.js) | [interactions.py](tests/interactions.py) |
 | [Skyway 3D](games/skyway-3d/) | Games | [arcade](arcade.js) | [interactions.py](tests/interactions.py) |
 | [Snake](games/snake/) | Games | [games](games.js) | [browsers.py](tests/browsers.py), [phase5.py](tests/phase5.py) |
 | [Sudoku](games/sudoku/) | Games | [games](games.js) | [browsers.py](tests/browsers.py) |
-| [Sudoku Quartet](games/sudoku-quartet/) | Games | [breaks](breaks.js) | [browsers.py](tests/browsers.py) |
 | [Tic-Tac-Toe](games/tic-tac-toe/) | Games | [classic](classic.js) | [browsers.py](tests/browsers.py), [interactions.py](tests/interactions.py), [phase5.py](tests/phase5.py) |
 | [Tower Flip 3D](games/tower-flip-3d/) | Games | [arcade](arcade.js) | [interactions.py](tests/interactions.py) |
 | [Typing Speed Test](games/typing-speed-test/) | Games | [games](games.js) | [interactions.py](tests/interactions.py) |

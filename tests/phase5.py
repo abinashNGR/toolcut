@@ -42,7 +42,7 @@ with sync_playwright() as p:
  visit('chess','games');t.wait_for_function("document.querySelector('output').textContent.includes('White')")
  for i in (52,36):t.locator('.tiles button').nth(i).click()
  assert 'Black' in result()
- for name,action in [('ludo-sprint','Roll'),('carrom-pocket','Strike'),('circuit-3d','Start / Pause'),('daily-arithmetic','Submit'),('color-recall','Start'),('digit-detective','Guess')]:
+ for name,action in [('ludo-sprint','Roll'),('circuit-3d','Start / Pause'),('daily-arithmetic','Submit'),('color-recall','Start'),('digit-detective','Guess')]:
   visit(name,'games');hit(action)
  for name in ['minesweeper','word-search','word-rescue','lights-out']:
   visit(name,'games');t.locator('#work button').first.click()
