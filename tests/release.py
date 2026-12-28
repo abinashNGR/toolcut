@@ -172,10 +172,33 @@ with sync_playwright() as p:
     upload(im);t.wait_for_selector('#layers option',state='attached')
    with t.expect_download() as d:hit('Save PNG')
    Image.open(d.value.path()).verify()
-  visit('video-timeline');upload(movie)
+   if name=='layered-image-editor':
+    surface=t.locator('#work canvas')
+    for mode in ['Draw','Crop export']:
+     t.select_option('#pointer10',mode)
+     surface.evaluate("c=>c.scrollIntoView({block:'center',behavior:'instant'})")
+     rect=surface.bounding_box()
+     t.mouse.move(rect['x']+rect['width']*.25,rect['y']+rect['height']*.25)
+     t.mouse.down()
+     t.mouse.move(rect['x']+rect['width']*.75,rect['y']+rect['height']*.75,steps=6)
+     t.mouse.up()
+    assert t.locator('#layers option').count()==2
+    with t.expect_download() as d:hit('Save PNG')
+    w,h=Image.open(d.value.path()).size
+    assert abs(w-540)<10 and abs(h-360)<10,(w,h)
+  visit('audio-cutter');upload(sound)
+  t.wait_for_selector('#wave10');t.fill('#gain10','0');t.fill('#lengthSec','0.5');hit('Convert')
+  with wave.open(str(download())) as w:
+   assert w.getnframes()==w.getframerate()//2 and not any(w.readframes(100))
+  visit('video-timeline');upload([movie,movie])
   t.wait_for_function("document.querySelector('video').readyState>=2")
-  hit('Add clip')
+  t.fill('#caption10','Clip one');hit('Add clip')
+  t.select_option('#source10',index=1)
+  t.wait_for_function("document.querySelector('video').readyState>=2")
+  t.fill('#caption10','Clip two');hit('Add clip')
+  assert t.locator('#ranges li').count()==2
   with t.expect_download() as d:hit('Export WebM')
+  subprocess.run(['ffmpeg','-v','error','-xerror','-i',str(d.value.path()),'-f','null','-'],check=True)
   assert d.value.path().stat().st_size>100
   assert not errors,errors
   visit('pdf-desk');upload(pdf)
@@ -210,6 +233,12 @@ with sync_playwright() as p:
   hit('Crop selected')
   with t.expect_download() as d:hit('Export PDF')
   with fitz.open(d.value.path()) as doc:assert abs(doc[0].cropbox.width-535.5)<1
+  t.locator('#inputs6 input[type=file]').set_input_files([pdf,pdf])
+  t.wait_for_function("document.querySelectorAll('.pages6 canvas').length===2")
+  with t.expect_download() as d:hit('Export PDF')
+  with fitz.open(d.value.path()) as doc:assert len(doc)==2
+  hit('Annotate and sign')
+  t.wait_for_function("""document.querySelector('iframe[title="PDF Desk"]')?.contentDocument?.querySelector('output')?.innerText.includes('Page 1 / 2')""",timeout=20000)
   t.goto(url+'#studio/Image');t.locator('#inputs6 input[type=file]').first.set_input_files(im)
   t.wait_for_function("document.querySelector('#preview6 canvas')?.width===310")
   t.fill('#water6','ToolCut')

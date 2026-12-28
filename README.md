@@ -130,3 +130,13 @@ Connect Four saves unfinished rounds locally. Restart clears the current round. 
 - Invoice settings are stored only when requested. Company, rates and template are saved locally and included in backups. Select a logo again for each session. The invoice logo appears in the PDF.
 - LWC Starter previews text substitutions with a sample record ID. It does not run an LWC engine or connect to an org. Dependency analysis is heuristic. Review generated source, metadata, and references in a Salesforce development environment.
 - The desktop split workspace has a 30–70% divider control. Smaller displays retain stacked panels.
+
+## ToolCut 10
+
+Quick preview suggests tools for text and common file extensions. Choose a suggestion to open the original input in a temporary workspace tab. The input is not placed in a URL or automatically stored as a workspace draft. File types are suggestions and each tool still validates its input. SQL opens in the local sandbox without running automatically.
+
+PDF Studio supports combining files, page layout changes and a handoff to PDF Desk for annotation and signature stamps. Keep originals, as rebuilding pages may discard forms, bookmarks and signatures. Layered Image Editor saves the chosen crop without cutting the working layers. Rich Text Editor uses the browser print dialog for PDF. Spreadsheet Studio supports ten independent sheets per session, with charts and CSV exports for the active sheet. Export before leaving.
+
+Audio Cutter supports waveform selection and volume adjustment. Video Timeline combines selected source ranges with per-clip captions and records WebM in real time. Keep the tab visible. Browser audio, playback and recording support vary.
+
+Expert is a new Tic-Tac-Toe opponent. Five quest games offer date-based challenges with separate local progress. The challenge uses the UTC calendar day when the game opens.

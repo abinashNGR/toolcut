@@ -377,4 +377,22 @@ with sync_playwright() as p:
   t.get_by_text('Use in JSON Formatter',exact=True).click()
   t.wait_for_function("""document.querySelector('iframe[title="JSON Formatter"]')?.contentDocument?.querySelector('#work textarea')?.value==='{"n":8}'""")
   assert not errors,errors
+  t.goto(url+'tools/spreadsheet-studio/')
+  t.get_by_text('Chart column',exact=True).click()
+  assert t.locator('.chart10 i').count()==3
+  t.get_by_text('New sheet',exact=True).click()
+  assert t.get_by_label('A1',exact=True).input_value()==''
+  t.get_by_label('A1',exact=True).fill('11')
+  t.get_by_label('Active sheet').select_option(index=0)
+  assert t.get_by_label('A1',exact=True).input_value()=='20'
+  t.get_by_label('Active sheet').select_option(index=1)
+  assert t.get_by_label('A1',exact=True).input_value()=='11'
+  t.goto(url+'tools/rich-text-editor/')
+  t.get_by_text('Insert table',exact=True).click()
+  assert t.locator('[contenteditable] td').count()==9
+  t.goto(url);t.click('.start5 summary')
+  t.fill('.start5 textarea','SELECT name FROM tools')
+  t.get_by_text('Open in SQL Studio',exact=True).click()
+  assert t.input_value('#source6')=='SELECT name FROM tools'
+  assert not errors,errors
   b.close()

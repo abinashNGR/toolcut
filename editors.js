@@ -170,17 +170,31 @@ export function register(add) {
               "UL",
               "OL",
               "LI",
-              "H2",
+              "H2","TABLE","TH","TD","TR","THEAD","TBODY",
             ].includes(el.tagName)
           )
             el.replaceWith(...el.childNodes);
           else for (const a of [...el.attributes]) el.removeAttribute(a.name);
         }
-        return "<!doctype html><meta charset=utf-8>" + body.innerHTML;
+        return "<!doctype html><meta charset=utf-8><style>table{border-collapse:collapse}td,th{border:1px solid #777;padding:8px}</style>" + body.innerHTML;
       };
       setup(
         '<div class="v4"><div class="editorBar"></div><div contenteditable="true" role="textbox" aria-label="Document" aria-multiline="true"></div></div>',
         {
+          "Insert table": () => {
+            const table=document.createElement("table");
+            for(let i=0;i<3;i++){
+              const row=table.insertRow();
+              for(let j=0;j<3;j++)row.insertCell().textContent=i?"…":"Column "+(j+1);
+            }
+            box.append(table,document.createElement("br"));
+            box.focus();
+          },
+          "Print / Save PDF": () => {
+            if(!box.innerText.trim())return show("Enter some text first.");
+            document.body.classList.add("print10");
+            try{window.print()}finally{document.body.classList.remove("print10")}
+          },
           "Export HTML": () =>
             downloadBlob(
               new Blob([html()], { type: "text/html" }),
@@ -368,6 +382,66 @@ export function register(add) {
         for (const r of rows) table.tBodies[0].append(r);
       }
       controls.oninput = sortView;
+      const sheets=[null], picker=document.createElement("select");
+      picker.setAttribute("aria-label","Active sheet");
+      picker.add(new Option("Sheet 1","0"));
+      let current=0;
+      const chart=document.createElement("div");
+      chart.className="chart10";
+      const bar=document.createElement("div");
+      bar.className="deck5";
+      bar.append(picker);
+      controls.before(bar);
+      table.parentElement.after(chart);
+      function switchSheet(index){
+        sheets[current]=Array.from(cells,([key,cell])=>[key,cell.dataset.raw||""]);
+        current=index;
+        picker.selectedIndex=index;
+        cells.clear();
+        while(table.rows.length>1)table.deleteRow(1);
+        const saved=sheets[index];
+        for(let i=0;i<(saved?saved.length/cols.length:8);i++)row();
+        for(const [key,raw] of saved||[])cells.get(key).dataset.raw=raw;
+        $("#sort5").selectedIndex=0;
+        $("#filter5").value="";
+        chart.replaceChildren();
+        show("");
+        values();
+      }
+      picker.onchange=()=>switchSheet(picker.selectedIndex);
+      function action(label,run){
+        const b=document.createElement("button");
+        b.textContent=label;
+        b.onclick=run;
+        bar.append(b);
+      }
+      action("New sheet",()=>{
+        if(sheets.length>=10)return show("Up to ten sheets per session.");
+        sheets.push(null);
+        picker.add(new Option("Sheet "+sheets.length,String(sheets.length-1)));
+        switchSheet(sheets.length-1);
+      });
+      action("Chart column",()=>{
+        values();
+        sortView();
+        const col=val("col5");
+        const rows=Array.from(table.rows).slice(1).filter(r=>!r.hidden)
+          .map(r=>col+r.cells[0].textContent)
+          .filter(k=>cells.get(k).value.trim() && Number.isFinite(+cells.get(k).value));
+        const max=Math.max(1,...rows.map(k=>Math.abs(+cells.get(k).value)));
+        chart.replaceChildren();
+        if(!rows.length)return show("Choose a column with numeric values.");
+        for(const key of rows){
+          const n=+cells.get(key).value;
+          const line=document.createElement("div"), fill=document.createElement("i");
+          fill.style.width=(Math.abs(n)/max*100)+"%";
+          fill.classList.toggle("negative",n<0);
+          line.append(key+" · "+n,fill);
+          chart.append(line);
+        }
+      });
+      controls.addEventListener("input",()=>chart.replaceChildren());
+      table.addEventListener("input",()=>chart.replaceChildren());
     },
   );
   for (const [name, photo] of [
@@ -415,7 +489,7 @@ export function register(add) {
         }
 
         let active = -1,
-          drag;
+          drag, crop, stroke, corner;
         setup(
           '<div class="v4"><input type="file" aria-label="Image layer" accept="image/*">' +
             choice("Template", "template7", [
@@ -434,18 +508,29 @@ export function register(add) {
             field("Text", "labelText", "Hello ToolCut") +
             field("Color", "ink", "#6542df", "color") +
             numeric("Size in pixels", "size", 72) +
+            choice("Pointer tool","pointer10",["Move layer","Draw","Crop export"]) +
+            numeric("Pen thickness","pen10",6) +
             '<div class="editorBar"></div><canvas width="1080" height="' +
             (photo ? 720 : 1080) +
             '" aria-label="Layer canvas"></canvas><label>Selected layer<select id="layers"></select></label></div>',
           {
-            "Save PNG": async () =>
-              downloadBlob(await canvasBlob(c), "design.png"),
+            "Reset crop":()=>{crop=null;paint()},
+            "Save PNG": async () => {
+              paint(true);
+              const out=document.createElement("canvas");
+              const [x,y,w,h]=crop||[0,0,c.width,c.height];
+              out.width=w;
+              out.height=h;
+              out.getContext("2d").drawImage(c,x,y,w,h,0,0,w,h);
+              paint();
+              downloadBlob(await canvasBlob(out), "design.png");
+            },
           },
         );
         const c = $("canvas"),
           g = c.getContext("2d"),
           sel = $("#layers");
-        function paint() {
+        function paint(exporting=false) {
           g.clearRect(0, 0, c.width, c.height);
           sel.replaceChildren();
           layers.forEach((l, i) => {
@@ -455,7 +540,15 @@ export function register(add) {
             g.save();
             g.globalAlpha = (l.opacity ?? 100) / 100;
             g.fillStyle = l.color;
-            if (l.kind === "Text") {
+            if (l.kind==="Drawing"){
+              g.lineWidth=l.size;
+              g.strokeStyle=l.color;
+              g.lineJoin=g.lineCap="round";
+              g.beginPath();
+              g.moveTo(l.x,l.y);
+              for(const [dx,dy] of l.points)g.lineTo(l.x+dx,l.y+dy);
+              g.stroke();
+            } else if (l.kind === "Text") {
               g.font = "bold " + l.size + "px " + (l.font || "sans-serif");
               g.textBaseline = "top";
               g.fillText(l.text, l.x, l.y);
@@ -505,7 +598,20 @@ export function register(add) {
             }
             g.restore();
           });
-          if (drag) {
+          if(crop && !exporting){
+            const [x,y,w,h]=crop;
+            g.save();
+            g.fillStyle="#11152b77";
+            g.beginPath();
+            g.rect(0,0,c.width,c.height);
+            g.rect(x,y,w,h);
+            g.fill("evenodd");
+            g.strokeStyle="#714cf0";
+            g.lineWidth=2;
+            g.strokeRect(x,y,w,h);
+            g.restore();
+          }
+          if (drag && !exporting) {
             g.strokeStyle = "#8255ff";
             g.lineWidth = 2;
             g.setLineDash([10, 8]);
@@ -623,6 +729,21 @@ export function register(add) {
           (e.offsetY * c.height) / c.clientHeight,
         ];
         c.onpointerdown = (e) => {
+          if(!e.isPrimary)return;
+          const start=pos(e);
+          if(val("pointer10")==="Crop export"){
+            corner=start;
+            c.setPointerCapture(e.pointerId);
+            return;
+          }
+          if(val("pointer10")==="Draw"){
+            remember();
+            stroke={kind:"Drawing",x:start[0],y:start[1],points:[[0,0]],color:val("ink"),opacity:+val("opacity7"),size:Math.min(100,Math.max(1,+val("pen10")))};
+            layers.push(stroke);
+            select(layers.length-1);
+            c.setPointerCapture(e.pointerId);
+            return;
+          }
           const l = layers[active];
           if (!l) return;
           const [x, y] = pos(e);
@@ -631,6 +752,14 @@ export function register(add) {
           c.setPointerCapture(e.pointerId);
         };
         c.onpointermove = (e) => {
+          if(!e.isPrimary)return;
+          if(stroke || corner){
+            const [u,v]=pos(e), x=Math.max(0,Math.min(c.width,u)), y=Math.max(0,Math.min(c.height,v));
+            if(stroke)stroke.points.push([x-stroke.x,y-stroke.y]);
+            else crop=[Math.floor(Math.min(x,corner[0])),Math.floor(Math.min(y,corner[1])),Math.max(1,Math.floor(Math.abs(x-corner[0]))),Math.max(1,Math.floor(Math.abs(y-corner[1])))];
+            paint();
+            return;
+          }
           if (drag && layers[active]) {
             const [x, y] = pos(e);
             const snap = (pos, center) =>
@@ -641,7 +770,7 @@ export function register(add) {
           }
         };
         c.onlostpointercapture = () => {
-          drag = null;
+          drag = stroke = corner = null;
           paint();
         };
         c.style.maxHeight = "none";
@@ -1126,15 +1255,18 @@ export function register(add) {
     "Video Timeline",
     "Mark and arrange clip ranges from one video. Export in real time as WebM in supported browsers.",
     () => {
-      let src,
+      const sources=[];
+      let src, player, audio, frame,
         parts = [],
         stream,
         rec,
         stopped = false;
       setup(
-        '<div class="v4"><input type="file" accept="video/*" aria-label="Video"><video controls playsinline></video>' +
+        '<div class="v4"><input type="file" accept="video/*" multiple aria-label="Video"><label>Source clip<select id="source10"></select></label><video controls playsinline></video>' +
           numeric("In seconds", "vin", 0) +
           numeric("Out seconds", "vout", 1) +
+          field("Text overlay for this clip","caption10") +
+          "<small>Select all source videos together. Add ranges from each source in playback order. Replacing the file selection clears clips. Keep this tab open during export.</small>" +
           choice("Audio", "soundtrack", ["Keep", "Mute"]) +
           '<ol id="ranges"></ol></div>',
         {
@@ -1147,14 +1279,14 @@ export function register(add) {
               a >= 0 && b > a && b <= v.duration + 0.001,
               "Choose a valid range.",
             );
-            parts.push([a, b]);
+            parts.push([a,b,src,val("caption10"),$("#source10").selectedOptions[0].textContent]);
             list();
             return parts.length + " clips";
           }),
           "Export WebM": runAsync(async () => {
             checkInput(
               parts.length &&
-                v.captureStream &&
+                HTMLCanvasElement.prototype.captureStream &&
                 window.MediaRecorder &&
                 MediaRecorder.isTypeSupported("video/webm"),
               "Add clips in a browser with WebM capture support.",
@@ -1172,25 +1304,60 @@ export function register(add) {
             );
             controls.forEach((x) => (x.disabled = true));
             try {
-              stream = v.captureStream();
-              if (val("soundtrack") === "Mute")
-                stream.getAudioTracks().forEach((t) => stream.removeTrack(t));
+              const canvas=document.createElement("canvas");
+              const scale=Math.min(1,1280/Math.max(v.videoWidth,v.videoHeight));
+              canvas.width=Math.max(2,2*Math.round(v.videoWidth*scale/2));
+              canvas.height=Math.max(2,2*Math.round(v.videoHeight*scale/2));
+              const g=canvas.getContext("2d"), w=canvas.width, h=canvas.height;
+              player=document.createElement("video");
+              player.playsInline=true;
+              stream=canvas.captureStream(30);
+              if(val("soundtrack")==="Keep"){
+                audio=new AudioContext();
+                const dest=audio.createMediaStreamDestination();
+                audio.createMediaElementSource(player).connect(dest);
+                stream.addTrack(dest.stream.getAudioTracks()[0]);
+                await audio.resume();
+              }else player.muted=true;
+              function renderFrame(caption){
+                if(stopped)return;
+                const scale=Math.min(w/player.videoWidth,h/player.videoHeight);
+                const width=player.videoWidth*scale,height=player.videoHeight*scale;
+                g.fillStyle="#080912";
+                g.fillRect(0,0,w,h);
+                g.drawImage(player,(w-width)/2,(h-height)/2,width,height);
+                if(caption){
+                  g.fillStyle="#000b";
+                  g.fillRect(0,h*.77,w,h*.17);
+                  g.font="bold "+Math.max(10,h*.068)+"px sans-serif";
+                  g.fillStyle="white";
+                  g.textAlign="center";
+                  g.fillText(caption,w/2,h*.88,w*.92);
+                }
+                frame=requestAnimationFrame(()=>renderFrame(caption));
+              }
               rec = new MediaRecorder(stream, { mimeType: "video/webm" });
               rec.ondataavailable = (e) => chunks.push(e.data);
               const done = new Promise((resolve) => (rec.onstop = resolve));
-              for (const [a, b] of cuts) {
-                if (stopped) return;
-                v.currentTime = a;
-                await v.play();
-                if (stopped) {
-                  v.pause();
-                  return;
+              for (const [a,b,url,caption] of cuts) {
+                if(stopped)return;
+                if(player.src!==url){
+                  await new Promise((resolve,reject)=>{
+                    player.onloadedmetadata=resolve;
+                    player.onerror=()=>reject(Error("Unable to load video."));
+                    player.src=url;
+                  });
                 }
+                if(stopped)return;
+                player.currentTime=a;
+                await player.play();
+                if(stopped)return;
+                renderFrame(caption);
                 if (rec.state === "inactive") rec.start();
                 else rec.resume();
                 await new Promise((resolve) => {
                   function check() {
-                    if (stopped || v.ended || v.paused || v.currentTime >= b)
+                    if (stopped || player.ended || player.paused || player.currentTime >= b)
                       resolve();
                     else setTimeout(check, 25);
                   }
@@ -1198,7 +1365,8 @@ export function register(add) {
                 });
                 if (stopped) return;
                 if (rec.state === "recording") rec.pause();
-                v.pause();
+                player.pause();
+                cancelAnimationFrame(frame);
               }
               if (rec.state !== "inactive") rec.stop();
               await done;
@@ -1220,9 +1388,9 @@ export function register(add) {
       function list() {
         const el = $("#ranges");
         el.replaceChildren();
-        parts.forEach(([a, b], i) => {
+        parts.forEach(([a,b,url,caption,name],i) => {
           const row = document.createElement("li");
-          row.textContent = a + " – " + b + " s ";
+          row.textContent = name+" · "+a+" – "+b+" s "+caption+" ";
           const del = document.createElement("button");
           del.textContent = "Remove";
           del.onclick = () => {
@@ -1243,6 +1411,14 @@ export function register(add) {
         });
       }
       function release() {
+        cancelAnimationFrame(frame);
+        if(player){
+          player.pause();
+          player.removeAttribute("src");
+          player.load();
+          player=null;
+        }
+        if(audio){audio.close();audio=null}
         v.pause();
         if (rec && rec.state !== "inactive") rec.stop();
         stream?.getTracks().forEach((t) => t.stop());
@@ -1251,9 +1427,20 @@ export function register(add) {
         release();
         parts = [];
         list();
-        if (src) URL.revokeObjectURL(src);
-        const file = e.target.files[0];
-        if (file) v.src = src = URL.createObjectURL(file);
+        sources.splice(0).forEach(url=>URL.revokeObjectURL(url));
+        const select=$("#source10");
+        select.replaceChildren();
+        for(const f of e.target.files){
+          sources.push(URL.createObjectURL(f));
+          select.add(new Option(f.name));
+        }
+        select.onchange();
+      };
+      $("#source10").onchange=()=>{
+        src=sources[$("#source10").selectedIndex];
+        $("#vin").value=0;
+        if(src)v.src=src;
+        else {v.removeAttribute("src");v.load()}
       };
       v.onloadedmetadata = () => {
         if (Number.isFinite(v.duration)) $("#vout").value = v.duration;
@@ -1261,7 +1448,7 @@ export function register(add) {
       cleanup = () => {
         stopped = true;
         release();
-        if (src) URL.revokeObjectURL(src);
+        sources.splice(0).forEach(url=>URL.revokeObjectURL(url));
       };
     },
   );

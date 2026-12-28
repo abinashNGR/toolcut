@@ -2,7 +2,7 @@ import { withPDF, raster } from "./documents.js";
 export function media(mode, fields, preview, button) {
   if (mode === "PDF") {
     fields.innerHTML =
-      '<label>Choose a PDF (up to 100 pages)<input type=file accept=".pdf"></label><p>Drag thumbnails or use arrows. Select pages to rotate or remove together.</p>';
+      '<label>Choose one or more PDFs (100 pages total)<input type=file multiple accept=".pdf"></label><p>Drag thumbnails or use arrows. Select pages to rotate or remove together.</p>';
     let pages = [],
       file,
       revision = 0,
@@ -46,10 +46,28 @@ export function media(mode, fields, preview, button) {
     }
     fields.querySelector("input").onchange = async (e) => {
       const rev = ++revision;
-      file = e.target.files[0];
+      const chosen=Array.from(e.target.files);
+      file=null;
       pages = [];
       draw();
       try {
+        if(!chosen.length) return show("Choose PDFs to begin.");
+        checkInput(chosen.reduce((n,f)=>n+f.size,0)<=100000000,"Use up to 100 MB combined.");
+        let source=chosen[0];
+        if(chosen.length>1){
+          const {PDFDocument}=await library("PDFLib","pdf-lib.min");
+          const combined=await PDFDocument.create();
+          for(const f of chosen){
+            if(rev!==revision || !preview.isConnected)return;
+            const doc=await PDFDocument.load(await f.arrayBuffer());
+            checkInput(combined.getPageCount()+doc.getPageCount()<=100,"Use up to 100 pages total.");
+            const copies=await combined.copyPages(doc,doc.getPageIndices());
+            for(const page of copies)combined.addPage(page);
+          }
+          source=new File([await combined.save()],"merged.pdf",{type:"application/pdf"});
+        }
+        if(rev!==revision || !preview.isConnected)return;
+        file=source;
         const batch = [];
         await withPDF(async (d) => {
           checkInput(d.numPages <= 100, "Split into 100-page batches first.");
@@ -99,7 +117,7 @@ export function media(mode, fields, preview, button) {
       pages = pages.filter((p) => !p.selected);
       draw();
     });
-    button("Export PDF", async () => {
+    async function assemble() {
       checkInput(pages.length, "Choose a PDF first.");
       const order = pages.map((p) => ({ ...p })),
         bytes = await file.arrayBuffer(),
@@ -120,10 +138,14 @@ export function media(mode, fields, preview, button) {
         }
         out.addPage(p);
       });
-      downloadBlob(
-        new Blob([await out.save()], { type: "application/pdf" }),
-        "pages.pdf",
-      );
+      return new File([await out.save()],"pages.pdf",{type:"application/pdf"});
+    }
+    button("Export PDF",async()=>downloadBlob(await assemble(),"pages.pdf"));
+    button("Annotate and sign",async()=>{
+      const rev=revision, data=await assemble();
+      if(rev!==revision || !preview.isConnected)return;
+      transfer10={id:"pdf-desk",payload:data};
+      location.hash="workspace";
     });
     return;
   }

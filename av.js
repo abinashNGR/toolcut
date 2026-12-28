@@ -25,20 +25,29 @@ export function register(add) {
     ["Reverse Audio", "Reverse each channel and export WAV."],
     ["Mono Mixer", "Mix the channels into one mono WAV file."],
   ]) {
-    add("Media", name, description, () =>
+    add("Media", name, description, () => {
+      let cached,selected;
+      function decode(file){
+        if(selected===file && cached)return cached;
+        selected=file;
+        cached=(async()=>{
+          checkInput(file.size<=25000000,"Use audio under 25 MB.");
+          const context=new AudioContext();
+          try{return await context.decodeAudioData(await file.arrayBuffer())}
+          finally{await context.close()}
+        })();
+        return cached;
+      }
       fileTask(
-        source("audio") + (name === "Audio Cutter" ? clip : ""),
+        source("audio") + (name === "Audio Cutter" ? clip+
+          numeric("Volume (%)","gain10",100)+
+          '<canvas id="wave10" aria-label="Audio waveform" width="840" height="132" hidden></canvas><small>Drag on the waveform or edit the times to select a range.</small>' : ""),
         "Convert",
         async () => {
           const file = pick();
           checkInput(file.size <= 25000000, "Use audio under 25 MB.");
-          const context = new AudioContext();
-          let data;
-          try {
-            data = await context.decodeAudioData(await file.arrayBuffer());
-          } finally {
-            await context.close();
-          }
+          const data=await decode(file);
+          if(file!==selected || !document.querySelector("#work"))return;
           const [a, b] =
               name === "Audio Cutter"
                 ? segment(data.duration)
@@ -79,7 +88,7 @@ export function register(add) {
           const arrays = Array.from({ length: data.numberOfChannels }, (_, i) =>
             data.getChannelData(i),
           );
-          let gain = 1;
+          let gain = name==="Audio Cutter"?integer("gain10",0,200)/100:1;
           if (name === "Audio Normalizer") {
             let peak = 0;
             for (const arr of arrays)
@@ -102,8 +111,52 @@ export function register(add) {
             }
           return [new Blob([buffer], { type: "audio/wav" }), "sound.wav"];
         },
-      ),
-    );
+      );
+      if(name!=="Audio Cutter")return;
+      const wave=$("#wave10"), g=wave.getContext("2d");
+      let peaks=[],duration=0,anchor;
+      function draw(){
+        if(!duration)return;
+        g.fillStyle="#191934";
+        g.fillRect(0,0,wave.width,wave.height);
+        const a=+val("startSec")/duration*wave.width, width=+val("lengthSec")/duration*wave.width;
+        g.fillStyle="#5145aa";
+        g.fillRect(a,0,width,wave.height);
+        g.fillStyle="#77f0d9";
+        peaks.forEach((n,i)=>g.fillRect(i,66-n,1,Math.max(1,2*n)));
+      }
+      $("#work input[type=file]").addEventListener("change",async ev=>{
+        const f=ev.target.files[0];
+        duration=0;
+        wave.hidden=true;
+        if(!f){cached=selected=null;return}
+        try{
+          const data=await decode(f);
+          if(!wave.isConnected || f!==selected)return;
+          const samples=data.getChannelData(0);
+          duration=data.duration;
+          peaks=Array.from({length:wave.width},(_,x)=>{
+            let peak=0;
+            const end=(x+1)*samples.length/wave.width;
+            for(let j=Math.floor(x*samples.length/wave.width);j<end;j++)
+              peak=Math.max(peak,Math.abs(samples[j]));
+            return Math.min(64,peak*64);
+          });
+          wave.hidden=false;
+          draw();
+        }catch(err){if(wave.isConnected && f===selected)show(err.message)}
+      });
+      const at=e=>Math.min(1,Math.max(0,e.offsetX/wave.clientWidth))*duration;
+      wave.onpointerdown=e=>{wave.setPointerCapture(e.pointerId);anchor=at(e)};
+      wave.onpointermove=e=>{
+        if(!wave.hasPointerCapture(e.pointerId))return;
+        const t=at(e);
+        $("#startSec").value=Math.min(anchor,t).toFixed(4);
+        $("#lengthSec").value=Math.abs(t-anchor).toFixed(4);
+        $("#lengthSec").dispatchEvent(new Event("input",{bubbles:true}));
+      };
+      $("#work").addEventListener("input",draw);
+    });
   }
   for (const [name, desc] of [
     ["Video Frame", "Save a frame at the chosen time."],

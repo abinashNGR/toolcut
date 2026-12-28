@@ -1457,3 +1457,17 @@ body.roomy8 .grid .card small { line-height: 1.65; }
  .mobile8 :is(a,button):active {background:var(--hero)}
  .deck5 {row-gap:8px}
 }
+
+#work #wave10 {width:100%;height:auto;touch-action:none;cursor:crosshair;border-radius:12px}
+#work #wave10[hidden] {display:none}
+.chart10 {max-height:300px;overflow:auto}
+.chart10 div {margin:8px 0;font-size:13px;font-variant-numeric:tabular-nums}
+.chart10 i {display:block;background:var(--purple);border-radius:4px;height:10px}
+.chart10 .negative {background:#cf476b}
+#work [contenteditable] table {border-collapse:collapse;width:100%}
+#work [contenteditable] td {border:1px solid var(--line);padding:8px;min-width:4em}
+@media print {
+ body.print10 :is(header,footer,.dock7,.mobile8,.row,.editorBar,.workbar,.categories7,.focus7,.expand,.toDesk) {display:none!important}
+ body.print10 main>:not(.panel),body.print10 .panel>:not(#work),body.print10 #work>:not(.v4) {display:none!important}
+ body.print10 :is(main,.panel,#work,.v4,[contenteditable]) {display:block!important;overflow:visible!important;max-height:none!important;height:auto!important;background:white!important;color:black!important;border:none!important;padding:0!important;box-shadow:none!important}
+}
