@@ -25,6 +25,23 @@ with sync_playwright() as p:
   assert t.locator('.launch a').count()==4
   def snapshot():
    return Image.open(io.BytesIO(t.screenshot(animations='disabled'))).convert('RGB')
+  # The landing block should leave room to browse on the first screen.
+  assert t.locator('.intro .eyebrow b').all_text_contents()==['300 tools','32 games','15 folders']
+  assert t.locator('.intro .heroLinks14 a').count()==3
+  for width in [320,390,768,1024,1440]:
+   t.set_viewport_size({'width':width,'height':840})
+   h=t.locator('.wrap.intro').bounding_box()['height']
+   print('Landing height',width,h,flush=True)
+   assert h<=310 and t.evaluate('document.documentElement.scrollWidth<=innerWidth'),(width,h)
+   assert t.locator('.folder13').first.bounding_box()['y']<600
+   if engine=='chromium' and width in (390,1440):
+    import base64
+    shot=Image.open(io.BytesIO(t.screenshot())).convert('RGB')
+    shot.thumbnail((950,820))
+    stream=io.BytesIO()
+    shot.save(stream,format='JPEG',quality=72)
+    print('Review'+str(width)+'='+base64.b64encode(stream.getvalue()).decode(),flush=True)
+  t.set_viewport_size({'width':390,'height':844})
   first=snapshot()
   assert t.evaluate("getComputedStyle(document.querySelector('.card')).transitionDuration")=='0s'
   t.set_viewport_size({'width':320,'height':720})
@@ -531,5 +548,25 @@ with sync_playwright() as p:
   t.locator('.dialog13[open]').get_by_text('Delete folder',exact=True).click()
   t.wait_for_url('**/#folders')
   assert t.evaluate("read('personal13',[]).length===1 && !read('pinFolders13',[]).length && itemById.size===332")
+  t.goto(url+'#dashboard')
+  t.select_option('#motion14','Off')
+  t.select_option('#backdrop14','Plain')
+  t.emulate_media(reduced_motion='no-preference')
+  t.goto(url+'#home')
+  t.reload()
+  t.wait_for_selector('.folder13')
+  assert t.evaluate("document.body.dataset.motion==='Off' && document.body.dataset.backdrop==='Plain'")
+  assert t.evaluate('document.getAnimations().length===0')
+  t.goto(url+'tools/json-formatter/')
+  assert t.locator('.toolPath14 a').all_text_contents()==['Home','All tools','Developer']
+  assert t.locator('h1').count()==1
+  t.click('.focus7')
+  t.keyboard.press('Escape')
+  assert t.locator('.focus7').get_attribute('aria-pressed')=='false'
+  assert t.locator('.related14 article').count()>0
+  t.goto(url)
+  t.evaluate('window.scrollTo(0,document.body.scrollHeight)')
+  t.click('.top14')
+  t.wait_for_function('scrollY===0')
   assert not errors,errors
   b.close()
