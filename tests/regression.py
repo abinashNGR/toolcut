@@ -149,7 +149,7 @@ with sync_playwright() as p:
  assert t.evaluate("validSetting('hover11',true) && validSetting('jump11','w')")
  t.locator('#wipe').focus()
  t.keyboard.press('Alt+Shift+w')
- t.wait_for_selector('.panes iframe')
+ t.wait_for_selector('.panes iframe:visible')
  t.goto(url+'#tools')
  monitor=t.context.new_cdp_session(t)
  counts=[]
