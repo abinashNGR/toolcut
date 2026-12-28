@@ -106,6 +106,7 @@ async function boot(register) {
   if(typeof folderUI!=="undefined")folderUI.init();
   if (window === window.parent) shell7();
   localize6();
+  init14();
   document.body.classList.toggle("compact5", read("compact5", false));
   document.body.classList.toggle("roomy8", read("roomy8", false) && !read("compact5", false));
   $("#finder kbd").textContent = "Ctrl " + read("shortcut", "k").toUpperCase();
@@ -260,6 +261,8 @@ function render() {
   const page = location.hash.slice(1) || document.body.dataset.page || "home",
     q = search.value.trim().toLowerCase();
   document.body.classList.toggle("landing", page === "home" && !q);
+  document.body.classList.toggle("search14",!!q);
+  if(page==="home" && !q)home14();
   const item = itemById.get(page);
   document.querySelectorAll(".mobile8 a").forEach(a=>{
     if(a.hash==="#"+page.split("/")[0]) a.setAttribute("aria-current","page");
@@ -348,7 +351,8 @@ function render() {
       for (const x of matches.slice(0, 4)) {
         const a = document.createElement("a");
         a.href = hrefFor(x);
-        a.textContent = x[0];
+        a.innerHTML=icon(paths[x[2]]?x[2]:"grid");
+        a.append(x[0]);
         strip.append(a);
       }
       main.prepend(strip);
@@ -383,6 +387,19 @@ function render() {
     if (games.includes(item)) mountConsole(item);
     else upgradeTool(item);
     if (!embedded && !games.includes(item)) {
+      const panel=$(".panel");
+      panel.classList.add("tool14");
+      const crumbs=document.createElement("div");
+      crumbs.className="toolPath14";
+      const home=document.createElement("a"), category=document.createElement("a");
+      home.href="#home";
+      home.textContent="Home";
+      category.href="#tools/"+categoryFor(item);
+      category.textContent=categoryFor(item);
+      const back=panel.querySelector(".all");
+      back.textContent="All tools";
+      back.before(crumbs);
+      crumbs.append(home," / ",back," / ",category);
       const open = document.createElement("a");
       open.href = "./?tool=" + page + "#workspace";
       open.className = "toDesk";
@@ -406,6 +423,10 @@ function render() {
       games.includes(item) ? "games" : "grid",
       games.includes(item) ? "games" : "tools",
     );
+    if(!embedded && !games.includes(item)){
+      const grid=main.querySelector(":scope > .grid");
+      grid?.classList.add("related14");
+    }
     if (!games.includes(item) && !["notes", "to-do-list"].includes(page)) {
       const reset = document.createElement("button");
       reset.textContent = "Reset";
@@ -528,6 +549,11 @@ function render() {
     orderDashboard();
     dashboardSettings();
     backupPanel();
+    return;
+  }
+  if(page==="recent"){
+    cards("Recently Used",recent.map(id=>itemById.get(id)).filter(Boolean),"clock");
+    if(!recent.length)main.lastElementChild.textContent="Recently opened tools and games appear here when history is enabled.";
     return;
   }
   if (page === "favorites") {

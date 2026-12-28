@@ -207,7 +207,7 @@ const folderUI=(()=>{
       btn("Delete folder",()=>{
         d.close();
         save("personal13",personal().filter(f=>f.id!==folder.id));
-        for(const key of ["pinFolders13","favFolders13"])
+        for(const key of ["pinFolders13","favFolders13","recentFolders14"])
           save(key,unique(read(key,[])).filter(id=>id!==folder.id));
         if(current()===folder.id)location.hash="folders";
         else render();
@@ -321,7 +321,7 @@ const folderUI=(()=>{
     group.setAttribute("role","group");
     group.setAttribute("aria-label","Browse layout");
     for(const name of modes){
-      const b=btn(name,()=>layout(name));
+      const b=btn(name,()=>changeLayout14(()=>layout(name)));
       b.setAttribute("aria-pressed",String(mode()===name));
       group.append(b);
     }
@@ -372,7 +372,11 @@ const folderUI=(()=>{
       root.querySelector(".bar13").append(create);
     }
     if(folder){
-      if(read("historyEnabled",true))save("lastFolder13",folder.id);
+      if(read("historyEnabled",true)){
+        save("lastFolder13",folder.id);
+        const history=unique([folder.id,...unique(read("recentFolders14",[]))]).slice(0,5);
+        save("recentFolders14",history);
+      }
       document.title=folder.name+" | ToolCut";
       const title=element("div","head13");
       title.append(element("h1","",folder.name),more(folder.name,()=>folderMenu(folder)));
@@ -399,6 +403,14 @@ const folderUI=(()=>{
       else shelf(pane,"Browse folders",roots);
       shelf(pane,"My folders",personal(),true);
       shelf(pane,"Favorite folders",remembered("favFolders13"));
+      if(read("historyEnabled",true)){
+        const recent=remembered("recentFolders14");
+        if(recent.length){
+          const links=element("div","recent14","Recent folders");
+          for(const f of recent)links.append(link(f.name,hash(f.id)));
+          pane.append(links);
+        }
+      }
     }
     return root;
   }

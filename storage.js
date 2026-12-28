@@ -3,6 +3,7 @@ const knownKeys = [
   "sort7",
   "hover11",
   "categories12",
+  "motion14","backdrop14",
   "personal13","pinFolders13","favFolders13","layout13","sort13",
   "jump11",
   "appearance",
@@ -95,6 +96,7 @@ function downloadBlob(blob, name) {
   a.href = URL.createObjectURL(blob);
   a.download = name;
   a.click();
+  if(typeof toast==="function")toast("Download requested");
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 function exportBackup() {
@@ -106,6 +108,8 @@ function exportBackup() {
   );
 }
 function validSetting(k, v) {
+  if(k==="motion14")return ["Full","Subtle","Off"].includes(v);
+  if(k==="backdrop14")return ["Mesh","Soft","Plain"].includes(v);
   if(k==="personal13")return Array.isArray(v) && v.every(f=>f && typeof f.id==="string" &&
     /^mine-[a-z0-9-]+$/.test(f.id) && typeof f.name==="string" && f.name.trim() && f.name.length<=48 &&
     ["blue","jade","rose","violet","sky","amber"].includes(f.color) &&

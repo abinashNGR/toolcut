@@ -1,5 +1,5 @@
 function softReveal(el, scale = 1) {
-  if (!el?.animate || matchMedia("(prefers-reduced-motion: reduce)").matches)
+  if (!el?.animate || !animated14())
     return;
   el.animate(
     [
@@ -45,11 +45,13 @@ function startWorkspace() {
   }
   layout(read("list", false));
   function switchLayout(list){
+    changeLayout14(()=>{
     layout(list);
     if(typeof folderUI!=="undefined"){
       save("layout13",list?"List":"Tiles");
       if(main.querySelector(".directory13"))render();
     }
+    });
   }
   tiles.onclick=()=>switchLayout(false);
   view.onclick=()=>switchLayout(true);
@@ -145,8 +147,10 @@ function enhanceWorkspace(item) {
     focus.textContent = "Focus mode";
     focus.onclick = () => {
       const active = panel.classList.toggle("solo7");
+      focus.setAttribute("aria-pressed",active);
       focus.textContent = active ? "Exit focus" : "Focus mode";
     };
+    focus.setAttribute("aria-pressed","false");
     panel.prepend(focus);
   }
   workspaceTools(item, work, panel);
@@ -523,6 +527,7 @@ function dashboardSettings() {
     recent = [];
     save("recent", []);
     save("lastFolder13","");
+    save("recentFolders14",[]);
     save("visits", {});
     save("arcadeDays", [-1, 0]);
     save("benchHistory", []);
@@ -944,10 +949,17 @@ function settings6(deck) {
   const settings = document.createElement("section");
   settings.className = "deck5";
   settings.innerHTML =
+    choice("Motion", "motion14", ["Full","Subtle","Off"]) +
+    choice("Home background", "backdrop14", ["Mesh","Soft","Plain"]) +
     choice("Appearance", "look6", ["Light", "Dark", "System", "AMOLED"]) +
     choice("Home and navigation", "language6", ["English", "हिन्दी", "ଓଡ଼ିଆ"]) +
     '<label><input type="checkbox" id="files6"> Remember file names on this device</label><button>Clear file names</button><pre></pre>';
   deck.append(settings);
+  for(const id of ["motion14","backdrop14"]){
+    const select=$("#"+id);
+    select.value=read(id,select.options[0].value);
+    select.onchange=()=>{save(id,select.value);display14()};
+  }
   $("#look6").value = read(
     "appearance",
     read("dark", false) ? "Dark" : "Light",
@@ -1153,6 +1165,10 @@ function launch8() {
       const link = document.createElement("a");
       link.href = path;
       link.textContent = name;
+      const item=itemById.get(path.split("/")[1]);
+      const mark=document.createElement("i");
+      mark.innerHTML=icon(paths[item?.[2]]?item[2]:"grid");
+      link.prepend(mark);
       const meta = document.createElement("small");
       meta.textContent = group || "Navigate";
       link.append(meta);
@@ -1355,3 +1371,86 @@ if(window===window.parent)document.addEventListener("keydown",event=>{
     location.hash="workspace";
   }
 });
+
+// Shared display preferences apply to catalog pages and embedded tools.
+function display14(){
+  const body=document.body;
+  body.dataset.motion=read("motion14","Full");
+  body.dataset.backdrop=read("backdrop14","Mesh");
+}
+function animated14(){
+  return !matchMedia("(prefers-reduced-motion: reduce)").matches &&
+    document.body.dataset.motion!=="Off";
+}
+function changeLayout14(change){
+  if(!animated14() || document.body.dataset.motion!=="Full")return change();
+  const visible=()=>[...main.querySelectorAll(".grid .card,.folder13")]
+    .slice(0,48).filter(node=>{
+      const r=node.getBoundingClientRect();
+      return r.bottom>0 && r.top<innerHeight;
+    });
+  const key=node=>node.dataset.folder || node.querySelector(".save")?.dataset.id;
+  const before=new Map(visible().map(node=>[key(node),node.getBoundingClientRect()]));
+  change();
+  const after=visible().map(node=>[node,node.getBoundingClientRect()]);
+  for(const [node,r] of after){
+    const old=before.get(key(node));
+    if(!old)continue;
+    const x=old.left-r.left, y=old.top-r.top;
+    if(Math.abs(x)+Math.abs(y)<1)continue;
+    node.animate([{transform:"translate("+x+"px,"+y+"px)",opacity:.6},
+      {transform:"translate(0,0)",opacity:1}],{duration:260,easing:"cubic-bezier(.2,.78,.23,1)"});
+  }
+}
+function init14(){
+  display14();
+  if(window!==window.parent)return;
+  const top=document.createElement("button");
+  top.className="top14";
+  top.type="button";
+  top.textContent="↑";
+  top.setAttribute("aria-label","Back to top");
+  top.hidden=true;
+  document.body.append(top);
+  const update=()=>{top.hidden=scrollY<Math.max(500,innerHeight*.85)};
+  window.addEventListener("scroll",update,{passive:true});
+  update();
+  top.onclick=()=>{
+    window.scrollTo({top:0,behavior:animated14()?"smooth":"instant"});
+    $("#menu").focus({preventScroll:true});
+  };
+  document.addEventListener("click",e=>{
+    if(e.target.closest("a[download]"))toast("Download requested");
+  });
+  document.addEventListener("keydown",e=>{
+    if(e.key==="Escape" && !document.fullscreenElement && !$("dialog[open]"))
+      $(".panel.solo7 .focus7")?.click();
+  });
+  if(typeof folderUI==="undefined")return;
+  const intro=$(".intro"), art=intro.querySelector("img");
+  const counts=[tools.length+" tools",games.length+" games",Object.keys(folderCatalog).length+" folders"];
+  intro.querySelectorAll(".eyebrow b").forEach((el,i)=>el.textContent=counts[i]);
+  const actions=document.createElement("div");
+  actions.className="heroLinks14";
+  actions.innerHTML='<a href="#workspace">'+icon("grid")+'<b>Workspace</b></a><a href="#favorites">'+icon("bookmark")+'Saved</a><a href="#dashboard">'+icon("clock")+'Recent</a>';
+  intro.append(actions);
+  const badge=document.createElement("div");
+  badge.className="verbs14";
+  badge.setAttribute("aria-hidden","true");
+  for(const word of ["Create","Convert","Calculate","Play"]){
+    const part=document.createElement("b");
+    part.textContent=word;
+    badge.append(part);
+  }
+  art.after(badge);
+}
+function home14(){
+  const workspace=$(".heroLinks14 b");
+  if(!workspace)return;
+  const remember=read("historyEnabled",true);
+  workspace.textContent=remember && read("lastBench",[]).some(id=>itemById.has(id))
+    ?"Continue working":"Workspace";
+  const last=$(".heroLinks14 a:last-child");
+  last.href=remember && recent.length?"#recent":"#dashboard";
+  last.lastChild.textContent=remember && recent.length?"Recent":"Dashboard";
+}
