@@ -19,7 +19,7 @@ with sync_playwright() as p:
   b=getattr(p,engine).launch(executable_path=os.getenv('CHROMIUM') if engine=='chromium' else None)
   t=b.new_page(viewport={'width':390,'height':844},reduced_motion='reduce',service_workers='block')
   errors=[]
-  t.on('pageerror',lambda e:errors.append(str(e)))
+  t.on('pageerror',lambda e:errors.append(str(e.stack or e)))
   t.set_default_timeout(12000)
   t.goto(url)
   assert t.locator('.launch a').count()==4

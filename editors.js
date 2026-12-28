@@ -394,6 +394,8 @@ export function register(add) {
       controls.before(bar);
       table.parentElement.after(chart);
       function switchSheet(index){
+        if(table.contains(document.activeElement))document.activeElement.blur();
+        for(const cell of cells.values())cell.onblur=null;
         sheets[current]=Array.from(cells,([key,cell])=>[key,cell.dataset.raw||""]);
         current=index;
         picker.selectedIndex=index;
@@ -532,11 +534,10 @@ export function register(add) {
           sel = $("#layers");
         function paint(exporting=false) {
           g.clearRect(0, 0, c.width, c.height);
-          sel.replaceChildren();
+          const refresh=!drag && !corner && !exporting && (!stroke || sel.options.length!==layers.length);
+          if(refresh)sel.replaceChildren();
           layers.forEach((l, i) => {
-            sel.add(
-              new Option(i + 1 + " · " + l.kind + " " + (l.text || ""), i),
-            );
+            if(refresh)sel.add(new Option(i + 1 + " · " + l.kind + " " + (l.text || ""), i));
             g.save();
             g.globalAlpha = (l.opacity ?? 100) / 100;
             g.fillStyle = l.color;
@@ -751,13 +752,20 @@ export function register(add) {
           drag = [x - l.x, y - l.y];
           c.setPointerCapture(e.pointerId);
         };
+        let scheduled;
+        function queuePaint(){
+          if(!scheduled)scheduled=requestAnimationFrame(()=>{
+            scheduled=null;
+            if(c.isConnected)paint();
+          });
+        }
         c.onpointermove = (e) => {
           if(!e.isPrimary)return;
           if(stroke || corner){
             const [u,v]=pos(e), x=Math.max(0,Math.min(c.width,u)), y=Math.max(0,Math.min(c.height,v));
             if(stroke)stroke.points.push([x-stroke.x,y-stroke.y]);
             else crop=[Math.floor(Math.min(x,corner[0])),Math.floor(Math.min(y,corner[1])),Math.max(1,Math.floor(Math.abs(x-corner[0]))),Math.max(1,Math.floor(Math.abs(y-corner[1])))];
-            paint();
+            queuePaint();
             return;
           }
           if (drag && layers[active]) {
@@ -766,11 +774,13 @@ export function register(add) {
               Math.abs(pos - center) < 10 ? center : pos;
             layers[active].x = snap(x - drag[0], c.width / 2);
             layers[active].y = snap(y - drag[1], c.height / 2);
-            paint();
+            queuePaint();
           }
         };
         c.onlostpointercapture = () => {
           drag = stroke = corner = null;
+          cancelAnimationFrame(scheduled);
+          scheduled=null;
           paint();
         };
         c.style.maxHeight = "none";
