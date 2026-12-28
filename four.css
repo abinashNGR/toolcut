@@ -1239,9 +1239,6 @@ main > .heading[hidden] {
   .panel:not(.solo7) {
     animation: appear 0.18s ease-out;
   }
-  @view-transition {
-    navigation: auto;
-  }
   .lab6:empty,
   main:empty::after {
     content: "";
