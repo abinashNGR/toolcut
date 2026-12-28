@@ -139,7 +139,10 @@ function workbench() {
           area.dispatchEvent(new Event("input",{bubbles:true}));
         } else if(upload && data instanceof File){
           const transfer=new DataTransfer();
-          transfer.items.add(data);
+          // Keep binary readers' ArrayBuffer checks in the receiving window.
+          transfer.items.add(new frame.contentWindow.File([data], data.name, {
+            type: data.type, lastModified: data.lastModified
+          }));
           upload.files=transfer.files;
           upload.dispatchEvent(new Event("change",{bubbles:true}));
         } else toast("Choose the input in the opened tool.");
