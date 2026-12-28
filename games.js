@@ -386,6 +386,7 @@ export function register(add, games) {
       else if (v[0] !== -dir[0] || v[1] !== -dir[1]) next = v;
     }
     function keydown(e) {
+      if(e.target.matches?.("select,input,textarea"))return;
       const key = e.key.slice(5);
       if (keys.includes(key)) {
         e.preventDefault();
@@ -468,7 +469,6 @@ export function register(add, games) {
             .some(([u, v]) => a === u && b === v)
         )
           return end("Game over");
-        if(wrap && (Math.abs(a-body[0][0])>1 || Math.abs(b-body[0][1])>1))previous=[];
         body.unshift([a, b]);
         if (!eat) body.pop();
         else {
@@ -576,7 +576,7 @@ export function register(add, games) {
     for(let i=10;i<400;i+=20)
       for(let j=10;j<400;j+=20) layer.fillRect(i,j,2,2);
     function draw(alpha = 1) {
-      const mix = (a, b) => a + (b - a) * alpha;
+      const mix = (a, b) => snake && Math.abs(a-b)>1 ? b : a + (b - a) * alpha;
       ctx.drawImage(background, 0, 0);
       if (snake) {
         body.forEach(([a, b], i) =>

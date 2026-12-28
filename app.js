@@ -160,13 +160,21 @@ const preview10 = new Map();
 function spark10(item){
   const group=item[5];
   if(!preview10.has(group)){
-    const path= /Calculator|Planning|Business/.test(group)
+    const artwork={
+      PDF:"M11 2H26L34 10V30H11ZM26 2V10H34M16 16H29M16 22H26",
+      Construction:"M3 27H41M7 27V14L22 3L37 14V27M18 27V17H26V27",
+      Media:"M4 13V19M10 7V25M16 11V21M22 3V29M28 9V23M34 6V26M40 13V19",
+      Study:"M3 5Q12 2 22 8Q32 2 41 5V26Q31 23 22 29Q13 23 3 26ZM22 8V29",
+      Productivity:"M4 7L7 10L13 4M18 8H39M4 21L7 24L13 18M18 22H34",
+      Editors:"M6 27L8 19L25 2L32 9L15 26ZM21 6L28 13M21 28H40"
+    };
+    const path=artwork[group] || (/Calculator|Planning|Business/.test(group)
       ? "M2 26V18H8V26ZM13 26V10H19V26ZM24 26V4H30V26ZM35 26V14H41V26Z"
       : /Image|Design|Media|Studio/.test(group)
       ? "M2 26L13 11L21 20L29 9L42 26ZM31 4a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"
       : /Salesforce|Developer/.test(group)
       ? "M12 7L3 15L12 23M30 7L39 15L30 23M25 3L17 27"
-      : "M3 6H29M3 13H40M3 20H35M3 27H19";
+      : "M3 6H29M3 13H40M3 20H35M3 27H19");
     preview10.set(group,'<svg aria-hidden="true" class="spark10" viewBox="0 0 44 32"><path d="'+path+'" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" fill="none"/></svg>');
   }
   return preview10.get(group);

@@ -22,11 +22,16 @@ function engine(draw, step, control) {
       show("Paused · Press start to resume");
     }
   };
+  const conserve=navigator.deviceMemory<=2 || navigator.hardwareConcurrency<=2;
+  let painted=-Infinity;
   function loop(now) {
     const dt = Math.min((now - last) / 1000, 0.04);
     last = now;
     step(dt);
-    draw();
+    if(!playing || !conserve || now-painted>=32){
+      draw();
+      painted=now;
+    }
     if (playing) raf = playClock.frame(loop);
   }
   function key(e) {

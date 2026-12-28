@@ -408,6 +408,7 @@ function workbench() {
     if (persist.checked) tabs.forEach(saveDraft);
     else forgetDrafts();
   };
+  let removedSet=null;
   function listSets() {
     const list = options.querySelector("section");
     list.replaceChildren();
@@ -424,11 +425,17 @@ function workbench() {
     }
     sets.forEach((s, i) =>
       row(s.title, s.ids, () => {
-        sets.splice(i, 1);
+        removedSet={index:i,entry:sets.splice(i,1)[0]};
         save("benchSets", sets);
         listSets();
       }),
     );
+    if(removedSet)list.append(button("Undo removal",()=>{
+      sets.splice(removedSet.index,0,removedSet.entry);
+      removedSet=null;
+      save("benchSets",sets);
+      listSets();
+    }));
     if (read("historyEnabled", true))
       old.forEach((ids) =>
         row(ids.map((id) => itemById.get(id)[0]).join(" + "), ids),
@@ -451,6 +458,8 @@ function workbench() {
     old = [];
     save(historyKey, []);
     save(lastKey, []);
+    closedTool=null;
+    next10.replaceChildren();
     persist.checked = false;
     persist.onchange();
     listSets();

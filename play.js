@@ -435,8 +435,18 @@ export function register(add, games) {
         }
       }
       const car = (a, y, z) => [320 + (a * 390) / z, 90 + ((2 - y) * 390) / z];
+      g.fillStyle="#12162e82";
+      g.beginPath();
+      g.ellipse(320,310,102,22,0,0,Math.PI*2);
+      g.fill();
       box3(g, car, -0.65, 0, 3.2, 1.3, 0.45, 1.7, 350);
       box3(g, car, -0.46, 0.45, 3.5, 0.92, 0.36, 1, 204);
+      for(const x of [251,353]){
+        g.fillStyle="#ffc0a1";
+        g.fillRect(x,291,36,8);
+        g.fillStyle="#131326";
+        g.fillRect(x,321,36,14);
+      }
       g.fillStyle = "#171637";
       g.font = "bold 20px sans-serif";
       g.fillText(

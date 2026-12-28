@@ -875,7 +875,6 @@ output:not(:empty) {
   touch-action: none;
 }
 #signal,
-#score,
 #lights {
   white-space: pre-wrap;
   text-align: center;

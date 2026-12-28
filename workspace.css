@@ -585,8 +585,7 @@
   font-size: clamp(18px, 4vw, 30px);
   color: var(--purple);
 }
-#stage.miniGrid > *:disabled,
-#stage.miniGrid > *:read-only:not(button) {
+#stage.miniGrid > input:read-only {
   color: var(--muted);
 }
 #sheet {
@@ -766,7 +765,6 @@
   .save,
   .more-results,
   .jump a,
-  .miniGrid button,
   #finder,
   #sidebar a,
   nav a {
@@ -780,7 +778,6 @@
   .action:active,
   .workbar button:active,
   .save:active,
-  .miniGrid button:active,
   .more-results:active {
     transform: scale(0.97);
   }

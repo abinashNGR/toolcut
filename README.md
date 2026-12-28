@@ -99,7 +99,7 @@ Open #studio/JSON for the developer studios, #studio/Salesforce for the metadata
 
 The dashboard controls appearance, navigation language, widget sizing and optional file-name history. File contents are excluded. Projects keep tab lists when history is enabled. Drafts are per-project with a shared opt-in. Turning draft saving off removes drafts for all projects. Collections are shared. Project data, draft text, Sudoku progress and recent file names stay local and are outside preference backups.
 
-Chess clocks start after the first move. Hard Snake adds obstacles and every fourth fruit slows play temporarily. Brick Breaker has three stages and a temporary shield every eight bricks. Circuit 3D has a three-second boost. Sudoku automatically saves the current board and pencil notes on this device.
+Chess clocks start after the first move. Hard Snake adds obstacles and every fourth fruit slows play temporarily. Brick Breaker has five stages, multiball and a temporary shield every eight bricks. Circuit 3D has a three-second boost. Sudoku automatically saves the current board and pencil notes on this device.
 
 ### Audit scope
 
@@ -148,3 +148,10 @@ Expert is a new Tic-Tac-Toe opponent. Five quest games offer date-based challeng
 - In Spreadsheet Studio, select a numeric column and a group column. Pivot table summarizes visible rows with nonempty labels and finite numeric values. The highlight threshold applies to the selected column. STDEV computes sample standard deviation. Formulas use single-column ranges.
 - PDF Studio can extract a selection in displayed order. Compare text compares two original PDFs page by page after whitespace normalization and shows the first difference per changed page. It excludes layout, images and OCR. PDF Compressor resolution and JPEG quality are independent. Image-based output loses text selection, links and forms.
 - Paddle Duel retains two-player mode by default. Choose a CPU before starting or drag independently on each half of the court. Adaptive speed increases with your score and rally length. Ten returns earn Rally master for that match.
+
+## ToolCut 12
+
+- The catalog has 300 tools and 32 games. Favorite tool categories in Dashboard adds quick links to the home page. The quick switcher also finds studios and categories.
+- Workspace restores previous tool tabs when history is enabled and remembers the divider width. Reopen restores a closed tool with any available opt-in draft. Files and unsaved results cannot be recovered this way. Undo removal restores the most recently removed collection during the same workspace visit. Scratchpad notes and calculations last until leaving the workspace.
+- Chess suggestions and the tactical opponent evaluate immediate replies. Review moves leaves live game history untouched and the clock continues. Ludo Sprint starts in local mode. Select Computer before rolling to automate Orange. Snake offers wraparound and gated boards. Sudoku hints correct an error first, then fill a cell with the fewest candidates.
+- PDF Studio compares the same original page number in two PDFs side by side. Spreadsheet Studio offers single-column formula examples through browser suggestions and a line chart. In Layered Image Editor choose a photo filter and press Apply. Visual SOQL Builder supports All or Any across filters. Execution Waterfall reports mean and 95th percentile elapsed time by event type, including nested time.

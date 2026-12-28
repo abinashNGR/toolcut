@@ -142,6 +142,9 @@ with sync_playwright() as p:
   t.fill('.sessions input','Developers')
   t.click('#collect')
   assert t.locator('.sessions section button').first.inner_text()=='Developers'
+  t.locator('.sessions').get_by_text('Remove',exact=True).click()
+  t.get_by_text('Undo removal',exact=True).click()
+  assert t.evaluate("read('benchSets',[])[0].title")=='Developers'
   t.keyboard.press('Escape')
   t.reload()
   t.wait_for_function("""()=>document.querySelector('iframe[title="JSON Formatter"]')?.contentDocument?.querySelector('textarea')?.value.includes('Test')""")

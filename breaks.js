@@ -67,16 +67,6 @@ export function register(add, games) {
     ]);
   }
   const day = Math.floor(Date.now() / 86400000);
-  function grid(root, n) {
-    root.className = "miniGrid";
-    root.style.gridTemplateColumns = "repeat(" + n + ",1fr)";
-    return Array.from({ length: n * n }, (_, i) => {
-      const b = document.createElement("button");
-      b.setAttribute("aria-label", "Square " + (i + 1));
-      root.append(b);
-      return b;
-    });
-  }
   enter(
     "Daily Crossword",
     "Aa",
@@ -92,7 +82,10 @@ export function register(add, games) {
       ][day % 3];
       const n = words.split(" ")[0].length,
         solution = words.replaceAll(" ", "");
-      const fields = grid(root, n).map((b, i) => {
+      root.className="miniGrid";
+      root.style.gridTemplateColumns="repeat("+n+",1fr)";
+      const fields = Array.from({length:n*n},(_,i)=>{
+
         const el = document.createElement("input");
         el.maxLength = 1;
         el.autocomplete = "off";
@@ -104,7 +97,7 @@ export function register(add, games) {
           el.value = solution[i];
           el.readOnly = true;
         }
-        b.replaceWith(el);
+        root.append(el);
         return el;
       });
       show(clues);
