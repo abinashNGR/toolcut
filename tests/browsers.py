@@ -34,13 +34,6 @@ with sync_playwright() as p:
    print('Landing height',width,h,flush=True)
    assert h<=310 and t.evaluate('document.documentElement.scrollWidth<=innerWidth'),(width,h)
    assert t.locator('.folder13').first.bounding_box()['y']<600
-   if engine=='chromium' and width in (390,1440):
-    import base64
-    shot=Image.open(io.BytesIO(t.screenshot())).convert('RGB')
-    shot.thumbnail((950,820))
-    stream=io.BytesIO()
-    shot.save(stream,format='JPEG',quality=72)
-    print('Review'+str(width)+'='+base64.b64encode(stream.getvalue()).decode(),flush=True)
   t.set_viewport_size({'width':390,'height':844})
   first=snapshot()
   assert t.evaluate("getComputedStyle(document.querySelector('.card')).transitionDuration")=='0s'

@@ -1714,7 +1714,7 @@ body:not(.list) main>.related14>.card {flex:1 0 min(245px,87%);scroll-snap-align
 @media(max-width:580px){
  body.landing #hero {margin-top:10px}
  body.landing .wrap.intro {padding:18px 15px 11px;border-radius:20px}
- body.landing .intro img {width:34%;height:90px;top:19px;right:0}
+ body.landing .intro img {width:28%;height:80px;top:15px;right:0}
  body.landing .intro .eyebrow {gap:6px;font-size:10px;margin-bottom:8px}
  .eyebrow b+b {padding-left:6px}
  body.landing .intro h1 {max-width:75%;font-size:clamp(24px,6.6vw,30px);text-wrap:initial}
@@ -1738,6 +1738,7 @@ body:not(.list) main>.related14>.card {flex:1 0 min(245px,87%);scroll-snap-align
 @keyframes lift14 {0%,100%{transform:translateY(0)}50%{transform:translateY(-7px) rotate(1deg)}}
 @keyframes mesh14 {to{transform:translate3d(-3%,4%,0) scale(1.06)}}
 @keyframes word14 {0%,21%{opacity:1;transform:translateY(0)}25%,96%{opacity:0;transform:translateY(-5px)}97%{opacity:0;transform:translateY(5px)}100%{opacity:1;transform:translateY(0)}}
+@keyframes nextWord14 {0%{opacity:0;transform:translateY(6px)}13%,85%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-6px)}}
 @keyframes spin14 {to{transform:rotate(1turn)}}
 @keyframes pop14 {0%,100%{transform:scale(1)}45%{transform:scale(1.17) rotate(-8deg)}}
 @keyframes dialog14 {from{opacity:0;transform:translateY(10px) scale(.97)}}
@@ -1748,12 +1749,12 @@ body:not(.list) main>.related14>.card {flex:1 0 min(245px,87%);scroll-snap-align
  body[data-motion="Full"].landing .intro:before {animation:mesh14 2s ease-in-out alternate 2}
  body[data-motion="Full"].landing .intro img {animation:lift14 4s ease-in-out 1}
  body[data-motion="Full"].landing .verbs14 b {animation:word14 4.8s ease both}
- body[data-motion="Full"].landing .verbs14 b:nth-child(2){animation-delay:-3.6s}
- body[data-motion="Full"].landing .verbs14 b:nth-child(3){animation-delay:-2.4s}
- body[data-motion="Full"].landing .verbs14 b:nth-child(4){animation-delay:-1.2s}
- body[data-motion="Full"].landing .verbs14 b:not(:first-child){animation-fill-mode:none}
- .landing .eyebrow b,.landing .intro h1,.heroLinks14,.top14,.recent14,.picker8 a:nth-child(-n+8),.folders13>.folder13:nth-child(-n+12),.search14 .grid .card:nth-child(-n+12){animation:rise14 240ms ease-out backwards}
- body[data-motion="Full"] :is(.eyebrow b:nth-of-type(2),.intro h1,.folders13>:nth-child(4n+2),.search14 .grid>:nth-child(4n+2)){animation-delay:35ms}
+ body[data-motion="Full"].landing .verbs14 b:not(:first-child){animation:nextWord14 1.2s ease both}
+ body[data-motion="Full"].landing .verbs14 b:nth-child(2){animation-delay:1.05s}
+ body[data-motion="Full"].landing .verbs14 b:nth-child(3){animation-delay:2.2s}
+ body[data-motion="Full"].landing .verbs14 b:nth-child(4){animation-delay:3.35s}
+ .landing .eyebrow b,.folder13 small,.landing .intro h1,.heroLinks14,.top14,.recent14,.picker8 a:nth-child(-n+8),.folders13>.folder13:nth-child(-n+12),.search14 .grid .card:nth-child(-n+12){animation:rise14 240ms ease-out backwards}
+ body[data-motion="Full"] :is(.eyebrow b:nth-of-type(2),.intro h1,.folders13>:nth-child(4n+2)),body.search14[data-motion="Full"] .grid>:nth-child(4n+2){animation-delay:35ms}
  body[data-motion="Full"] :is(.eyebrow b:nth-of-type(3),.heroLinks14,.folders13>:nth-child(4n+3)){animation-delay:65ms}
  body[data-motion="Full"] .folders13>:nth-child(4n+4){animation-delay:95ms}
  .dialog13[open],.picker8[open],.categories7 {animation:dialog14 .22s cubic-bezier(.18,.9,.32,1.18)}

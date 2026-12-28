@@ -164,3 +164,9 @@ Folders is the default home view. Select a category to see its subfolders and th
 - Use a folder's menu to pin or favorite it. Personal folders also support renaming and color changes. With recent activity enabled, Resume opens the last folder and Most used sorts by visits on this device. Search looks across the catalog and folder names.
 - Folder names, colors, item IDs, pins, favorites and layout preferences are stored in the browser and included in preference backups. Personal folders contain shortcuts only. Use Dashboard to export your preferences before clearing browser data.
 - Maintain the two-level mapping at the top of `folders.js`. The build checks for missing catalog entries, unknown slugs, duplicates inside a leaf, ambiguous subfolder URLs, and games placed among tools. After changing the mapping, run `node build.mjs` to refresh the offline cache.
+
+## ToolCut 14
+
+The home page brings search, folders and workspace shortcuts together. In Dashboard, choose Full, Subtle or Off for interface motion and Mesh, Soft or Plain for the home background. System reduced-motion preferences take priority. Game mechanics are unchanged.
+
+Continue uses local history. Reopening a tool does not restore uploaded files or temporary results. Press Escape to leave tool focus mode.

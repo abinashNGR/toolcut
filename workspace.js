@@ -1430,6 +1430,23 @@ function init14(){
   const intro=$(".intro"), art=intro.querySelector("img");
   const counts=[tools.length+" tools",games.length+" games",Object.keys(folderCatalog).length+" folders"];
   intro.querySelectorAll(".eyebrow b").forEach((el,i)=>el.textContent=counts[i]);
+  if(animated14() && document.body.dataset.motion==="Full" && !location.hash){
+    const stats=[...intro.querySelectorAll(".eyebrow b")];
+    const started=performance.now();
+    for(const stat of stats){
+      stat.style.minWidth=stat.offsetWidth+"px";
+      stat.setAttribute("aria-label",stat.textContent);
+    }
+    function count(now){
+      const t=Math.min(1,Math.max(0,(now-started)/340));
+      stats.forEach((stat,i)=>{
+        stat.textContent=counts[i].replace(/^\d+/,n=>Math.round(+n*(1-(1-t)**3)));
+        if(t===1)stat.style.minWidth="";
+      });
+      if(t<1)requestAnimationFrame(count);
+    }
+    requestAnimationFrame(count);
+  }
   const actions=document.createElement("div");
   actions.className="heroLinks14";
   actions.innerHTML='<a href="#workspace">'+icon("grid")+'<b>Workspace</b></a><a href="#favorites">'+icon("bookmark")+'Saved</a><a href="#dashboard">'+icon("clock")+'Recent</a>';
