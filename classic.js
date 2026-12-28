@@ -26,6 +26,8 @@ export function register(add, games) {
         if (done || cells[i].textContent) return;
         $("#rival").disabled = true;
         cells[i].textContent = turn;
+        cells[i].setAttribute("aria-label","Tile "+(i+1)+" · "+turn);
+        cells[i].classList.add("placed10");
         const lines = [
           [0, 1, 2],
           [3, 4, 5],
@@ -39,10 +41,14 @@ export function register(add, games) {
         done = lines.some((line) =>
           line.every((j) => cells[j].textContent === turn),
         );
-        if (done) return show(turn + " wins!");
+        if (done) {
+          for(const i of lines.find(line=>line.every(k=>cells[k].textContent===turn)))
+            cells[i].classList.add("won10");
+          return show(turn + " wins!");
+        }
         turn = turn === "X" ? "O" : "X";
         show(cells.every((x) => x.textContent) ? "Draw" : turn + " to play");
-        if (turn === "O" && val("rival") === "Computer") {
+        if (turn === "O" && val("rival") !== "Two players") {
           const free = cells
             .map((c, j) => (c.textContent ? -1 : j))
             .filter((j) => j >= 0);
@@ -54,6 +60,38 @@ export function register(add, games) {
                   line.every((k) => k === j || cells[k].textContent === mark),
               ),
             );
+          if (val("rival")==="Expert" && free.length) {
+            const board=cells.map(c=>c.textContent);
+            function score(mark,depth,alpha,beta){
+              for(const [a,b,c] of lines)
+                if(board[a] && board[a]===board[b] && board[b]===board[c])
+                  return board[a]==="O"?10-depth:depth-10;
+              const maximize=mark==="O";
+              let best=maximize?-20:20, played=false;
+              for(const k of free){
+                if(board[k]) continue;
+                played=true;
+                board[k]=mark;
+                const n=score(maximize?"X":"O",depth+1,alpha,beta);
+                board[k]="";
+                best=maximize?Math.max(n,best):Math.min(n,best);
+                if(maximize) alpha=Math.max(alpha,best);
+                else beta=Math.min(beta,best);
+                if(beta<=alpha) break;
+              }
+              return played?best:0;
+            }
+            let selected, top=-20;
+            for(const k of [4,0,2,6,8,1,3,5,7]){
+              if(board[k]) continue;
+              board[k]="O";
+              const n=score("X",1,-20,20);
+              board[k]="";
+              if(n>top){selected=k;top=n}
+            }
+            cells[selected].click();
+            return;
+          }
           cells[
             complete("O") ??
               complete("X") ??
@@ -67,7 +105,7 @@ export function register(add, games) {
       document
         .createRange()
         .createContextualFragment(
-          choice("Opponent", "rival", ["Two players", "Computer"]),
+          choice("Opponent", "rival", ["Two players", "Computer", "Expert"]),
         ),
     );
     show("X to play");

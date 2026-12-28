@@ -1,4 +1,6 @@
 function workbench() {
+  const incoming=transfer10;
+  transfer10=null;
   const shelf = document.createElement("section");
   shelf.className = "bench";
   shelf.innerHTML =
@@ -97,7 +99,7 @@ function workbench() {
     return t?.frame.contentDocument;
   }
   function saveDraft(t) {
-    if (!persist.checked || !t.ready) return;
+    if (!persist.checked || !t.ready || t.transient) return;
     const el = inside(t)?.querySelector("#work textarea:not([readonly])");
     if (!el || el.type === "password") return;
     if (el.value.length > 50000) {
@@ -127,7 +129,21 @@ function workbench() {
       t.ready = true;
       const area = doc.querySelector("#work textarea:not([readonly])"),
         draft = read(draftKey(id), null);
-      if (area && persist.checked && typeof draft === "string") {
+      if (incoming?.id===id && incoming.payload!=null) {
+        const data=incoming.payload;
+        incoming.payload=null;
+        t.transient=true;
+        const upload=doc.querySelector("#work input[type=file]");
+        if(typeof data==="string" && area){
+          area.value=data;
+          area.dispatchEvent(new Event("input",{bubbles:true}));
+        } else if(upload && data instanceof File){
+          const transfer=new DataTransfer();
+          transfer.items.add(data);
+          upload.files=transfer.files;
+          upload.dispatchEvent(new Event("change",{bubbles:true}));
+        } else toast("Choose the input in the opened tool.");
+      } else if (area && persist.checked && typeof draft === "string") {
         area.value = draft;
         area.dispatchEvent(new Event("input", { bubbles: true }));
       }
@@ -169,7 +185,25 @@ function workbench() {
       save(historyKey, history);
     }
   }
+  const next10=document.createElement("div");
+  next10.className="deck5 next10";
+  $("#benchTools").after(next10);
   function paint(reorder = true) {
+    next10.replaceChildren();
+    const next={
+      "json-formatter":["json-to-apex","json-to-csv"],
+      "csv-to-json":["json-formatter","json-to-apex"],
+      "csv-editor":["csv-to-json"],"xml-formatter":["flow-map","metadata-compare"],
+      "image-compressor":["pdf-desk","layered-image-editor"],
+      "layered-image-editor":["image-compressor"],
+      "pdf-desk":["pdf-compressor","pdf-to-word"],
+      "word-counter":["text-compare"],"json-to-apex":["apex-formatter"],
+      "audio-cutter":["audio-normalizer"],"video-timeline":["video-to-gif"]
+    }[selected?.id] || [];
+    for(const id of next){
+      if(valid(id) && !tabs.some(t=>t.id===id))
+        next10.append(button("Add "+itemById.get(id)[0],()=>open(id)));
+    }
     bar.replaceChildren();
     choice.replaceChildren();
     if (!tabs.includes(other) || selected === other)
@@ -424,7 +458,10 @@ function workbench() {
   const initial = previous.length
     ? previous
     : ["json-formatter", "json-to-apex"];
-  initial.forEach(open);
+  if(incoming && valid(incoming.id)){
+    initial.filter(id=>id!==incoming.id).slice(0,7).forEach(open);
+    open(incoming.id);
+  } else initial.forEach(open);
   if (valid(requested)) open(requested);
 }
 

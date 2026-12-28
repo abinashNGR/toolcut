@@ -362,4 +362,19 @@ with sync_playwright() as p:
   t.fill('#revision','<Object><fields><fullName>A</fullName><label>C</label></fields></Object>')
   t.click('#work .action');assert 'B → C' in t.inner_text('output')
   assert not errors,errors
+  t.goto(url+'games/tic-tac-toe/');t.select_option('#rival','Expert')
+  t.locator('.cell').first.click();assert t.locator('.cell').nth(4).inner_text()=='O'
+  t.goto(url+'games/fraction-trail/');t.get_by_text('Daily challenge',exact=True).click()
+  t.locator('.questChoices button').first.click()
+  t.get_by_text('Return to practice',exact=True).click()
+  t.get_by_text('Daily challenge',exact=True).click()
+  assert t.locator('.questPanel progress').evaluate('e=>e.value')==1
+  t.goto(url);t.click('.start5 summary')
+  t.fill('.start5 textarea','<Flow/>');assert 'XML Formatter' in t.inner_text('.start5')
+  t.fill('.start5 textarea','a,b\\n1,2'.replace('\\n','\n'))
+  assert 'CSV to JSON' in t.inner_text('.start5')
+  t.fill('.start5 textarea','{"n":8}')
+  t.get_by_text('Use in JSON Formatter',exact=True).click()
+  t.wait_for_function("""document.querySelector('iframe[title="JSON Formatter"]')?.contentDocument?.querySelector('#work textarea')?.value==='{"n":8}'""")
+  assert not errors,errors
   b.close()

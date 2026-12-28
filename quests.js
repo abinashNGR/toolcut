@@ -96,7 +96,10 @@ export function register(add, games) {
       "games",
       "#bae5e1",
       () => {
-        const key = "quest-" + slug([name]);
+        const regular="quest-"+slug([name]);
+        const day=new Date().toISOString().slice(0,10);
+        const daily="daily10-"+slug([name]);
+        let key=regular;
         let state = read(key, null);
         const fresh = () => ({
           round: 0,
@@ -113,7 +116,18 @@ export function register(add, games) {
         setup(
           '<div class="questPanel"><small></small><h2></h2><div class="questChoices"></div><progress max="12" aria-label="Round progress"></progress></div>',
           {
+            "Daily challenge": () => {
+              key=key===regular ? daily : regular;
+              const saved=read(key,null);
+              if(key===daily){
+                state=saved?.day===day?saved:{...fresh(),day,seed:Date.parse(day)/86400000};
+                save(key,state);
+              }else state=saved || fresh();
+              show("");
+              draw();
+            },
             "New round set": () => {
+              key=regular;
               state = fresh();
               save(key, state);
               show("");
@@ -121,7 +135,9 @@ export function register(add, games) {
             },
           },
         );
+        save(key,state);
         function draw() {
+          $("#work .action").textContent=key===daily?"Return to practice":"Daily challenge";
           const { round, score, seed } = state,
             level = 1 + Math.floor(round / 4);
           const panel = $(".questPanel"),
@@ -129,7 +145,7 @@ export function register(add, games) {
           choices.replaceChildren();
           panel.querySelector("progress").value = round;
           panel.querySelector("small").textContent =
-            "Score " +
+            (key===daily?"Daily · "+day+" UTC · ":"")+"Score " +
             score +
             " · " +
             (round === 12

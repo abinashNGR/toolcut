@@ -156,6 +156,21 @@ function sortedGrid(title, list, symbol) {
   };
   heading.append(sort);
 }
+const preview10 = new Map();
+function spark10(item){
+  const group=item[5];
+  if(!preview10.has(group)){
+    const path= /Calculator|Planning|Business/.test(group)
+      ? "M2 26V18H8V26ZM13 26V10H19V26ZM24 26V4H30V26ZM35 26V14H41V26Z"
+      : /Image|Design|Media|Studio/.test(group)
+      ? "M2 26L13 11L21 20L29 9L42 26ZM31 4a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"
+      : /Salesforce|Developer/.test(group)
+      ? "M12 7L3 15L12 23M30 7L39 15L30 23M25 3L17 27"
+      : "M3 6H29M3 13H40M3 20H35M3 27H19";
+    preview10.set(group,'<svg aria-hidden="true" class="spark10" viewBox="0 0 44 32"><path d="'+path+'" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" fill="none"/></svg>');
+  }
+  return preview10.get(group);
+}
 function cardMarkup(item) {
   const [name, desc, defaultIcon, defaultTone] = item,
     [, id, tone] = (item[5] !== "Games" &&
@@ -175,7 +190,7 @@ function cardMarkup(item) {
             : "Solo"
       : categoryFor(item);
   return `<article class="card ${game ? "play" : ""}" style="--tone:${tone}">
- ${game ? gameArt(item) : '<div class="icon" style="color:' + tone + '">' + icon(id) + "</div>"}
+ ${game ? gameArt(item) : '<div class="icon" style="color:' + tone + '">' + icon(id) + spark10(item) + "</div>"}
  <span class="kind7">${label}</span>
  <strong><a href="${hrefFor(item)}">${name}</a></strong><small>${desc}</small>
  <button class="save" data-id="${slug(item)}" aria-label="Favorite ${name}" aria-pressed="${favorites.includes(slug(item))}">${icon("bookmark")}</button></article>`;
@@ -240,6 +255,10 @@ function render() {
     q = search.value.trim().toLowerCase();
   document.body.classList.toggle("landing", page === "home" && !q);
   const item = itemById.get(page);
+  document.querySelectorAll(".mobile8 a").forEach(a=>{
+    if(a.hash==="#"+page.split("/")[0]) a.setAttribute("aria-current","page");
+    else a.removeAttribute("aria-current");
+  });
   document.title = (item?.[0] || "Free online tools and games") + " | ToolCut";
   document
     .querySelectorAll("nav a")
@@ -271,7 +290,13 @@ function render() {
     main.append(pending);
     import("./lab.js")
       .then((m) => {
-        if (pending.isConnected) m.lab(page.split("/")[1]);
+        if (pending.isConnected) {
+          m.lab(page.split("/")[1]);
+          if(page==="studio/SQL" && transfer10?.id==="SQL") {
+            $("#source6").value=transfer10.payload;
+            transfer10=null;
+          }
+        }
       })
       .catch((e) => {
         pending.textContent = e.message;

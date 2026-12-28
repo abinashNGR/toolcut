@@ -1434,3 +1434,26 @@ body.roomy8 .grid .card small { line-height: 1.65; }
   .panel .extras button {transition:background-color 150ms ease,transform 120ms ease}
   .panel .extras button:active {transform:scale(.97)}
 }
+
+.drop10 {padding:16px;margin:12px 0;border:1px dashed var(--purple);border-radius:16px;overflow-wrap:anywhere}
+.drop10.over,.won10 {background:var(--hero)!important;color:var(--purple)!important}
+.drop10 input {display:block;max-width:100%;margin:10px 0}
+.next10:empty,.fold10>:not(:first-child),.grid .card .icon .spark10 {display:none}
+@media(min-width:900px){
+  body:not(.list) .grid .card .icon {position:relative}
+  body:not(.list) .grid .card .icon .spark10 {display:block;position:absolute;left:calc(100% + 16px);top:10px;width:40px;height:28px;opacity:.6}
+  body.list .grid .card {padding-block:12px}
+}
+.questChoices button,.board .cell {touch-action:manipulation}
+.questChoices button {min-height:46px}
+.won10 {box-shadow:inset 0 0 0 3px var(--purple)}
+@media(prefers-reduced-motion:no-preference){
+  .placed10,.questChoices button {animation:appear8 .16s ease-out}
+  .slot.loading,#inputs6[aria-busy=true] {min-height:140px;background:linear-gradient(100deg,var(--hero),var(--paper),var(--hero));background-size:200% 100%;animation:sweep10 1.35s linear infinite}
+  @keyframes sweep10 {to {background-position:-200% 0}}
+}
+@media(max-width:580px){
+ .mobile8 a[aria-current=page] {background:var(--hero);border-radius:12px}
+ .mobile8 :is(a,button):active {background:var(--hero)}
+ .deck5 {row-gap:8px}
+}

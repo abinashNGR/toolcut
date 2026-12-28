@@ -610,6 +610,7 @@ function upgradeTool(item) {
     $(".panel > p").after(action);
   }
 }
+let transfer10 = null;
 function quickStart() {
   const box = document.createElement("details");
   box.className = "start5";
@@ -618,20 +619,80 @@ function quickStart() {
   main.append(box);
   const field = box.querySelector("textarea"),
     link = box.lastChild;
+  const drop = document.createElement("section");
+  drop.className = "drop10";
+  drop.innerHTML = '<label>Drop or choose a file<input type="file" aria-label="Detect file type"></label><span aria-live="polite"></span><div class="deck5"></div>';
+  box.append(drop);
+  const actions = drop.lastChild, status = drop.querySelector("span");
+  function suggest(ids, payload) {
+    actions.replaceChildren();
+    for(const id of ids) {
+      const item = itemById.get(id);
+      if(!item) continue;
+      const b = document.createElement("button");
+      b.textContent = "Use in " + item[0];
+      b.onclick = () => {
+        transfer10 = {id,payload};
+        location.hash = "workspace";
+      };
+      actions.append(b);
+    }
+  }
+  const picker=drop.querySelector("input");
+  function detect(file) {
+    if (!file) return;
+    const name=file.name.toLowerCase();
+    const ids = /\.pdf$/.test(name) ? ["pdf-desk","pdf-to-word","pdf-compressor"] :
+      /\.(png|jpe?g|webp)$/.test(name) ? ["layered-image-editor","image-compressor","image-resizer"] :
+      /\.csv$/.test(name) ? ["csv-editor"] :
+      /\.xlsx$/.test(name) ? ["compare-excel"] :
+      /\.(mp3|wav|ogg|m4a)$/.test(name) ? ["audio-cutter","audio-normalizer"] :
+      /\.(webm|mp4|mov)$/.test(name) ? ["video-timeline","video-trimmer"] : [];
+    status.textContent=file.name+(ids.length?" · Choose a workspace tool":" · Try PDF, image, CSV, XLSX, audio or video");
+    suggest(ids,file);
+  }
+  picker.onchange=()=>detect(picker.files[0]);
+  drop.ondragover=e=>{e.preventDefault();drop.classList.add("over")};
+  drop.ondragleave=()=>drop.classList.remove("over");
+  drop.ondrop=e=>{
+    e.preventDefault();
+    drop.classList.remove("over");
+    detect(e.dataTransfer.files[0]);
+  };
   field.oninput = () => {
+    picker.value="";
+    status.textContent="";
     const value = field.value.trim();
     let id = "word-counter",
       preview =
         (value ? value.split(/\s+/).length : 0) +
         " words · " +
-        Array.from(field.value).length +
+        field.value.length +
         " characters";
     if (value.length < 50000 && /^[\[{]/.test(value))
       try {
         preview = JSON.stringify(JSON.parse(value), null, 2);
         id = "json-formatter";
       } catch {}
-    if (/^select\s/i.test(value)) id = "soql-to-apex";
+    let ids=[id];
+    if(id==="json-formatter") ids.push("json-to-apex","json-to-csv","workflow-builder");
+    else if(/^https?:\/\/[^\s]+$/i.test(value)) ids=["qr-generator","query-string-parser","url-encoder"];
+    else if(/^</.test(value) && value.length<50000 && !new DOMParser().parseFromString(value,"application/xml").querySelector("parsererror")) ids=["xml-formatter","flow-map","metadata-compare"];
+    else if(/^(select|with|insert|update|create|delete)\s/i.test(value)){
+      ids=["soql-to-apex","text-compare"];
+      preview="SQL or SOQL · Review the query before running it.";
+    } else if(value.includes("\n") && value.split("\n",2).every(l=>l.includes(","))) ids=["csv-to-json","workflow-builder"];
+    id=ids[0];
+    suggest(value?ids:[],field.value);
+    if(id==="soql-to-apex"){
+      const sql=document.createElement("button");
+      sql.textContent="Open in SQL Studio";
+      sql.onclick=()=>{
+        transfer10={id:"SQL",payload:field.value};
+        location.hash="studio/SQL";
+      };
+      actions.prepend(sql);
+    }
     box.querySelector("pre").textContent = preview;
     link.textContent = "Open " + itemById.get(id)[0] + " ↗";
     link.href = "tools/" + id + "/";
@@ -790,7 +851,20 @@ function orderDashboard() {
       save("sizes6", map);
       resize(map[key]);
     };
-    handle.append(size);
+    const fold=document.createElement("button");
+    function collapse(on){
+      widget.classList.toggle("fold10",on);
+      fold.textContent=(on?"Show ":"Hide ")+key;
+      fold.setAttribute("aria-expanded",String(!on));
+    }
+    collapse(read("fold10",[]).includes(key));
+    fold.onclick=()=>{
+      const hidden=new Set(read("fold10",[]));
+      if(hidden.has(key))hidden.delete(key);else hidden.add(key);
+      save("fold10",[...hidden]);
+      collapse(hidden.has(key));
+    };
+    handle.append(size,fold);
     widget.prepend(handle);
     main.append(widget);
   }
