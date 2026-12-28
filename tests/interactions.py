@@ -145,7 +145,8 @@ with sync_playwright() as p:
  hit('Replace');assert out()=='xbx'
  for tool in ['payment-receipt','purchase-order','expense-claim','project-brief','delivery-note']:
   visit(tool);t.fill('#doc0','Example');hit('Preview');assert 'Example' in out(),tool
- visit('world-clock');assert 'Kolkata' in out()
+ visit('world-clock');assert 'Kolkata' in out() and len(out().splitlines())==7
+ t.select_option('#clock9',index=1);assert 'am' in out().lower() or 'pm' in out().lower()
  visit('date-difference');t.fill('#start','2024-02-28');t.fill('#end','2024-03-01');hit('Calculate');assert '2 days' in out()
  visit('date-offset');t.fill('#start','2024-02-28');t.fill('#days','1');t.click('#work .action');assert '2024-02-29' in out()
  visit('coin-toss');hit('Flip');assert out().startswith(('Heads','Tails'))
@@ -162,5 +163,5 @@ with sync_playwright() as p:
  for tool in ['pomodoro','countdown']:
   visit(tool);t.locator('#work .action').first.click();assert ':' in out()
  visit('timestamp-converter');t.fill('#unix','0');hit('To local time');assert t.input_value('#local')
- print('Game and persistence checks passed'  ,errors)
+ print('Game and persistence checks passed',errors)
  assert not errors,errors
