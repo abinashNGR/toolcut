@@ -99,8 +99,29 @@ export function register(add, games) {
       bk: "♚",
     };
     const sq = (i) => "abcdefgh"[i % 8] + (8 - Math.floor(i / 8));
-    function paint() {
-      const history = game.history({ verbose: true }),
+    let reviewing=false, ChessEngine;
+    function recommend(moves){
+      const weights={p:1,n:3,b:3.2,r:5,q:9};
+      const value=m=>m.san.includes("#")?1000:
+        (weights[m.captured]||0)+(m.promotion?weights[m.promotion]-1:0)+(m.san.includes("+")?.35:0);
+      let best=-Infinity, pick;
+      for(const move of moves){
+        game.move(move);
+        const replies=game.moves({verbose:true});
+        game.undo();
+        const center=/^[c-f][3-6]$/.test(move.to)?.08:0;
+        const score=value(move)-Math.max(0,...replies.map(value))+center+
+          (move.san.startsWith("O-O")?.25:0)-replies.length*.002;
+        if(score>best){best=score;pick=move}
+      }
+      return pick;
+    }
+    function paint(position=game) {
+      const replay=$("#review12");
+      reviewing=position!==game;
+      replay.max=game.history().length;
+      if(!reviewing)replay.value=replay.max;
+      const history = position.history({ verbose: true }),
         latest = history.at(-1);
       const moves = $("#moves5");
       moves.textContent =
@@ -109,11 +130,11 @@ export function register(add, games) {
           .join(" ") || "Select a piece to see legal moves.";
       moves.scrollTop = moves.scrollHeight;
       const targets = selected
-        ? game.moves({ square: selected, verbose: true }).map((x) => x.to)
+        ? position.moves({ square: selected, verbose: true }).map((x) => x.to)
         : [];
       cells.forEach((b, i) => {
         const s = sq(i),
-          p = game.get(s);
+          p = position.get(s);
         b.textContent = p ? codes[p.color + p.type] : "";
         b.setAttribute("aria-label", s + " " + b.textContent);
         b.className = ((i % 2) + Math.floor(i / 8)) % 2 ? "black" : "white";
@@ -121,19 +142,20 @@ export function register(add, games) {
           b.classList.add("moved5");
         if (selected === s || targets.includes(s)) b.classList.add("picked");
       });
-      const side = game.turn() === "w" ? "White" : "Black";
+      if(reviewing)return show("Review · Move "+history.length+" of "+replay.max+" · Return to live to play");
+      const side = position.turn() === "w" ? "White" : "Black";
       show(
-        game.in_checkmate()
+        position.in_checkmate()
           ? (side === "White" ? "Black" : "White") + " wins by checkmate"
-          : game.in_draw()
+          : position.in_draw()
             ? "Draw"
-            : side + " to play" + (game.in_check() ? " · Check" : ""),
+            : side + " to play" + (position.in_check() ? " · Check" : ""),
       );
     }
     const cells = tiles(
       8,
       (i) => {
-        if (!game || game.game_over() || expired) return;
+        if (reviewing || !game || game.game_over() || expired) return;
         const s = sq(i);
         if (
           selected &&
@@ -155,42 +177,23 @@ export function register(add, games) {
           }
           $("#opponent").disabled = true;
           if ($("#opponent").selectedIndex && !game.game_over()) {
-            const moves = game.moves({ verbose: true });
-            const values = { q: 9, r: 5, b: 3, n: 3, p: 1 };
-            function risk(m) {
-              if ($("#opponent").selectedIndex !== 2) return 0;
-              game.move(m);
-              const loss = Math.max(
-                0,
-                ...game
-                  .moves({ verbose: true })
-                  .map((r) =>
-                    r.san.includes("#") ? 100 : values[r.captured] || 0,
-                  ),
-              );
-              game.undo();
-              return loss;
-            }
-            const score = (m) =>
-              Math.random() -
-              risk(m) +
-              ($("#opponent").selectedIndex === 2
-                ? m.san.includes("#")
-                  ? 100
-                  : (values[m.captured] || 0) +
-                    (m.promotion ? 8 : 0) +
-                    (m.san.includes("+") ? 0.5 : 0)
-                : 0);
-            game.move(
-              moves.map((m) => [score(m), m]).sort((a, b) => b[0] - a[0])[0][1],
-            );
+            const moves=game.moves({verbose:true});
+            game.move($("#opponent").selectedIndex===2?recommend(moves):moves[Math.floor(Math.random()*moves.length)]);
           }
           selected = null;
         } else selected = game.get(s)?.color === game.turn() ? s : null;
         paint();
       },
       {
+        "Suggest move":()=>{
+          if(!game || reviewing || expired || game.game_over())return;
+          const move=recommend(game.moves({verbose:true}));
+          selected=move.from;
+          paint();
+          show("Suggested · "+move.san+" ("+move.from+" → "+move.to+")");
+        },
         Undo: () => {
+          if(reviewing)return paint();
           if (game) {
             game.undo();
             if ($("#opponent").selectedIndex && game.turn() === "b")
@@ -246,8 +249,18 @@ export function register(add, games) {
     }
     $(".tiles").insertAdjacentHTML(
       "afterend",
-      '<p id="moves5"></p><button id="pgn5">Save game (PGN)</button>',
+      '<p id="moves5"></p><label>Review moves (clock continues)<input type="range" id="review12" min="0" max="0" value="0"></label><button id="live12">Return to live</button><button id="pgn5">Save game (PGN)</button>',
     );
+    $("#live12").onclick=()=>{if(game){paint();if(expired)show("Time expired")}};
+    $("#review12").oninput=e=>{
+      if(!game || expired)return;
+      selected=null;
+      const n=+e.target.value, moves=game.history();
+      if(n===moves.length)return paint();
+      const board=new ChessEngine();
+      for(const move of moves.slice(0,n))board.move(move);
+      paint(board);
+    };
     $("#pgn5").onclick = () => {
       if (game)
         downloadBlob(
@@ -258,6 +271,7 @@ export function register(add, games) {
     library("Chess", "chess")
       .then((Chess) => {
         if (!cells[0].isConnected) return;
+        ChessEngine=Chess;
         game = new Chess();
         paint();
       })
@@ -272,7 +286,23 @@ export function register(add, games) {
       die = 0,
       done = false;
     const position = (n, player) => (n + player * 12) % 24;
+    function cpu(){return p===1 && $("#ludo12").selectedIndex===1}
     function draw(msg = "") {
+      const auto=cpu();
+      const [roll,first,second]=$("#work").querySelectorAll(".action");
+      roll.disabled=done || auto || !!die;
+      [first,second].forEach((btn,i)=>btn.disabled=done || auto || !die || !legal(lanes[p][i]));
+      if(auto && !done)playClock.delay(()=>{
+        if(!die)return rollDie();
+        const score=n=>{
+          if(!legal(n))return -1;
+          const next=n<0?0:n+die;
+          if(next===24)return 100;
+          if(next%12 && lanes[0].includes(position(next,1)))return 60;
+          return n<0?30:next;
+        };
+        move(Number(score(lanes[1][1])>score(lanes[1][0])));
+      },550);
       const track = $("#track");
       track.replaceChildren();
       for (let i = 0; i < 24; i++) {
@@ -317,21 +347,25 @@ export function register(add, games) {
       die = 0;
       draw();
     }
-    setup(
-      '<p>Roll six to enter or roll again. Stars are safe. Land exactly on step 24.</p><span id="dice6">⚄</span><div id="track"></div>',
-      {
-        Roll: () => {
+    function rollDie(){
+          $("#ludo12").disabled=true;
           if (die || done) return;
           die = 1 + Math.floor(Math.random() * 6);
           $("#dice6").textContent = String.fromCodePoint(0x267f + die);
-          softReveal($("#dice6"), 0.35);
+          if(!matchMedia("(prefers-reduced-motion: reduce)").matches)
+            $("#dice6").animate([{transform:"rotate(-130deg) scale(.6)"},{transform:"rotate(10deg) scale(1.12)"},{transform:"none"}],{duration:310,easing:"ease-out"});
           if (!lanes[p].some(legal)) {
             const prev = die;
             die = 0;
             p = 1 - p;
             draw("Rolled " + prev + " · No move");
           } else draw();
-        },
+        }
+    setup(
+      choice("Orange player","ludo12",["Local player","Computer"])+
+      '<p>Roll six to enter or roll again. Stars are safe. Land exactly on step 24.</p><span id="dice6">⚄</span><div id="track"></div>',
+      {
+        Roll: rollDie,
         "Token 1": () => move(0),
         "Token 2": () => move(1),
         Restart: render,
@@ -358,9 +392,13 @@ export function register(add, games) {
       { "Start / Pause": () => game.toggle() },
     );
     const bend = (z) => 2.6 * Math.sin(z / 36) + 1.7 * Math.sin(z / 17);
+    const atmosphere=g.createLinearGradient(0,0,0,110);
+    atmosphere.addColorStop(0,"#3986da");
+    atmosphere.addColorStop(1,"#ffe0be");
     function draw() {
-      g.fillStyle = "#86d7ff";
+      g.fillStyle = atmosphere;
       g.fillRect(0, 0, 640, 360);
+      disk(g,460,58,47,"#fff4ab35");
       disk(g, 460, 58, 32, "#ffef9b");
       g.fillStyle = "#5dbc88";
       g.fillRect(0, 100, 640, 260);

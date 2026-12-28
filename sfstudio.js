@@ -164,6 +164,19 @@ export function register(add) {
           const summary=document.createElement("strong");
           summary.textContent=complete.length+" complete · "+(rows.length-complete.length)+" unmatched starts · longest "+longest.k+" "+((longest.end-longest.start)/1e6).toFixed(3)+" ms"+(complete.length>300?" · first 300 shown":"");
           target.append(summary);
+          const dashboard=document.createElement("section");
+          dashboard.className="metrics12";
+          for(const kind of ["METHOD","SOQL_EXECUTE","DML"]){
+            const times=complete.filter(r=>r.k===kind).map(r=>(r.end-r.start)/1e6).sort((a,b)=>a-b);
+            if(!times.length)continue;
+            const tile=document.createElement("div");
+            tile.textContent=kind.replace("_EXECUTE","")+" × "+times.length+" · mean "+
+              (times.reduce((sum,n)=>sum+n,0)/times.length).toFixed(3)+" ms · p95 "+
+              times[Math.ceil(times.length*.95)-1].toFixed(3)+" ms";
+            dashboard.append(tile);
+          }
+          target.append(dashboard,"Elapsed intervals include nested calls.");
+
           const start = list[0].start,
             span = Math.max(1, ...list.map((r) => r.end - start));
           return list

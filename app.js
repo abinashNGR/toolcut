@@ -533,6 +533,19 @@ function render() {
     '<div class="quick"><a href="#workspace">＋ Open workspace</a><a href="tools/workflow-builder/">Build a workflow</a><a href="#tools/Editors">Editors</a><a href="#tools/Construction">Construction</a></div>',
   );
   browse();
+  const preferred=read("categories12",[]).filter(name=>Object.hasOwn(groups,name));
+  if(preferred.length){
+    const links=document.createElement("div");
+    links.className="quick";
+    links.append("Favorite categories");
+    for(const name of preferred){
+      const link=document.createElement("a");
+      link.href="#tools/"+name;
+      link.textContent=name;
+      links.append(link);
+    }
+    main.append(links);
+  }
   const pins = read("pins", [])
     .map((x) => itemById.get(x))
     .filter(Boolean);

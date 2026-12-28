@@ -1,4 +1,4 @@
-# ToolCut 11 coverage inventory
+# ToolCut 12 coverage inventory
 
 Every route gets page initialization, canonical URL, mobile width, visible control label and page error checks. Games also get pause and resume checks. Seeded numeric calculators in daily, extras and desk are checked for numeric results and missing inputs.
 
@@ -121,7 +121,7 @@ Regenerate with `python tests/inventory.py` after catalog or test changes.
 | [Harbor Defense](games/harbor-defense/) | Games | [breaks](breaks.js) | [browsers.py](tests/browsers.py) |
 | [Last Lantern](games/last-lantern/) | Games | [arcade](arcade.js) | [interactions.py](tests/interactions.py) |
 | [Lights Out](games/lights-out/) | Games | [play](play.js) | [phase5.py](tests/phase5.py) |
-| [Ludo Sprint](games/ludo-sprint/) | Games | [play](play.js) | [phase5.py](tests/phase5.py) |
+| [Ludo Sprint](games/ludo-sprint/) | Games | [play](play.js) | [browsers.py](tests/browsers.py), [phase5.py](tests/phase5.py) |
 | [Memory Match](games/memory-match/) | Games | [classic](classic.js) | [interactions.py](tests/interactions.py) |
 | [Minesweeper](games/minesweeper/) | Games | [play](play.js) | [phase5.py](tests/phase5.py) |
 | [Number Puzzle](games/number-puzzle/) | Games | [classic](classic.js) | [interactions.py](tests/interactions.py) |
@@ -253,7 +253,7 @@ Regenerate with `python tests/inventory.py` after catalog or test changes.
 | [Debug Log Analyzer](tools/debug-log-analyzer/) | Salesforce | [hub](hub.js) | [interactions.py](tests/interactions.py) |
 | [Deployment Checklist](tools/deployment-checklist/) | Salesforce | [hub](hub.js) | [interactions.py](tests/interactions.py) |
 | [Deployment Manifest](tools/deployment-manifest/) | Salesforce | [pro](pro.js) | [browsers.py](tests/browsers.py) |
-| [Execution Waterfall](tools/execution-waterfall/) | Salesforce | [sfstudio](sfstudio.js) | [browsers.py](tests/browsers.py) |
+| [Execution Waterfall](tools/execution-waterfall/) | Salesforce | [sfstudio](sfstudio.js) | [browsers.py](tests/browsers.py), [interactions.py](tests/interactions.py) |
 | [Flow Map](tools/flow-map/) | Salesforce | [sfstudio](sfstudio.js) | [browsers.py](tests/browsers.py) |
 | [Formula Formatter](tools/formula-formatter/) | Salesforce | [hub](hub.js) | [interactions.py](tests/interactions.py) |
 | [Formula Validator](tools/formula-validator/) | Salesforce | [pro](pro.js) | [interactions.py](tests/interactions.py) |

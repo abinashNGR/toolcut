@@ -6,6 +6,7 @@ function workbench() {
   shelf.innerHTML =
     '<div class="benchHead"><div><small>TOOLCUT / WORKSPACE</small><h1>My workspace</h1></div><button id="openTool">＋ Add tool</button><button id="splitView">Split view</button><button id="focusView">Focus</button><button id="brOptions">Sessions</button></div><div class="benchTabs" aria-label="Open tools"></div><div id="benchTools"><button id="send">Send result →</button><select id="destinationTab" aria-label="Destination tool"></select><label><input type="checkbox" id="persist"> Save text drafts on this device</label></div><div class="panes"></div><dialog class="palette"><div><h2>Open a tool</h2><button aria-label="Close tool picker">×</button></div><input type="search" aria-label="Find tool" placeholder="Search 300 tools"><section></section></dialog><dialog class="sessions"><div><h2>Sessions & collections</h2><button aria-label="Close sessions">×</button></div><p>Save sets of tools. Files and results stay in the current tabs. Drafts include plain text areas only, up to 50,000 characters each. Avoid saving sensitive information.</p><input placeholder="Collection name" aria-label="Collection name"><button id="collect">Save collection</button><section></section><button id="clearBench">Clear session history and drafts</button></dialog>';
   main.append(shelf);
+  scratch12(shelf);
   const panes = $(".panes"),
     tabs = [],
     bar = $(".benchTabs"),
@@ -27,7 +28,12 @@ function workbench() {
     panes.style.setProperty("--left9",slider.value+"fr");
     panes.style.setProperty("--right9",(100-slider.value)+"fr");
     size.lastChild.textContent=slider.value+"%";
+    if(read("historyEnabled",true))save("divider12",slider.value);
   };
+  if(read("historyEnabled",true)){
+    slider.value=read("divider12","50");
+    slider.oninput();
+  }
   panes.before(size);
   size.hidden=true;
   const valid = (id) => tools.includes(itemById.get(id));
@@ -188,11 +194,19 @@ function workbench() {
       save(historyKey, history);
     }
   }
+  let closedTool;
   const next10=document.createElement("div");
   next10.className="deck5 next10";
   $("#benchTools").after(next10);
   function paint(reorder = true) {
     next10.replaceChildren();
+    if(closedTool && !tabs.some(t=>t.id===closedTool))
+      next10.append(button("Reopen "+itemById.get(closedTool)[0],()=>{
+        if(tabs.length>=8)return toast("Close a tab first.");
+        const id=closedTool;
+        closedTool=null;
+        open(id);
+      }));
     const next={
       "json-formatter":["json-to-apex","json-to-csv"],
       "csv-to-json":["json-formatter","json-to-apex"],
@@ -220,6 +234,7 @@ function workbench() {
         close = button("×", () => {
           saveDraft(t);
           clearTimeout(t.timeout);
+          closedTool=t.id;
           tabs.splice(tabs.indexOf(t), 1);
           t.box.remove();
           if (selected === t) selected = tabs.includes(other) ? other : tabs[0];
@@ -478,4 +493,33 @@ function clearProject6(id, drafts = false, onlyDrafts = false) {
       localStorage.removeItem(key + suffix);
     } catch {}
   }
+}
+
+// Scratch data belongs to this workspace visit only.
+function scratch12(shelf){
+  const pad=document.createElement("aside");
+  pad.hidden=true;
+  pad.className="scratch12";
+  pad.setAttribute("aria-label","Scratchpad");
+  pad.innerHTML='<button type="button">Close</button><label>Temporary notes<textarea rows="4" placeholder="Cleared when you leave the workspace"></textarea></label><div><input type="number" aria-label="First number" step="any"><select aria-label="Operator"><option>+</option><option>−</option><option>×</option><option>÷</option></select><input type="number" aria-label="Second number" step="any"></div><span role="status"></span><button type="button">Append result</button>';
+  const toggle=document.createElement("button");
+  toggle.textContent="Scratchpad";
+  toggle.setAttribute("aria-expanded","false");
+  shelf.querySelector(".benchHead").append(toggle);
+  shelf.append(pad);
+  const notes=pad.querySelector("textarea"), [a,b]=pad.querySelectorAll("input"),
+    op=pad.querySelector("select"), result=pad.querySelector("span"), append=pad.lastChild;
+  function update(){
+    const x=a.valueAsNumber,y=b.valueAsNumber,v=[x+y,x-y,x*y,x/y][op.selectedIndex];
+    append.disabled=!Number.isFinite(v);
+    result.textContent=Number.isNaN(x+y)?"Enter two numbers":append.disabled?"Undefined result":String(+v.toPrecision(14));
+  }
+  toggle.onclick=pad.firstChild.onclick=()=>{
+    pad.hidden=!pad.hidden;
+    toggle.setAttribute("aria-expanded",String(!pad.hidden));
+    (pad.hidden?toggle:notes).focus();
+  };
+  pad.oninput=update;
+  append.onclick=()=>notes.setRangeText(a.value+" "+op.value+" "+b.value+" = "+result.textContent+"\n",notes.value.length,notes.value.length,"end");
+  update();
 }

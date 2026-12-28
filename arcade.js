@@ -277,17 +277,19 @@ export function register(add, games) {
         }
       }
     }
+    const sky = g.createLinearGradient(0, 0, 0, 360);
+    sky.addColorStop(0, "#181039");
+    sky.addColorStop(0.39, "#865ce7");
+    sky.addColorStop(1, "#140f2b");
     function draw() {
-      const sky = g.createLinearGradient(0, 0, 0, 360);
-      sky.addColorStop(0, "#181039");
-      sky.addColorStop(0.39, "#865ce7");
-      sky.addColorStop(1, "#140f2b");
       g.fillStyle = sky;
       g.fillRect(0, 0, 640, 360);
+      g.save();g.shadowColor="#ff9b65";g.shadowBlur=18;
       g.fillStyle = "#ffbf78";
       g.beginPath();
       g.arc(320, 92, 51, 0, Math.PI * 2);
       g.fill();
+      g.restore();
       for (let i = 0; i < 32; i++) {
         const h = 15 + 45 * Math.sin(i * 7) ** 2;
         g.fillStyle = "#322756";
@@ -365,10 +367,10 @@ export function register(add, games) {
       stack.push({ x, z, w, d });
       time = Math.PI / 2;
     }
+    const sky = g.createLinearGradient(0, 0, 0, 360);
+    sky.addColorStop(0, "#151337");
+    sky.addColorStop(1, "#554aaa");
     function draw() {
-      const sky = g.createLinearGradient(0, 0, 0, 360);
-      sky.addColorStop(0, "#151337");
-      sky.addColorStop(1, "#554aaa");
       g.fillStyle = sky;
       g.fillRect(0, 0, 640, 360);
       const project = (x, y, z) => [

@@ -490,6 +490,21 @@ function dashboardSettings() {
   main.append(section);
   section.insertAdjacentHTML("afterbegin",'<label><input type="checkbox" id="hover11"> Live tool previews on desktop hover or keyboard focus</label>');
   jumpSettings11(section);
+  const categories=document.createElement("details");
+  categories.innerHTML="<summary>Favorite tool categories</summary>";
+  const chosen=new Set(read("categories12",[]));
+  for(const name of Object.keys(groups)){
+    const label=document.createElement("label"), box=document.createElement("input");
+    box.type="checkbox";
+    box.checked=chosen.has(name);
+    box.onchange=()=>{
+      if(box.checked)chosen.add(name);else chosen.delete(name);
+      save("categories12",[...chosen]);
+    };
+    label.append(box," "+name);
+    categories.append(label);
+  }
+  section.append(categories);
   $("#hover11").checked=read("hover11",false);
   $("#hover11").onchange=e=>save("hover11",e.target.checked);
   $("#historyOn").checked = read("historyEnabled", true);
@@ -1112,6 +1127,8 @@ function launch8() {
   const options = [
     ["Workspace", "#workspace"], ["Dashboard", "#dashboard"],
     ["Favorites", "#favorites"], ["All games", "#games"],
+    ...["PDF","Image","JSON","SQL","Salesforce"].map(name=>[name+" Studio","#studio/"+name,"Studio"]),
+    ...Object.keys(groups).map(name=>[name,"#tools/"+name,"Category"]),
     ...[...new Set([...favorites,...recent,...itemById.keys()])].map(id => {
       const item = itemById.get(id);
       return [item[0],hrefFor(item),categoryFor(item)];

@@ -40,6 +40,7 @@ export function register(add, games) {
             field("Child fields", "childFields", "Id") +
             field("Group by (adds count)", "groupBy") +
             '</details><div id="conditions"></div>' +
+            choice("Match filters","match12",["All","Any"]) +
             field("Order by field", "order") +
             choice("Direction", "direction", ["ASC", "DESC"]) +
             numeric("Limit", "max", 100),
@@ -50,7 +51,7 @@ export function register(add, games) {
               const row = document.createElement("div");
               row.innerHTML =
                 field("Field", "column" + n) +
-                choice("Operation", "op" + n, ["=", "!=", "LIKE", ">", "<"]) +
+                choice("Operation", "op" + n, ["=", "!=", "LIKE", ">", "<", ">=", "<="]) +
                 field("Value", "value" + n) +
                 choice("Value type", "kind" + n, [
                   "String",
@@ -141,7 +142,7 @@ export function register(add, games) {
                 [...new Set(names)].join(", ") +
                 "\nFROM " +
                 api(val("object")) +
-                (filters.length ? "\nWHERE " + filters.join("\nAND ") : "") +
+                (filters.length ? "\nWHERE " + filters.join(val("match12")==="Any"?"\nOR ":"\nAND ") : "") +
                 (group ? "\nGROUP BY " + fields(group).join(", ") : "") +
                 (val("order")
                   ? "\nORDER BY " +

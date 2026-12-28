@@ -73,6 +73,8 @@ with sync_playwright() as p:
   for game in ['chess','tic-tac-toe','connect-four']:
    assert t.locator(f'article a[href="games/{game}/"]').count()
   assert t.locator('article a[href="games/paddle-duel/"]').count()==1
+ visit('execution-waterfall');hit('Analyze')
+ assert 'p95' in t.inner_text('.metrics12') and 'SOQL' in t.inner_text('.metrics12')
  visit('last-lantern','games')
  for _ in range(7):hit('Take 3')
  assert 'wins' in out()

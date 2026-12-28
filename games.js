@@ -176,6 +176,7 @@ export function register(add, games) {
     const solution =
       "534678912672195348198342567859761423426853791713924856961537284287419635345286179";
     const saved = read("sudoku6", null);
+    let misses=saved?.misses||0;
     const order =
       saved?.order || "123456789".split("").sort(() => Math.random() - 0.5);
     function reset() {
@@ -200,10 +201,21 @@ export function register(add, games) {
           );
         },
         Hint: () => {
-          const i = cells.findIndex((c, i) => c.value !== map(solution[i]));
+          const wrong=cells.findIndex((c,i)=>c.value && c.value!==map(solution[i]));
+          let i=wrong, fewest=10;
+          if(i<0)cells.forEach((c,j)=>{
+            if(c.value)return;
+            const peers=new Set(cells.filter((_,k)=>k%9===j%9 ||
+              Math.floor(k/9)===Math.floor(j/9) ||
+              (Math.floor(k/27)===Math.floor(j/27) && Math.floor(k%9/3)===Math.floor(j%9/3)))
+              .map(cell=>cell.value).filter(Boolean));
+            if(9-peers.size<fewest){fewest=9-peers.size;i=j}
+          });
           if (i >= 0) {
             cells[i].value = map(solution[i]);
             cells[i].placeholder = "";
+            cells[i].focus();
+            show((wrong>=0?"Corrected entry":"Hint · "+fewest+" possible digits")+" · "+cells[i].getAttribute("aria-label"));
             persist();
           }
         },
@@ -226,7 +238,7 @@ export function register(add, games) {
       save("sudoku6", {
         order,
         hints,
-        values: cells.map((c) => [c.value, c.placeholder]),
+        misses, values: cells.map((c) => [c.value, c.placeholder]),
       });
     }
     const cells = [...seed].map((n, i) => {
@@ -255,8 +267,9 @@ export function register(add, games) {
             : [...c.placeholder, c.value].sort().join("");
           c.value = "";
         } else c.placeholder = "";
+        if(c.value && c.value!==map(solution[i]))misses++;
         persist();
-        show("");
+        show("Mistakes this puzzle · "+misses);
       };
       $(".board").append(c);
       return c;
@@ -271,6 +284,7 @@ export function register(add, games) {
     const keys = snake ? ["Left", "Up", "Down", "Right"] : ["Left", "Right"];
     setup(
       choice("Difficulty", "pace", ["Easy", "Medium", "Hard", "Adaptive"]) +
+        (snake?choice("Arena","arena12",["Classic","Wrap edges","Twin gates"]):"")+
         "<p>Use arrow keys or the buttons below. " +
         (snake
           ? "Swipe on the board to turn."
@@ -313,6 +327,7 @@ export function register(add, games) {
       vx = 2.4,
       vy = -3,
       move = 0;
+    let extra=null;
     const bricks = Array.from({ length: 40 }, (_, i) => [
       12 + (i % 8) * 47.5,
       30 + Math.floor(i / 8) * 23,
@@ -412,6 +427,11 @@ export function register(add, games) {
         $("#pace").selectedIndex === 2
       )
         for (const n of [84, 85, 86, 87, 312, 313, 314, 315]) walls.add(n);
+      if(snake){
+        $("#arena12").disabled=true;
+        if($("#arena12").selectedIndex===2)
+          for(const n of [104,105,106,113,114,115,284,285,286,293,294,295])walls.add(n);
+      }
       running = !running;
       last = playClock.now();
       playClock.cancel(frame);
@@ -433,8 +453,9 @@ export function register(add, games) {
       if (snake) {
         previous = body.slice();
         dir = next;
-        const a = body[0][0] + dir[0],
-          b = body[0][1] + dir[1],
+        const wrap=$("#arena12").selectedIndex===1,
+          a = wrap?(body[0][0]+dir[0]+20)%20:body[0][0]+dir[0],
+          b = wrap?(body[0][1]+dir[1]+20)%20:body[0][1]+dir[1],
           eat = a === fruit[0] && b === fruit[1];
         if (
           a < 0 ||
@@ -447,6 +468,7 @@ export function register(add, games) {
             .some(([u, v]) => a === u && b === v)
         )
           return end("Game over");
+        if(wrap && (Math.abs(a-body[0][0])>1 || Math.abs(b-body[0][1])>1))previous=[];
         body.unshift([a, b]);
         if (!eat) body.pop();
         else {
@@ -469,6 +491,20 @@ export function register(add, games) {
         oldY = y;
         oldPaddle = paddle;
         paddle = Math.min(310, Math.max(0, paddle + move * 6));
+        const stage=level;
+        advanceBall(false);
+        if(extra && !done && stage===level){
+          const primary={x,y,vx,vy};
+          ({x,y,vx,vy}=extra);
+          advanceBall(true);
+          if(stage===level){
+            if(extra)extra={x,y,vx,vy};
+            ({x,y,vx,vy}=primary);
+          }
+        }
+      }
+    }
+    function advanceBall(secondary){
         x += vx;
         y += vy;
         if (x <= 6 || x >= 394) {
@@ -487,6 +523,13 @@ export function register(add, games) {
           vx = (x - paddle - 45) / 15;
         }
         if (y > 406) {
+          if(secondary){extra=null;return}
+          if(extra){
+            ({x,y,vx,vy}=extra);
+            extra=null;
+            oldX=x;oldY=y;
+            return;
+          }
           if (!boost) return end("Game over");
           boost = 0;
           vy = -3;
@@ -500,10 +543,15 @@ export function register(add, games) {
             brick[2] = false;
             burst(x, y);
             if (++score % 8 === 0) boost = 360;
+            if(score%10===5 && !extra)extra={x,y,vx:vx===0?2:-vx,vy:-Math.abs(vy)};
             if (score % 40 === 0) {
-              if (level === 3) return end("You won!");
+              extra=null;
+              if (level === 5) return end("You won!");
               level++;
-              bricks.forEach((b) => (b[2] = true));
+              bricks.forEach((brick,i)=>{
+                brick[2]=true;
+                brick[1]=30+Math.floor(i/8)*23+(level%2?i%2*12:level*6);
+              });
               x = 200;
               y = 340;
               vy = -3 - level * 0.35;
@@ -511,7 +559,6 @@ export function register(add, games) {
             break;
           }
         }
-      }
     }
     function rect(color, ...args) {
       ctx.fillStyle = color;
@@ -564,6 +611,12 @@ export function register(add, games) {
               18,
             );
         });
+        if(extra){
+          ctx.fillStyle="#55efd6";
+          ctx.beginPath();
+          ctx.arc(extra.x,extra.y,6,0,Math.PI*2);
+          ctx.fill();
+        }
         rect("#ae9aff", mix(oldPaddle, paddle), 372, 90, 10);
         ctx.fillStyle = "white";
         ctx.beginPath();

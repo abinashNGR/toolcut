@@ -1484,3 +1484,39 @@ body.roomy8 .grid .card small { line-height: 1.65; }
   .grid .card .spark10 {transition:transform .2s ease}
   .grid .card:is(:hover,:focus-within) .spark10 {transform:translateX(5px)}
 }
+
+/* Directory, workspace and comparison views */
+body.landing .intro {
+  background:radial-gradient(ellipse at 86% 85%,color-mix(in srgb,#47d6be 17%,transparent),transparent 47%),
+    linear-gradient(124deg,var(--hero),var(--paper) 70%,var(--hero));
+  border:1px solid var(--line);
+}
+body.landing #finder {box-shadow:0 8px 24px #26146110;transition:box-shadow .18s}
+body.landing #finder:focus-within {box-shadow:0 0 0 3px color-mix(in srgb,var(--purple) 28%,transparent)}
+body:not(.list) .grid .card:not(.play) {
+  background:linear-gradient(145deg,color-mix(in srgb,var(--tone) 6%,var(--paper)),var(--paper) 62%);
+  border-radius:19px;
+}
+body.list .grid .card:not(.play) {border-inline-start:3px solid color-mix(in srgb,var(--tone) 55%,var(--line))}
+body.dark .grid .card:not(.play) small {color:color-mix(in srgb,var(--ink) 78%,var(--paper))}
+body.oled6 .grid .card:not(.play),body.oled6.landing .intro {background:#000;border-color:#33323b}
+.grid .card:focus-within {outline:2px solid var(--purple);outline-offset:2px}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .grid .card .icon {transition:transform .18s ease}
+ .grid .card:hover .icon {transform:translateY(-2px) rotate(-3deg)}
+}
+@media(max-width:740px){
+ .mobile8 :is(button,a){min-height:44px;touch-action:manipulation}
+ .mobile8 {padding-bottom:max(5px,env(safe-area-inset-bottom))}
+ .grid .card .save {min-height:40px;min-width:40px}
+}
+.scratch12 {position:fixed;right:12px;bottom:90px;width:min(350px,calc(100vw - 24px));padding:16px;max-height:65vh;overflow:auto;background:var(--paper);border:1px solid var(--line);box-shadow:0 10px 48px #10102838;border-radius:18px;z-index:1100}
+.scratch12>div {display:grid;grid-template-columns:1fr 65px 1fr;gap:6px}
+.scratch12 :is(textarea,input,select){min-width:0;width:100%}
+.scratch12 textarea{min-height:100px}
+.scratch12 span {display:block;margin:12px 0;font-weight:700;overflow-wrap:anywhere}
+.compare12,.metrics12 {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.compare12 figure,.metrics12 div {margin:0;padding:10px;border-radius:12px;background:var(--hero);overflow-wrap:anywhere}
+.compare12 canvas {display:block;width:100%;height:auto;margin-top:8px}
+.metrics12 {grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));margin-block:14px}
+.chart10 svg {width:100%;height:auto;background:linear-gradient(transparent 49.5%,var(--line) 50%,transparent 50.5%)}

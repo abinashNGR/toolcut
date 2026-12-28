@@ -237,6 +237,9 @@ with sync_playwright() as p:
   t.wait_for_function("document.querySelectorAll('.pages6 canvas').length===2")
   with t.expect_download() as d:hit('Export PDF')
   with fitz.open(d.value.path()) as doc:assert len(doc)==2
+  hit('Compare pages')
+  t.wait_for_function("document.querySelectorAll('.compare12 canvas').length===2")
+  assert t.evaluate("[...document.querySelectorAll('.compare12 canvas')].every(c=>c.width>500 && c.height>500)")
   hit('Compare text')
   t.wait_for_function("document.querySelector('output').textContent.includes('No text differences')")
   t.locator('.pages6 input').last.check()

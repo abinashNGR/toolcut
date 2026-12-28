@@ -270,6 +270,14 @@ export function register(add) {
         "<tr><th></th>" +
         [...cols].map((x) => "<th>" + x + "</th>").join("") +
         "</tr>";
+      const list=document.createElement("datalist");
+      list.id="functions12";
+      for(const fn of ["SUM","AVERAGE","COUNT","MEDIAN","STDEV","MIN","MAX","PRODUCT"]){
+        const option=document.createElement("option");
+        option.value="="+fn+"(A1:A2)";
+        list.append(option);
+      }
+      table.after(list);
       function row() {
         const n = table.rows.length;
         if (n > 200) return show("200 row limit.");
@@ -279,7 +287,12 @@ export function register(add) {
           const cell = document.createElement("input"),
             key = letter + n;
           cell.setAttribute("aria-label", key);
-          cell.onfocus = () => (cell.value = cell.dataset.raw || "");
+          cell.onfocus = () => {
+            cell.value=cell.dataset.raw||"";
+            for(const option of list.options)
+              option.value=option.value.replace(/[A-F](?=\d)/g,letter);
+          };
+          cell.setAttribute("list",list.id);
           cell.oninput = () => (cell.dataset.raw = cell.value);
           cell.onblur = () => values();
           cells.set(key, cell);
@@ -390,6 +403,7 @@ export function register(add) {
         for (const r of rows) table.tBodies[0].append(r);
       }
       controls.insertAdjacentHTML("beforeend",
+        choice("Chart style","style12",["Bars","Line and values"]) +
         choice("Group by","group11",[...cols]) +
         choice("Pivot calculation","calc11",["Sum","Average","Count","Min","Max"]) +
         '<label>Highlight column at or above<input type="number" step="any" id="limit11" placeholder="Optional"></label>');
@@ -483,6 +497,19 @@ export function register(add) {
         const max=Math.max(1,...rows.map(k=>Math.abs(+cells.get(k).value)));
         chart.replaceChildren();
         if(!rows.length)return show("Choose a column with numeric values.");
+        if($("#style12").selectedIndex && rows.length>1){
+          const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+          svg.setAttribute("viewBox","0 0 600 160");
+          svg.setAttribute("aria-label","Trend across visible rows");
+          const line=document.createElementNS(svg.namespaceURI,"polyline");
+          line.setAttribute("points",rows.map((key,i)=>
+            (6+588*i/(rows.length-1))+","+(80-73*+cells.get(key).value/max)).join(" "));
+          line.setAttribute("fill","none");
+          line.setAttribute("stroke","var(--purple)");
+          line.setAttribute("stroke-width","3");
+          svg.append(line);
+          chart.append(svg);
+        }
         for(const key of rows){
           const n=+cells.get(key).value;
           const line=document.createElement("div"), fill=document.createElement("i");
@@ -557,6 +584,7 @@ export function register(add) {
               "cursive",
             ]) +
             '<label>Layer opacity<input type="range" id="opacity7" min="5" max="100" value="100"></label><label>Photo contrast<input type="range" min="0" max="200" id="contrast7" value="100"></label>' +
+            choice("Photo filter","photo12",["Original","Monochrome","Vintage","Cool","Vivid"]) +
             field("Text", "labelText", "Hello ToolCut") +
             field("Color", "ink", "#6542df", "color") +
             numeric("Size in pixels", "size", 72) +
@@ -638,7 +666,8 @@ export function register(add) {
                 );
               g.drawImage(scratch, l.x, l.y, l.size, l.size * 0.45);
             } else {
-              g.filter = "contrast(" + (l.contrast ?? 100) + "%)";
+              g.filter = "contrast(" + (l.contrast ?? 100) + "%)" +
+                [""," grayscale(1)"," sepia(.65) saturate(.8)"," hue-rotate(24deg) brightness(1.08)"," saturate(1.6)"][l.filter12||0];
               g.drawImage(
                 l.image,
                 l.x,
@@ -682,6 +711,7 @@ export function register(add) {
           if (l) {
             $("#font7").value = l.font || "sans-serif";
             $("#opacity7").value = l.opacity ?? 100;
+            $("#photo12").selectedIndex=l.filter12||0;
             $("#contrast7").value = l.contrast ?? 100;
             $("#size").value = l.size;
             $("#ink").value = l.color;
@@ -741,6 +771,7 @@ export function register(add) {
               remember();
               l.font = val("font7");
               l.opacity = +val("opacity7");
+              l.filter12=$("#photo12").selectedIndex;
               l.contrast = +val("contrast7");
               l.size = Math.max(1, Math.min(+val("size"), 3000));
               l.color = val("ink");

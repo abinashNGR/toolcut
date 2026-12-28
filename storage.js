@@ -2,6 +2,7 @@
 const knownKeys = [
   "sort7",
   "hover11",
+  "categories12",
   "jump11",
   "appearance",
   "lang6",
@@ -104,6 +105,7 @@ function exportBackup() {
   );
 }
 function validSetting(k, v) {
+  if(k==="categories12")return Array.isArray(v) && v.length<=Object.keys(groups).length && v.every(x=>typeof x==="string" && Object.hasOwn(groups,x));
   if (k === "sort7")
     return ["Default order", "A to Z", "Z to A", "Favorites first"].includes(v);
   if (k === "appearance")

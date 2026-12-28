@@ -44,7 +44,38 @@ export function media(mode, fields, preview, button) {
       pages.splice(to, 0, p);
       draw();
     }
+    const compare=document.createElement("section");
+    compare.className="compare12";
+    preview.after(compare);
+    fields.insertAdjacentHTML("beforeend",numeric("Comparison page","comparePage12",1));
+    let viewRevision=0;
+    button("Compare pages",async()=>{
+      const files=Array.from(fields.querySelector("input").files);
+      checkInput(files.length===2 && pages.length,"Load two PDFs first.");
+      const pageNo=integer("comparePage12",1,100), id=++viewRevision;
+      compare.replaceChildren();
+      const pair=document.createDocumentFragment();
+      for(const file of files){
+        const figure=document.createElement("figure"), caption=document.createElement("figcaption");
+        caption.textContent=file.name+" · "+pageNo;
+        figure.append(caption);
+        await withPDF(async doc=>{
+          if(pageNo>doc.numPages){figure.append("Page missing");return}
+          const page=await doc.getPage(pageNo), size=page.getViewport({scale:1});
+          const canvas=await raster(page,Math.min(1200/size.width,1650/size.height));
+          canvas.setAttribute("aria-label",caption.textContent);
+          figure.append(canvas);
+          page.cleanup();
+        },file);
+        if(id!==viewRevision || !preview.isConnected)return;
+        pair.append(figure);
+      }
+      compare.append(pair);
+      compare.scrollIntoView({block:"nearest"});
+      return "Original pages side by side";
+    });
     fields.querySelector("input").onchange = async (e) => {
+      viewRevision++;compare.replaceChildren();
       const rev = ++revision;
       const chosen=Array.from(e.target.files);
       file=null;

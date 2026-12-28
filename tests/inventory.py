@@ -7,7 +7,7 @@ root = Path(__file__).resolve().parents[1]
 catalog = json.JSONDecoder().raw_decode((root / "catalog.js").read_text().split(" = ",1)[1])[0]
 scripts = {p.name:p.read_text() for p in sorted((root/"tests").glob("*.py"))}
 lines = [
-    "# ToolCut 11 coverage inventory",
+    "# ToolCut 12 coverage inventory",
     "",
     "Every route gets page initialization, canonical URL, mobile width, visible control label and page error checks. Games also get pause and resume checks. Seeded numeric calculators in daily, extras and desk are checked for numeric results and missing inputs.",
     "",

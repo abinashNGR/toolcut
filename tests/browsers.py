@@ -116,6 +116,13 @@ with sync_playwright() as p:
   assert not errors,errors
   t.goto(url+'#workspace')
   t.wait_for_selector('#splitView')
+  t.get_by_text('Scratchpad',exact=True).click()
+  t.fill('.scratch12 input:first-child','6')
+  t.fill('.scratch12 input:last-child','7')
+  t.select_option('.scratch12 select',index=2)
+  t.click('.scratch12 button:last-child')
+  assert '42' in t.input_value('.scratch12 textarea')
+  t.click('.scratch12 button:first-child')
   t.click('#splitView')
   t.wait_for_selector('.panes.dual')
   t.locator('.resize9 input').evaluate("e=>{e.value=55;e.dispatchEvent(new Event('input'))}")
@@ -178,6 +185,18 @@ with sync_playwright() as p:
   assert 'e4' in t.inner_text('#moves5')
   with t.expect_download() as pgn:t.click('#pgn5')
   assert 'e4' in pgn.value.path().read_text()
+  t.get_by_text('Suggest move',exact=True).click()
+  assert 'Suggested' in t.inner_text('output')
+  t.eval_on_selector('#review12',"el=>{el.value=0;el.dispatchEvent(new Event('input'))}")
+  assert 'Review' in t.inner_text('output') and t.locator('.tiles button').nth(52).inner_text()=='♙'
+  t.click('#live12')
+  assert t.locator('.tiles button').nth(36).inner_text()=='♙'
+  t.goto(url+'games/ludo-sprint/')
+  t.select_option('#ludo12','Computer')
+  t.evaluate("Math.random=()=>0.2")
+  t.get_by_text('Roll',exact=True).click()
+  t.wait_for_function("document.querySelector('output').innerText.includes('Purple to roll')")
+  assert t.locator('#ludo12').is_disabled()
   for name in ['snake','brick-breaker']:
    t.goto(url+'games/'+name+'/')
    t.locator('#work .action').first.click()
@@ -379,6 +398,10 @@ with sync_playwright() as p:
   t.goto(url+'tools/spreadsheet-studio/')
   t.get_by_text('Chart column',exact=True).click()
   assert t.locator('.chart10 i').count()==3
+  t.select_option('#style12','Line and values')
+  t.get_by_text('Chart column',exact=True).click()
+  assert t.locator('.chart10 polyline').count()==1
+  assert t.locator('#functions12 option').count()==8
   t.get_by_text('New sheet',exact=True).click()
   assert t.get_by_label('A1',exact=True).input_value()==''
   t.get_by_label('A1',exact=True).fill('11')
