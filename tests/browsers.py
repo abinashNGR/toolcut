@@ -496,6 +496,15 @@ with sync_playwright() as p:
   t.click('.dropzones13 a')
   t.wait_for_selector('.content13 article')
   assert t.locator('.content13 strong').inner_text()=='JSON Formatter'
+  if engine=='chromium':
+   t.locator('.content13 article').drag_to(t.locator('.dropzones13 a'))
+   t.wait_for_function("document.querySelectorAll('.content13 article').length===0")
+   t.click('.dropzones13 a')
+   t.wait_for_selector('.content13 article')
+   t.locator('.content13 article').drag_to(t.locator('.dropzones13 a'))
+   t.wait_for_function("document.querySelectorAll('.content13 article').length===0")
+   t.click('.dropzones13 a')
+   t.wait_for_selector('.content13 article')
   t.select_option('.head13 select','Recently used')
   t.locator('.modes13').get_by_text('Explorer',exact=True).click()
   t.reload()
@@ -515,7 +524,11 @@ with sync_playwright() as p:
   t.wait_for_selector('.content13 article')
   t.locator('.head13 .more13').first.click()
   t.locator('.dialog13').get_by_text('Delete folder',exact=True).click()
-  t.locator('.dialog13').get_by_text('Delete folder',exact=True).click()
+  t.locator('.dialog13[open]').get_by_text('Cancel',exact=True).click()
+  assert t.locator('.content13 strong').inner_text()=='JSON Formatter'
+  t.locator('.head13 .more13').first.click()
+  t.locator('.dialog13[open]').get_by_text('Delete folder',exact=True).click()
+  t.locator('.dialog13[open]').get_by_text('Delete folder',exact=True).click()
   t.wait_for_url('**/#folders')
   assert t.evaluate("read('personal13',[]).length===1 && !read('pinFolders13',[]).length && itemById.size===332")
   assert not errors,errors

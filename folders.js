@@ -153,6 +153,8 @@ const folderUI=(()=>{
     render();
   }
   function modal(title){
+    // "close" is asynchronous. Dispose of any previous menu before confirming.
+    document.querySelectorAll(".dialog13:not([open])").forEach(d=>d.remove());
     const dialog=element("dialog","dialog13"), heading=element("h2","",title);
     heading.id="dialogTitle13";
     dialog.setAttribute("aria-labelledby",heading.id);
@@ -337,13 +339,11 @@ const folderUI=(()=>{
     const visits=read("visits",{}),collator=new Intl.Collator("en",{numeric:true});
     const ranks=new Map(recent.map((id,i)=>[id,recent.length-i]));
     const rank=id=>sort.selectedIndex===1?visits[id]||0:sort.selectedIndex===2?ranks.get(id)||0:0;
+    if(ids.length>=50)grid.classList.add("longCatalog");
     function paint(){
-      grid.replaceChildren();
-      for(const id of [...ids].sort((a,b)=>rank(b)-rank(a)||collator.compare(itemById.get(a)[0],itemById.get(b)[0]))){
-        grid.insertAdjacentHTML("beforeend",cardMarkup(itemById.get(id)));
-        const card=grid.lastElementChild;
-        card.dataset.source=source||"";
-      }
+      const sorted=[...ids].sort((a,b)=>rank(b)-rank(a)||collator.compare(itemById.get(a)[0],itemById.get(b)[0]));
+      grid.innerHTML=sorted.map(id=>cardMarkup(itemById.get(id))).join("");
+      if(source)for(const card of grid.children)card.dataset.source=source;
     }
     sort.onchange=()=>{save("sort13",sort.value);paint()};
     paint();
@@ -367,6 +367,10 @@ const folderUI=(()=>{
     if(mode()==="Explorer")region.append(tree(folder));
     region.append(pane);
     root.append(region);
+    if(!home && folder && !built.has(folder.id)){
+      const create=btn("＋ New folder",()=>edit(),"browse13");
+      root.querySelector(".bar13").append(create);
+    }
     if(folder){
       if(read("historyEnabled",true))save("lastFolder13",folder.id);
       document.title=folder.name+" | ToolCut";
@@ -422,6 +426,9 @@ const folderUI=(()=>{
   }
   function init(){
     const shortcut=link("Browse folders",hash());
+    shortcut.onclick=()=>{
+      if(["Tiles","List"].includes(mode()))layout("Folders");
+    };
     window.addEventListener("hashchange",()=>$(".dialog13[open]")?.close());
     main.addEventListener("click",e=>{
       const a=e.target.closest(".dropzones13 a");

@@ -1605,3 +1605,11 @@ body.list .grid .card:has(.organize13) .kind7 {padding-right:0}
  .folder13:is(:hover,:focus-within) .art13:after{transform:perspective(105px) rotateX(-20deg)}
  .pane13 {animation:surface-in .18s ease-out}
 }
+@container (max-width:590px) {
+  body:not(.list) .content13 {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .content13 .card .kind7 {font-size:11px}
+}
+@container (max-width:350px) {
+  body:not(.list) .content13 {grid-template-columns:1fr}
+}
+.directory13 .browse13 {border:0}
