@@ -53,7 +53,8 @@ with sync_playwright() as p:
   t.get_by_text('Pin to home',exact=True).click()
   t.goto(url)
   assert t.get_by_text('Pinned by you',exact=True).count()
-  t.evaluate("save('pins',[])");t.reload()
+  assert t.locator('.directory13 h2:text-is("Recently Used")').count()==1
+  t.evaluate("save('pins',[]);save('recent',[]);save('visits',{})");t.reload()
   diff=ImageChops.difference(first,snapshot())
   assert sum(diff.convert('L').point(lambda x:255 if x>35 else 0).histogram()[255:])<first.width*first.height*.02
   t.goto(url+'#dashboard');t.wait_for_selector('#records')
@@ -454,5 +455,68 @@ with sync_playwright() as p:
   t.wait_for_function("document.querySelector('#duel11').disabled")
   t.get_by_text('Start / Pause',exact=True).click()
   assert 'Paused' in t.inner_text('output')
+  # Catalog navigation, folder management and stored preferences on a clean profile.
+  t.evaluate("localStorage.clear()")
+  t.goto(url)
+  t.wait_for_selector('.folder13')
+  assert t.locator('.folder13').count()==15
+  assert t.locator('.modes13 [aria-pressed=true]').inner_text()=='Folders'
+  for width in [320,390,768,1280]:
+   t.set_viewport_size({'width':width,'height':850})
+   assert t.evaluate("document.documentElement.scrollWidth<=innerWidth"),width
+  t.click('[data-folder="developer"] > a')
+  t.wait_for_selector('[data-folder="developer/json"]')
+  t.click('[data-folder="developer/json"] > a')
+  t.wait_for_selector('.crumbs13 a[href="#folders/developer"]')
+  assert t.locator('.content13 a[href="tools/json-formatter/"]').count()==1
+  t.go_back()
+  t.wait_for_selector('[data-folder="developer/json"]')
+  t.go_forward()
+  t.wait_for_selector('.crumbs13 a[href="#folders/developer"]')
+  t.get_by_label('Organize JSON Formatter',exact=True).click()
+  t.locator('.dialog13').get_by_text('＋ New folder',exact=True).click()
+  t.fill('.dialog13 input','Work <1>')
+  t.select_option('.dialog13 select','jade')
+  t.click('.dialog13 form button')
+  t.goto(url+'#folders')
+  t.wait_for_selector('.folder13.jade[data-folder^="mine-"]')
+  assert t.locator('.folder13[data-folder^="mine-"] b').inner_text()=='Work <1>'
+  t.get_by_label('Actions for Work <1>',exact=True).click()
+  t.get_by_text('Rename or change color',exact=True).click()
+  t.fill('.dialog13 input','Office')
+  t.click('.dialog13 form button')
+  t.locator('.pane13').get_by_text('＋ New folder',exact=True).click()
+  t.fill('.dialog13 input','Daily')
+  t.click('.dialog13 form button')
+  t.get_by_text('Office',exact=True).click()
+  t.wait_for_selector('.dropzones13 a')
+  t.locator('.content13 article').first.click(button='right')
+  t.get_by_text('Move to Daily',exact=True).click()
+  assert t.locator('.content13 article').count()==0
+  t.click('.dropzones13 a')
+  t.wait_for_selector('.content13 article')
+  assert t.locator('.content13 strong').inner_text()=='JSON Formatter'
+  t.select_option('.head13 select','Recently used')
+  t.locator('.modes13').get_by_text('Explorer',exact=True).click()
+  t.reload()
+  t.wait_for_selector('.tree13')
+  assert t.input_value('.head13 select')=='Recently used'
+  assert t.evaluate("validSetting('personal13',backupData().data.personal13)")
+  t.set_viewport_size({'width':320,'height':740})
+  assert t.evaluate('document.documentElement.scrollWidth<=innerWidth')
+  t.set_viewport_size({'width':1280,'height':850})
+  t.locator('.head13 .more13').first.click()
+  t.get_by_text('Pin to home',exact=True).click()
+  t.goto(url+'#home')
+  t.wait_for_selector('.head13 h2:text-is("Pinned folders")')
+  t.fill('#search','Daily')
+  t.wait_for_selector('.dropzones13 a:text-is("Daily")')
+  t.locator('.dropzones13 a:text-is("Daily")').first.click()
+  t.wait_for_selector('.content13 article')
+  t.locator('.head13 .more13').first.click()
+  t.locator('.dialog13').get_by_text('Delete folder',exact=True).click()
+  t.locator('.dialog13').get_by_text('Delete folder',exact=True).click()
+  t.wait_for_url('**/#folders')
+  assert t.evaluate("read('personal13',[]).length===1 && !read('pinFolders13',[]).length && itemById.size===332")
   assert not errors,errors
   b.close()

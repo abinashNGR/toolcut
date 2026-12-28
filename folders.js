@@ -264,7 +264,7 @@ const folderUI=(()=>{
     art.setAttribute("aria-hidden","true");
     for(const id of f.ids.slice(0,3)){
       const item=itemById.get(id), paper=element("i");
-      paper.innerHTML=icon(item[2]||"grid");
+      paper.innerHTML=icon(paths[item[2]]?item[2]:"grid");
       art.append(paper);
     }
     const info=element("small","",f.ids.length+" "+(f.id.split("/")[0]==="games"?"games":built.has(f.id)?"tools":f.ids.length===1?"item":"items"));
@@ -325,7 +325,7 @@ const folderUI=(()=>{
     }
     bar.append(group,link("All tools ↗","#tools"));
     const last=lookup(read("lastFolder13",""));
-    if(last && last.id!==current())bar.append(link("Resume "+last.name,hash(last.id)));
+    if(read("historyEnabled",true) && last && last.id!==current())bar.append(link("Resume "+last.name,hash(last.id)));
     root.append(bar);
   }
   function listing(parent,ids,label,source){
@@ -335,7 +335,8 @@ const folderUI=(()=>{
     sort.value=read("sort13","Name");
     header.append(element("h2","",label+" · "+ids.length),sort);
     const visits=read("visits",{}),collator=new Intl.Collator("en",{numeric:true});
-    const rank=id=>sort.selectedIndex===1?visits[id]||0:sort.selectedIndex===2?recent.length-1-recent.indexOf(id)+(recent.includes(id)?1:-recent.length):0;
+    const ranks=new Map(recent.map((id,i)=>[id,recent.length-i]));
+    const rank=id=>sort.selectedIndex===1?visits[id]||0:sort.selectedIndex===2?ranks.get(id)||0:0;
     function paint(){
       grid.replaceChildren();
       for(const id of [...ids].sort((a,b)=>rank(b)-rank(a)||collator.compare(itemById.get(a)[0],itemById.get(b)[0]))){
@@ -390,9 +391,8 @@ const folderUI=(()=>{
     } else {
       if(!home && current())pane.append(element("p","","Folder unavailable. Browse the current catalog below."));
       shelf(pane,"Pinned folders",remembered("pinFolders13"));
-      if(!home && ["List","Tiles"].includes(mode()))listing(pane,items.map(slug),"All tools and games");
-      else if(!home || ["Explorer","Folders"].includes(mode()))shelf(pane,"Browse folders",roots);
-      else pane.append(link("Browse all folders",hash(),"browse13"));
+      if(["List","Tiles"].includes(mode()))listing(pane,items.map(slug),"All tools and games");
+      else shelf(pane,"Browse folders",roots);
       shelf(pane,"My folders",personal(),true);
       shelf(pane,"Favorite folders",remembered("favFolders13"));
     }
@@ -422,6 +422,14 @@ const folderUI=(()=>{
   }
   function init(){
     const shortcut=link("Browse folders",hash());
+    window.addEventListener("hashchange",()=>$(".dialog13[open]")?.close());
+    main.addEventListener("click",e=>{
+      const a=e.target.closest(".dropzones13 a");
+      if(a && a.hash===location.hash && search.value){
+        search.value="";
+        render();
+      }
+    });
     $("#sidebar h3").before(shortcut);
     const menuTarget=e=>e.target.closest(".folder13,.card");
     function openMenu(node){
