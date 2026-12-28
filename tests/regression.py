@@ -140,3 +140,27 @@ with sync_playwright() as p:
  t.wait_for_timeout(500)
  assert not t.workers
  assert not errors,errors
+
+ # Check the live preview lifecycle after a warm-up, including detached documents.
+ t.set_viewport_size({'width':1360,'height':900})
+ t.goto(url+'#dashboard')
+ t.check('#hover11')
+ t.get_by_label('Open workspace with Alt + Shift + letter').fill('w')
+ assert t.evaluate("validSetting('hover11',true) && validSetting('jump11','w')")
+ t.locator('#wipe').focus()
+ t.keyboard.press('Alt+Shift+w')
+ t.wait_for_selector('.panes iframe')
+ t.goto(url+'#tools')
+ monitor=t.context.new_cdp_session(t)
+ counts=[]
+ for i in range(5):
+  t.locator('article a[href="tools/json-formatter/"]').first.hover()
+  t.frame_locator('.peek11 iframe').locator('#work textarea').wait_for()
+  t.click('.peek11 button')
+  t.wait_for_function("window.frames.length===0")
+  monitor.send('HeapProfiler.collectGarbage')
+  counts.append(monitor.send('Memory.getDOMCounters'))
+ print('Preview cleanup counters',counts,flush=True)
+ assert counts[-1]['jsEventListeners']<=counts[1]['jsEventListeners']+10,counts
+ assert len(t.frames)==1 and not t.workers and not errors,errors
+ monitor.detach()

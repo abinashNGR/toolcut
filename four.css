@@ -1476,7 +1476,7 @@ body.roomy8 .grid .card small { line-height: 1.65; }
 .local11 summary {cursor:pointer;font-weight:600}
 .local11 button,.peek11 button {padding:9px 14px;border:1px solid var(--line);border-radius:10px;margin:4px;overflow-wrap:anywhere;max-width:100%;color:inherit;background:var(--paper)}
 .peek11 {position:fixed;bottom:18px;width:min(430px,95vw);z-index:1000;border-radius:18px;background:var(--paper);box-shadow:0 14px 58px #17103533;border:1px solid var(--line);overflow:hidden}
-.peek11 header {position:static;display:flex;justify-content:space-between;align-items:center;padding:6px 14px}
+.peek11 > div {position:static;display:flex;justify-content:space-between;align-items:center;padding:6px 14px}
 .peek11 iframe {display:block;width:100%;height:min(55vh,490px);border:none;border-top:1px solid var(--line)}
 .peek11 a {font-weight:700;color:var(--purple)}
 @media (prefers-reduced-motion:no-preference){

@@ -2,6 +2,7 @@
 const knownKeys = [
   "sort7",
   "hover11",
+  "jump11",
   "appearance",
   "lang6",
   "sizes6",
@@ -126,7 +127,7 @@ function validSetting(k, v) {
     );
   if(k==="invoice9") return Array.isArray(v) && v.length===4 && v.every(x=>typeof x==="string") && ["Classic","Ocean","Forest","Plum","Slate"].includes(v[3]);
   if (k === "home7") return Array.isArray(v) && v.length <= 50 && v.every(x => typeof x === "string");
-  if (["compact5","roomy8","rail7"].includes(k)) return typeof v === "boolean";
+  if (["compact5","roomy8","rail7","hover11"].includes(k)) return typeof v === "boolean";
   if (k === "benchSets")
     return (
       Array.isArray(v) &&
@@ -170,6 +171,7 @@ function validSetting(k, v) {
     );
   if (k === "difficulty" || k === "sudokuLevel") return [0, 1, 2].includes(v);
   if (k === "shortcut") return ["k", "j", "y"].includes(v);
+  if (k === "jump11") return typeof v==="string" && /^(|[a-z])$/.test(v);
   if (k === "historyEnabled") return typeof v === "boolean";
   if (k === "kanban")
     return (

@@ -140,3 +140,11 @@ PDF Studio supports combining files, page layout changes and a handoff to PDF De
 Audio Cutter supports waveform selection and volume adjustment. Video Timeline combines selected source ranges with per-clip captions and records WebM in real time. Keep the tab visible. Browser audio, playback and recording support vary.
 
 Expert is a new Tic-Tac-Toe opponent. Five quest games offer date-based challenges with separate local progress. The challenge uses the UTC calendar day when the game opens.
+
+## ToolCut 11
+
+- Enable desktop tool previews on the dashboard. Hover or focus a tool link for 550 ms at widths of 960 px or more. Only one live tool loads at a time. Close the preview before leaving any work unsaved. The optional Alt + Shift + letter shortcut opens the workspace from catalog pages. Clear the letter to turn it off.
+- Full tool pages with a file input offer local reopening through Saved files on this device. Only Save selected file writes a copy to IndexedDB. The first input's first file is saved, up to 5 MB each and three per tool. Delete copies in the same panel. They are separate from filename history, excluded from backups and accessible to anyone using that browser profile. Clearing site data deletes them.
+- In Spreadsheet Studio, select a numeric column and a group column. Pivot table summarizes visible rows with nonempty labels and finite numeric values. The highlight threshold applies to the selected column. STDEV computes sample standard deviation. Formulas use single-column ranges.
+- PDF Studio can extract a selection in displayed order. Compare text compares two original PDFs page by page after whitespace normalization and shows the first difference per changed page. It excludes layout, images and OCR. PDF Compressor resolution and JPEG quality are independent. Image-based output loses text selection, links and forms.
+- Paddle Duel retains two-player mode by default. Choose a CPU before starting or drag independently on each half of the court. Adaptive speed increases with your score and rally length. Ten returns earn Rally master for that match.

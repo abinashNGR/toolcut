@@ -489,6 +489,7 @@ function dashboardSettings() {
     '<h2>Arcade leaderboard</h2><p>Best results from the latest 200 arcade rounds on this device. A positive score earns a badge. Daily challenges reset at midnight UTC.</p><output id="records"></output><p id="speed"></p>';
   main.append(section);
   section.insertAdjacentHTML("afterbegin",'<label><input type="checkbox" id="hover11"> Live tool previews on desktop hover or keyboard focus</label>');
+  jumpSettings11(section);
   $("#hover11").checked=read("hover11",false);
   $("#hover11").onchange=e=>save("hover11",e.target.checked);
   $("#historyOn").checked = read("historyEnabled", true);
@@ -1223,18 +1224,18 @@ function recentFiles11(input,tool){
         list.replaceChildren();
         if(!panel.isConnected || !panel.open)return;
         status.textContent=message || (files.length?"":"No files saved.");
-        for(const {id,file} of files){
+        for(const {id,name,type,lastModified,bytes} of files){
           const row=document.createElement("div"), open=document.createElement("button"), remove=document.createElement("button");
-          open.textContent="Open "+file.name;
+          open.textContent="Open "+name;
           open.onclick=()=>{
             const data=new DataTransfer();
-            data.items.add(file);
+            data.items.add(new File([bytes],name,{type,lastModified}));
             input.files=data.files;
             input.dispatchEvent(new Event("change",{bubbles:true}));
-            status.textContent="Opened "+file.name;
+            status.textContent="Opened "+name;
           };
           remove.textContent="Delete";
-          remove.setAttribute("aria-label","Delete "+file.name);
+          remove.setAttribute("aria-label","Delete "+name);
           remove.onclick=()=>update(items=>items.filter(x=>x.id!==id),"Deleted.");
           row.append(open,remove);
           list.append(row);
@@ -1243,10 +1244,17 @@ function recentFiles11(input,tool){
     };
   }
   panel.ontoggle=()=>panel.open?update():list.replaceChildren();
-  panel.querySelector("button").onclick=()=>{
+  panel.querySelector("button").onclick=async()=>{
     const file=input.files[0];
     if(!file || file.size>5000000)return status.textContent="Choose a file up to 5 MB.";
-    update(items=>[{id:crypto.randomUUID(),file},...items].slice(0,3),"Saved.");
+    try{
+      // WebKit private sessions may reject Blob values in IndexedDB.
+      const {name,type,lastModified}=file, bytes=await file.arrayBuffer();
+      const entry={id:crypto.randomUUID(),name,type,lastModified,bytes};
+      update(items=>[entry,...items].slice(0,3),"Saved.");
+    }catch{
+      status.textContent="Could not read or save this file.";
+    }
   };
 }
 
@@ -1272,7 +1280,7 @@ function mountPreview11(){
       box.className="peek11";
       box.setAttribute("aria-label","Tool preview");
       box.style[card.getBoundingClientRect().left<innerWidth/2?"right":"left"]="16px";
-      box.innerHTML='<header><a></a><button type="button">Close preview</button></header>';
+      box.innerHTML='<div><a></a><button type="button">Close preview</button></div>';
       const open=box.querySelector("a"), frame=document.createElement("iframe");
       open.href=link.href;
       open.textContent=link.textContent+" ↗";
@@ -1297,3 +1305,27 @@ function mountPreview11(){
   search.addEventListener("input",close);
 }
 if(window===window.parent)document.addEventListener("DOMContentLoaded",mountPreview11);
+
+function jumpSettings11(section){
+  const label=document.createElement("label"), input=document.createElement("input");
+  label.textContent="Open workspace with Alt + Shift + letter";
+  input.maxLength=1;
+  input.placeholder="Off";
+  input.value=read("jump11","");
+  input.oninput=()=>{
+    input.value=input.value.toLowerCase().replace(/[^a-z]/g,"");
+    save("jump11",input.value);
+  };
+  label.append(input);
+  section.querySelector("#hotkey").parentElement.after(label);
+}
+if(window===window.parent)document.addEventListener("keydown",event=>{
+  if(event.defaultPrevented || !event.altKey || !event.shiftKey || event.metaKey || event.ctrlKey ||
+     event.repeat || event.target.closest?.('input,select,textarea,[contenteditable],dialog') ||
+     document.body.dataset.page || document.querySelector("dialog[open]"))return;
+  const key=read("jump11","");
+  if(key && event.code==="Key"+key.toUpperCase()){
+    event.preventDefault();
+    location.hash="workspace";
+  }
+});
