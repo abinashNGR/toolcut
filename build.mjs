@@ -155,7 +155,7 @@ for (const x of catalog) {
       .replace("<body>", '<body data-page="' + x.id + '">')
       .replace('<section id="hero">', '<section id="hero" hidden>')
       .replace(
-        "<h1>Everyday tools.<br><span>Playtime, too.</span></h1>",
+        /<h1>[^<]*<span>[^<]*<\/span><\/h1>/,
         '<div class="placeholder" hidden></div>',
       )
       .replace(
