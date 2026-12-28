@@ -235,9 +235,8 @@ main.addEventListener("click", (e) => {
       );
 });
 let cleanup = () => {};
-const shared = new Set(["tic-tac-toe", "chess", "connect-four"]);
+const shared = new Set(["tic-tac-toe", "chess", "connect-four", "paddle-duel"]);
 const localOnly = new Set([
-  "paddle-duel",
   "flash-faceoff",
   "last-lantern",
   "risky-roll",

@@ -15,7 +15,7 @@ export function register(add, games) {
       ],
       [
         "Paddle Duel",
-        "Two players · Defend your side. First to five wins.",
+        "Play locally or face the CPU. Drag your paddle. First to five wins.",
         "#c8e2ff",
         duel,
       ],
@@ -162,6 +162,27 @@ export function register(add, games) {
       "P1 uses W / S. P2 uses ↑ / ↓. On touchscreens, hold your side’s arrows.",
       { "Start / Pause": () => game.toggle() },
     );
+    g.canvas.insertAdjacentHTML("beforebegin",choice("Right paddle","duel11",["Player 2","Practice CPU","Adaptive CPU","Expert CPU"]));
+    const opponent=$("#duel11"), targets=[null,null], pointers=new Map();
+    g.canvas.style.touchAction="none";
+    function drag(e){
+      const rect=g.canvas.getBoundingClientRect();
+      if(e.type==="pointerdown"){
+        const side=Number(e.clientX>rect.left+rect.width/2);
+        if(side && opponent.selectedIndex)return;
+        if([...pointers.values()].includes(side))return;
+        pointers.set(e.pointerId,side);
+        g.canvas.setPointerCapture(e.pointerId);
+      }
+      if(pointers.has(e.pointerId))
+        targets[pointers.get(e.pointerId)]=(e.clientY-rect.top)*360/rect.height-40;
+    }
+    g.canvas.onpointerdown=g.canvas.onpointermove=drag;
+    g.canvas.onlostpointercapture=e=>{
+      if(pointers.has(e.pointerId))targets[pointers.get(e.pointerId)]=null;
+      pointers.delete(e.pointerId);
+    };
+    let rally=0, best=0;
     let y = [140, 140],
       points = [0, 0],
       x = 320,
@@ -181,7 +202,21 @@ export function register(add, games) {
     ])
       pad(label, key, control);
     function step(dt) {
-      for (const i of [0, 1])
+      opponent.disabled=true;
+      const level=opponent.selectedIndex;
+      for (const i of [0, 1]){
+        let target=targets[i], speed=440;
+        if(i && level){
+          const arrival=b+vy*(600-x)/Math.max(1,v);
+          const folded=((arrival-8)%688+688)%688;
+          const predicted=8+Math.min(folded,688-folded);
+          speed=[0,145,Math.min(310,180+points[0]*25+rally*4),360][level];
+          target=v<0 ? 140 : (level===3?predicted:level===2?(predicted+b)/2:b)-40;
+        }
+        if(target!==null){
+          y[i]=Math.max(0,Math.min(280,y[i]+Math.max(-speed*dt,Math.min(speed*dt,target-y[i]))));
+          continue;
+        }
         y[i] = Math.min(
           280,
           Math.max(
@@ -193,7 +228,8 @@ export function register(add, games) {
                   held.has(i ? "arrowup" : "w")),
           ),
         );
-      const prev = x;
+      }
+      const prev = x, priorB=b;
       x += v * dt;
       b += vy * dt;
       if (b <= 8 || b >= 352) {
@@ -201,18 +237,22 @@ export function register(add, games) {
         b = Math.max(8, Math.min(352, b));
       }
       const i = v > 0 ? 1 : 0;
+      const impact=priorB+(b-priorB)*((i?600:40)-prev)/(x-prev);
       if (
         (i ? prev < 600 && x >= 600 : prev > 40 && x <= 40) &&
-        b >= y[i] - 8 &&
-        b <= y[i] + 88
+        impact >= y[i] - 8 &&
+        impact <= y[i] + 88
       ) {
         v = -Math.sign(v) * Math.min(500, Math.abs(v) * 1.06);
-        vy = 5 * (b - y[i] - 40);
+        x=2*(i?600:40)-x;
+        vy = 5 * (impact - y[i] - 40);
+        best=Math.max(best,++rally);
       }
       if (x < 0 || x > 640) {
+        rally=0;
         const scorer = x < 0 ? 1 : 0;
         if (++points[scorer] === 5)
-          game.finish("Player " + (scorer + 1) + " wins!");
+          game.finish((scorer && level?"CPU":"Player "+(scorer+1))+" wins! · Best rally "+best+(best>=10?" · Rally master":""));
         x = 320;
         b = 180;
         v = scorer ? 265 : -265;
@@ -235,6 +275,8 @@ export function register(add, games) {
       g.textAlign = "center";
       g.font = "bold 32px sans-serif";
       g.fillText(points.join("     "), 320, 44);
+      g.font="bold 16px sans-serif";
+      g.fillText("Rally "+rally+"   ·   Best "+best,320,340);
     }
     const game = engine(draw, step, control);
   }

@@ -168,18 +168,18 @@ export function register(add, games) {
       "Rebuild a smaller image-based PDF. Text selection, links and forms are lost.",
       () =>
         fileTask(
-          pdfSource + numeric("JPEG quality (%)", "quality", 65),
+          pdfSource + choice("Resolution","preset11",["Balanced","Small file","High detail"]) + numeric("JPEG quality (%)", "quality", 65),
           "Compress",
           async () => {
             const original = selectedFile(),
-              quality = integer("quality", 10, 95);
+              quality = integer("quality", 10, 95), scale=[1.25,0.85,2][$("#preset11").selectedIndex];
             return withPDF(async (source) => {
               const { PDFDocument } = await library("PDFLib", "pdf-lib.min"),
                 doc = await PDFDocument.create();
               for (let i = 1; i <= source.numPages; i++) {
                 const p = await source.getPage(i),
                   v = p.getViewport({ scale: 1 }),
-                  c = await raster(p, 1.25);
+                  c = await raster(p, scale);
                 const blob = await new Promise((resolve) =>
                   c.toBlob(resolve, "image/jpeg", quality / 100),
                 );

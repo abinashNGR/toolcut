@@ -1,4 +1,4 @@
-# ToolCut 9 coverage inventory
+# ToolCut 11 coverage inventory
 
 Every route gets page initialization, canonical URL, mobile width, visible control label and page error checks. Games also get pause and resume checks. Seeded numeric calculators in daily, extras and desk are checked for numeric results and missing inputs.
 
@@ -104,7 +104,7 @@ Regenerate with `python tests/inventory.py` after catalog or test changes.
 | [Layered Image Editor](tools/layered-image-editor/) | Editors | [editors](editors.js) | [release.py](tests/release.py) |
 | [Markdown Studio](tools/markdown-studio/) | Editors | [editors](editors.js) | [browsers.py](tests/browsers.py) |
 | [PDF Desk](tools/pdf-desk/) | Editors | [editors](editors.js) | [release.py](tests/release.py) |
-| [Rich Text Editor](tools/rich-text-editor/) | Editors | [editors](editors.js) | [interactions.py](tests/interactions.py) |
+| [Rich Text Editor](tools/rich-text-editor/) | Editors | [editors](editors.js) | [browsers.py](tests/browsers.py), [interactions.py](tests/interactions.py) |
 | [Spreadsheet Studio](tools/spreadsheet-studio/) | Editors | [editors](editors.js) | [browsers.py](tests/browsers.py) |
 | [Video Timeline](tools/video-timeline/) | Editors | [editors](editors.js) | [release.py](tests/release.py) |
 | [Binary Beacon](games/binary-beacon/) | Games | [quests](quests.js) | [interactions.py](tests/interactions.py) |
@@ -118,7 +118,7 @@ Regenerate with `python tests/inventory.py` after catalog or test changes.
 | [Daily Crossword](games/daily-crossword/) | Games | [breaks](breaks.js) | [browsers.py](tests/browsers.py) |
 | [Digit Detective](games/digit-detective/) | Games | [play](play.js) | [phase5.py](tests/phase5.py) |
 | [Flash Faceoff](games/flash-faceoff/) | Games | [arcade](arcade.js) | [interactions.py](tests/interactions.py) |
-| [Fraction Trail](games/fraction-trail/) | Games | [quests](quests.js) | [interactions.py](tests/interactions.py) |
+| [Fraction Trail](games/fraction-trail/) | Games | [quests](quests.js) | [browsers.py](tests/browsers.py), [interactions.py](tests/interactions.py) |
 | [Harbor Defense](games/harbor-defense/) | Games | [breaks](breaks.js) | [browsers.py](tests/browsers.py) |
 | [Last Lantern](games/last-lantern/) | Games | [arcade](arcade.js) | [interactions.py](tests/interactions.py) |
 | [Lights Out](games/lights-out/) | Games | [play](play.js) | [phase5.py](tests/phase5.py) |
@@ -127,7 +127,7 @@ Regenerate with `python tests/inventory.py` after catalog or test changes.
 | [Minesweeper](games/minesweeper/) | Games | [play](play.js) | [phase5.py](tests/phase5.py) |
 | [Number Puzzle](games/number-puzzle/) | Games | [classic](classic.js) | [interactions.py](tests/interactions.py) |
 | [Orbit Arithmetic](games/orbit-arithmetic/) | Games | [quests](quests.js) | [interactions.py](tests/interactions.py) |
-| [Paddle Duel](games/paddle-duel/) | Games | [arcade](arcade.js) | [interactions.py](tests/interactions.py) |
+| [Paddle Duel](games/paddle-duel/) | Games | [arcade](arcade.js) | [browsers.py](tests/browsers.py), [interactions.py](tests/interactions.py) |
 | [Reaction Test](games/reaction-test/) | Games | [classic](classic.js) | [browsers.py](tests/browsers.py) |
 | [Risky Roll](games/risky-roll/) | Games | [arcade](arcade.js) | [interactions.py](tests/interactions.py) |
 | [Sequence Steps](games/sequence-steps/) | Games | [quests](quests.js) | [interactions.py](tests/interactions.py) |
@@ -135,7 +135,7 @@ Regenerate with `python tests/inventory.py` after catalog or test changes.
 | [Snake](games/snake/) | Games | [games](games.js) | [browsers.py](tests/browsers.py), [phase5.py](tests/phase5.py) |
 | [Sudoku](games/sudoku/) | Games | [games](games.js) | [browsers.py](tests/browsers.py) |
 | [Sudoku Quartet](games/sudoku-quartet/) | Games | [breaks](breaks.js) | [browsers.py](tests/browsers.py) |
-| [Tic-Tac-Toe](games/tic-tac-toe/) | Games | [classic](classic.js) | [interactions.py](tests/interactions.py), [phase5.py](tests/phase5.py) |
+| [Tic-Tac-Toe](games/tic-tac-toe/) | Games | [classic](classic.js) | [browsers.py](tests/browsers.py), [interactions.py](tests/interactions.py), [phase5.py](tests/phase5.py) |
 | [Tower Flip 3D](games/tower-flip-3d/) | Games | [arcade](arcade.js) | [interactions.py](tests/interactions.py) |
 | [Typing Speed Test](games/typing-speed-test/) | Games | [games](games.js) | [interactions.py](tests/interactions.py) |
 | [Word Rescue](games/word-rescue/) | Games | [play](play.js) | [phase5.py](tests/phase5.py) |
@@ -185,7 +185,7 @@ Regenerate with `python tests/inventory.py` after catalog or test changes.
 | [Merge PDF](tools/merge-pdf/) | PDF | [files](files.js) | [media.py](tests/media.py) |
 | [Organize PDF](tools/organize-pdf/) | PDF | [advanced](advanced.js) | [media.py](tests/media.py) |
 | [PDF Annotation](tools/pdf-annotation/) | PDF | [documents](documents.js) | [documents.py](tests/documents.py) |
-| [PDF Compressor](tools/pdf-compressor/) | PDF | [documents](documents.js) | [release.py](tests/release.py) |
+| [PDF Compressor](tools/pdf-compressor/) | PDF | [documents](documents.js) | [browsers.py](tests/browsers.py), [release.py](tests/release.py) |
 | [PDF Crop Margins](tools/pdf-crop-margins/) | PDF | [advanced](advanced.js) | [media.py](tests/media.py) |
 | [PDF Highlight Stamp](tools/pdf-highlight-stamp/) | PDF | [advanced](advanced.js) | [media.py](tests/media.py) |
 | [PDF Image Overlay](tools/pdf-image-overlay/) | PDF | [advanced](advanced.js) | [media.py](tests/media.py) |

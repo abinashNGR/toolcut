@@ -1468,3 +1468,19 @@ body.roomy8 .grid .card small { line-height: 1.65; }
  body.print10 main>:not(.panel),body.print10 .panel>:not(#work),body.print10 #work>:not(.v4) {display:none!important}
  body.print10 :is(main,.panel,#work,.v4,[contenteditable]) {display:block!important;overflow:visible!important;max-height:none!important;height:auto!important;background:white!important;color:black!important;border:none!important;padding:0!important;box-shadow:none!important}
 }
+#sheet input.above11 {background:#d4f7e8;color:#064a35;box-shadow:inset 4px 0 #07825b}
+.chart10 table {width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.chart10 :is(th,td){text-align:right;padding:9px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.chart10 tr>:first-child{text-align:left}
+.local11 {margin-block:20px;color:inherit;border-top:1px solid var(--line);padding-top:14px}
+.local11 summary {cursor:pointer;font-weight:600}
+.local11 button,.peek11 button {padding:9px 14px;border:1px solid var(--line);border-radius:10px;margin:4px;overflow-wrap:anywhere;max-width:100%;color:inherit;background:var(--paper)}
+.peek11 {position:fixed;bottom:18px;width:min(430px,95vw);z-index:1000;border-radius:18px;background:var(--paper);box-shadow:0 14px 58px #17103533;border:1px solid var(--line);overflow:hidden}
+.peek11 header {position:static;display:flex;justify-content:space-between;align-items:center;padding:6px 14px}
+.peek11 iframe {display:block;width:100%;height:min(55vh,490px);border:none;border-top:1px solid var(--line)}
+.peek11 a {font-weight:700;color:var(--purple)}
+@media (prefers-reduced-motion:no-preference){
+  .peek11 {animation:surface-in .16s ease-out}
+  .grid .card .spark10 {transition:transform .2s ease}
+  .grid .card:is(:hover,:focus-within) .spark10 {transform:translateX(5px)}
+}

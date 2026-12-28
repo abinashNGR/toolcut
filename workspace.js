@@ -488,6 +488,9 @@ function dashboardSettings() {
     choice("Search shortcut (Ctrl or ⌘)", "hotkey", ["K", "J", "Y"]) +
     '<h2>Arcade leaderboard</h2><p>Best results from the latest 200 arcade rounds on this device. A positive score earns a badge. Daily challenges reset at midnight UTC.</p><output id="records"></output><p id="speed"></p>';
   main.append(section);
+  section.insertAdjacentHTML("afterbegin",'<label><input type="checkbox" id="hover11"> Live tool previews on desktop hover or keyboard focus</label>');
+  $("#hover11").checked=read("hover11",false);
+  $("#hover11").onchange=e=>save("hover11",e.target.checked);
   $("#historyOn").checked = read("historyEnabled", true);
   $("#historyOn").onchange = (e) => {
     save("historyEnabled", e.target.checked);
@@ -557,6 +560,7 @@ function upgradeTool(item) {
   const panel = $(".panel"),
     file = $("#work input[type=file]");
   if (file) {
+    if(window===window.parent)recentFiles11(file,slug(item));
     panel.ondragover = (e) => {
       if (e.dataTransfer.types.includes("Files")) e.preventDefault();
     };
@@ -1187,3 +1191,109 @@ function arrangeFavorites8() {
     controls.append(row);
   });
 }
+
+// Store only files explicitly saved by the user. Keep them out of backups.
+function recentFiles11(input,tool){
+  if(!window.indexedDB)return;
+  const panel=document.createElement("details");
+  panel.className="local11";
+  panel.innerHTML='<summary>Saved files on this device</summary><p>Save a copy of the first selected file for this tool. Up to three files per tool, 5 MB each. Saving a fourth replaces the oldest. Anyone using this browser profile can open them. Avoid sensitive files.</p><button type="button">Save selected file</button><span role="status"></span><div></div>';
+  $(".panel").append(panel);
+  const list=panel.querySelector("div"), status=panel.querySelector("span");
+  function update(change,message=""){
+    const req=indexedDB.open("toolcut-files-11",1);
+    const fail=()=>status.textContent="Storage unavailable. Check browser permissions and space.";
+    req.onupgradeneeded=()=>req.result.createObjectStore("files");
+    req.onerror=fail;
+    req.onsuccess=()=>{
+      const db=req.result, tx=db.transaction("files",change?"readwrite":"readonly");
+      db.close();
+      const store=tx.objectStore("files"), get=store.get(tool);
+      let files=[];
+      get.onsuccess=()=>{
+        files=get.result||[];
+        if(change){
+          files=change(files);
+          if(files.length)store.put(files,tool);
+          else store.delete(tool);
+        }
+      };
+      tx.onabort=fail;
+      tx.oncomplete=()=>{
+        list.replaceChildren();
+        if(!panel.isConnected || !panel.open)return;
+        status.textContent=message || (files.length?"":"No files saved.");
+        for(const {id,file} of files){
+          const row=document.createElement("div"), open=document.createElement("button"), remove=document.createElement("button");
+          open.textContent="Open "+file.name;
+          open.onclick=()=>{
+            const data=new DataTransfer();
+            data.items.add(file);
+            input.files=data.files;
+            input.dispatchEvent(new Event("change",{bubbles:true}));
+            status.textContent="Opened "+file.name;
+          };
+          remove.textContent="Delete";
+          remove.setAttribute("aria-label","Delete "+file.name);
+          remove.onclick=()=>update(items=>items.filter(x=>x.id!==id),"Deleted.");
+          row.append(open,remove);
+          list.append(row);
+        }
+      };
+    };
+  }
+  panel.ontoggle=()=>panel.open?update():list.replaceChildren();
+  panel.querySelector("button").onclick=()=>{
+    const file=input.files[0];
+    if(!file || file.size>5000000)return status.textContent="Choose a file up to 5 MB.";
+    update(items=>[{id:crypto.randomUUID(),file},...items].slice(0,3),"Saved.");
+  };
+}
+
+// Only one live preview at a time, with no entry in recent activity.
+function mountPreview11(){
+  let timer,active;
+  function close(){
+    clearTimeout(timer);
+    active?.remove();
+    active=null;
+  }
+  function schedule(event){
+    const card=event.target.closest(".card:not(.play)");
+    if(!card || card.contains(event.relatedTarget) || !read("hover11",false))return;
+    const link=card.querySelector("strong a");
+    if(!link || !link.getAttribute("href").startsWith("tools/"))return;
+    clearTimeout(timer);
+    timer=setTimeout(()=>{
+      if(!card.isConnected || !card.matches(":hover,:focus-within"))return;
+      close();
+      const box=document.createElement("aside");
+      active=box;
+      box.className="peek11";
+      box.setAttribute("aria-label","Tool preview");
+      box.style[card.getBoundingClientRect().left<innerWidth/2?"right":"left"]="16px";
+      box.innerHTML='<header><a></a><button type="button">Close preview</button></header>';
+      const open=box.querySelector("a"), frame=document.createElement("iframe");
+      open.href=link.href;
+      open.textContent=link.textContent+" ↗";
+      box.querySelector("button").onclick=close;
+      frame.title=link.textContent+" preview";
+      frame.src=link.href+"?embedded=1";
+      box.append(frame);
+      document.body.append(box);
+    },550);
+  }
+  main.addEventListener("pointerover",e=>{
+    if(e.pointerType==="mouse" && innerWidth>=960)schedule(e);
+  });
+  main.addEventListener("focusin",e=>{
+    if(innerWidth>=960 && e.target.matches("strong a:focus-visible"))schedule(e);
+  });
+  document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+  document.addEventListener("pointerdown",e=>{if(!active?.contains(e.target))close()});
+  window.addEventListener("hashchange",close);
+  window.addEventListener("pagehide",close);
+  window.addEventListener("resize",close);
+  search.addEventListener("input",close);
+}
+if(window===window.parent)document.addEventListener("DOMContentLoaded",mountPreview11);

@@ -30,7 +30,7 @@ function engine(draw, step, control) {
     if (playing) raf = playClock.frame(loop);
   }
   function key(e) {
-    if (e.target.tagName === "INPUT") return;
+    if (e.type==="keydown" && e.target.matches?.("input,select,textarea,[contenteditable=true]")) return;
     const k = e.key.toLowerCase();
     if (
       ![

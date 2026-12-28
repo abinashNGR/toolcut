@@ -117,9 +117,9 @@ export function media(mode, fields, preview, button) {
       pages = pages.filter((p) => !p.selected);
       draw();
     });
-    async function assemble() {
+    async function assemble(sourcePages=pages) {
       checkInput(pages.length, "Choose a PDF first.");
-      const order = pages.map((p) => ({ ...p })),
+      const order = sourcePages.map((p) => ({ ...p })),
         bytes = await file.arrayBuffer(),
         lib = await library("PDFLib", "pdf-lib.min"),
         doc = await lib.PDFDocument.load(bytes),
@@ -140,6 +140,38 @@ export function media(mode, fields, preview, button) {
       });
       return new File([await out.save()],"pages.pdf",{type:"application/pdf"});
     }
+    button("Extract selected",async()=>{
+      const chosen=pages.filter(p=>p.selected);
+      checkInput(chosen.length,"Select pages to extract.");
+      downloadBlob(await assemble(chosen),"selected.pdf");
+    });
+    button("Compare text",async()=>{
+      const inputs=Array.from(fields.querySelector("input").files), rev=revision;
+      checkInput(inputs.length===2 && pages.length,"Load two PDFs to compare their original page text.");
+      const documents=[];
+      for(const input of inputs){
+        const lines=[];
+        await withPDF(async doc=>{
+          for(let i=1;i<=doc.numPages && rev===revision && preview.isConnected;i++){
+            const page=await doc.getPage(i);
+            const content=await page.getTextContent();
+            lines.push(content.items.map(t=>t.str).join(" ").replace(/\s+/g," ").trim());
+            page.cleanup();
+          }
+        },input);
+        if(rev!==revision || !preview.isConnected)return;
+        documents.push(lines);
+      }
+      const [a,b]=documents, changes=[];
+      for(let i=0;i<Math.max(a.length,b.length);i++){
+        if(a[i]===b[i])continue;
+        let j=0;
+        while(j<a[i]?.length && a[i][j]===b[i]?.[j])j++;
+        const excerpt=text=>text===undefined?"Missing page":text.slice(Math.max(0,j-35),j+75)||"(empty)";
+        changes.push("Page "+(i+1)+" · "+excerpt(a[i])+" → "+excerpt(b[i]));
+      }
+      return (changes.join("\n")||"No text differences.")+"\nText only. Images and layout excluded.";
+    });
     button("Export PDF",async()=>downloadBlob(await assemble(),"pages.pdf"));
     button("Annotate and sign",async()=>{
       const rev=revision, data=await assemble();

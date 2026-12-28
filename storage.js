@@ -1,6 +1,7 @@
 // Only ToolCut-owned keys participate in export and restore.
 const knownKeys = [
   "sort7",
+  "hover11",
   "appearance",
   "lang6",
   "sizes6",

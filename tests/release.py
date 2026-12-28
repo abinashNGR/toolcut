@@ -237,6 +237,11 @@ with sync_playwright() as p:
   t.wait_for_function("document.querySelectorAll('.pages6 canvas').length===2")
   with t.expect_download() as d:hit('Export PDF')
   with fitz.open(d.value.path()) as doc:assert len(doc)==2
+  hit('Compare text')
+  t.wait_for_function("document.querySelector('output').textContent.includes('No text differences')")
+  t.locator('.pages6 input').last.check()
+  with t.expect_download() as d:hit('Extract selected')
+  with fitz.open(d.value.path()) as doc:assert len(doc)==1 and 'TOOLCUT' in doc[0].get_text()
   hit('Annotate and sign')
   try:
    t.wait_for_function("""document.querySelector('iframe[title="PDF Desk"]')?.contentDocument?.querySelector('output')?.innerText.includes('Page 1 / 2')""",timeout=20000)

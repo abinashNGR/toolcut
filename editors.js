@@ -298,7 +298,7 @@ export function register(add) {
           try {
             const formula = raw.toUpperCase().replace(/\s/g, ""),
               m = formula.match(
-                /^=(SUM|AVG|COUNT|MIN|MAX|PRODUCT)\(([A-F])(\d+):\2(\d+)\)$/,
+                /^=(SUM|AVG|COUNT|MIN|MAX|PRODUCT|MEDIAN|STDEV|AVERAGE)\(([A-F])(\d+):\2(\d+)\)$/,
               ),
               op = formula.match(/^=([A-F]\d+)([+*/-])([A-F]\d+)$/);
             let v = 0;
@@ -311,7 +311,15 @@ export function register(add) {
                 if (String(n).trim() !== "" && Number.isFinite(+n))
                   nums.push(+n);
               }
-              v =
+              if(fn==="MEDIAN"){
+                nums.sort((a,b)=>a-b);
+                const mid=Math.floor(nums.length/2);
+                v=nums.length%2 ? nums[mid] : (nums[mid-1]+nums[mid])/2;
+              } else if(fn==="STDEV"){
+                if(nums.length<2)throw Error();
+                const mean=nums.reduce((a,b)=>a+b,0)/nums.length;
+                v=Math.sqrt(nums.reduce((s,n)=>s+(n-mean)**2,0)/(nums.length-1));
+              } else v =
                 fn === "COUNT"
                   ? nums.length
                   : fn === "MIN"
@@ -321,7 +329,7 @@ export function register(add) {
                       : fn === "PRODUCT"
                         ? nums.reduce((a, b) => a * b, 1)
                         : nums.reduce((a, b) => a + b, 0) /
-                          (fn === "AVG" ? nums.length : 1);
+                          (["AVG","AVERAGE"].includes(fn) ? nums.length : 1);
             } else if (op) {
               const a = +get(op[1]),
                 b = +get(op[3]);
@@ -364,7 +372,7 @@ export function register(add) {
           "Descending",
         ]) +
         field("Contains", "filter5") +
-        "<small>View only. Formulas and CSV keep original row numbers. Try MIN, MAX, COUNT or PRODUCT.</small>";
+        "<small>View only. Formulas and CSV keep original row numbers. Try MEDIAN, STDEV, AVERAGE, MIN, MAX, COUNT or PRODUCT.</small>";
       table.parentElement.before(controls);
       function sortView() {
         const col = cols.indexOf(val("col5")),
@@ -381,7 +389,19 @@ export function register(add) {
         );
         for (const r of rows) table.tBodies[0].append(r);
       }
-      controls.oninput = sortView;
+      controls.insertAdjacentHTML("beforeend",
+        choice("Group by","group11",[...cols]) +
+        choice("Pivot calculation","calc11",["Sum","Average","Count","Min","Max"]) +
+        '<label>Highlight column at or above<input type="number" step="any" id="limit11" placeholder="Optional"></label>');
+      $("#group11").selectedIndex=1;
+      function highlight(){
+        const limit=$("#limit11").valueAsNumber;
+        for(const [key,cell] of cells){
+          cell.classList.toggle("above11",key[0]===val("col5") && !!cell.value.trim() && +cell.value>=limit);
+        }
+      }
+      controls.oninput = ()=>{sortView();highlight()};
+      table.addEventListener("focusout",highlight);
       const sheets=[null], picker=document.createElement("select");
       picker.setAttribute("aria-label","Active sheet");
       picker.add(new Option("Sheet 1","0"));
@@ -399,6 +419,7 @@ export function register(add) {
         sheets[current]=Array.from(cells,([key,cell])=>[key,cell.dataset.raw||""]);
         current=index;
         picker.selectedIndex=index;
+        $("#limit11").value="";
         cells.clear();
         while(table.rows.length>1)table.deleteRow(1);
         const saved=sheets[index];
@@ -422,6 +443,35 @@ export function register(add) {
         sheets.push(null);
         picker.add(new Option("Sheet "+sheets.length,String(sheets.length-1)));
         switchSheet(sheets.length-1);
+      });
+      action("Pivot table",()=>{
+        values();
+        sortView();
+        const groups=new Map(), fn=val("calc11"), col=val("col5"), group=val("group11");
+        for(const row of Array.from(table.rows).slice(1)){
+          if(row.hidden)continue;
+          const id=row.cells[0].textContent, key=cells.get(group+id).value.trim(),
+            raw=cells.get(col+id).value.trim();
+          if(!key || !raw || !Number.isFinite(+raw))continue;
+          if(!groups.has(key))groups.set(key,[]);
+          groups.get(key).push(+raw);
+        }
+        chart.replaceChildren();
+        if(!groups.size)return show("Choose a numeric column and a group column with labels.");
+        const result=document.createElement("table"), head=result.createTHead().insertRow();
+        for(const title of ["Group "+group,"Rows",fn+" of "+col]){
+          const th=document.createElement("th");
+          th.textContent=title;
+          head.append(th);
+        }
+        const body=result.createTBody();
+        for(const [label,nums] of groups){
+          const sum=nums.reduce((s,n)=>s+n,0), tr=body.insertRow();
+          const n={Sum:sum,Average:sum/nums.length,Count:nums.length,Min:Math.min(...nums),Max:Math.max(...nums)}[fn];
+          for(const value of [label,nums.length,n])tr.insertCell().textContent=value;
+        }
+        chart.append(result);
+        show("Visible rows with labels and numeric values");
       });
       action("Chart column",()=>{
         values();
