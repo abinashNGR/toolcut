@@ -238,7 +238,13 @@ with sync_playwright() as p:
   with t.expect_download() as d:hit('Export PDF')
   with fitz.open(d.value.path()) as doc:assert len(doc)==2
   hit('Annotate and sign')
-  t.wait_for_function("""document.querySelector('iframe[title="PDF Desk"]')?.contentDocument?.querySelector('output')?.innerText.includes('Page 1 / 2')""",timeout=20000)
+  try:
+   t.wait_for_function("""document.querySelector('iframe[title="PDF Desk"]')?.contentDocument?.querySelector('output')?.innerText.includes('Page 1 / 2')""",timeout=20000)
+  except Exception:
+   print(t.url,errors,t.locator('body').inner_text()[-400:],flush=True)
+   for frame in t.frames[1:]:
+    print(frame.url,frame.evaluate("""() => [document.querySelector('output')?.textContent,document.querySelector('#work input[type=file]')?.files?.length]"""),flush=True)
+   raise
   t.goto(url+'#studio/Image');t.locator('#inputs6 input[type=file]').first.set_input_files(im)
   t.wait_for_function("document.querySelector('#preview6 canvas')?.width===310")
   t.fill('#water6','ToolCut')
