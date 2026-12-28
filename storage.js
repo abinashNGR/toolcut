@@ -3,6 +3,7 @@ const knownKeys = [
   "sort7",
   "hover11",
   "categories12",
+  "personal13","pinFolders13","favFolders13","layout13","sort13",
   "jump11",
   "appearance",
   "lang6",
@@ -105,6 +106,15 @@ function exportBackup() {
   );
 }
 function validSetting(k, v) {
+  if(k==="personal13")return Array.isArray(v) && v.every(f=>f && typeof f.id==="string" &&
+    /^mine-[a-z0-9-]+$/.test(f.id) && typeof f.name==="string" && f.name.trim() && f.name.length<=48 &&
+    ["blue","jade","rose","violet","sky","amber"].includes(f.color) &&
+    Array.isArray(f.ids) && f.ids.every(id=>typeof id==="string" && /^[a-z0-9-]+$/.test(id))) &&
+    v.length===new Set(v.map(f=>f.id)).size;
+  if(["pinFolders13","favFolders13"].includes(k))return Array.isArray(v) &&
+    v.every(id=>typeof id==="string" && /^[a-z0-9-]+(\/[a-z0-9-]+)?$/.test(id));
+  if(k==="layout13")return ["Folders","Explorer","List","Tiles"].includes(v);
+  if(k==="sort13")return ["Name","Most used","Recently used"].includes(v);
   if(k==="categories12")return Array.isArray(v) && v.length<=Object.keys(groups).length && v.every(x=>typeof x==="string" && Object.hasOwn(groups,x));
   if (k === "sort7")
     return ["Default order", "A to Z", "Z to A", "Favorites first"].includes(v);

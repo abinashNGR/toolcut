@@ -103,6 +103,7 @@ async function boot(register) {
     save("achievements", active);
 
   startWorkspace();
+  if(typeof folderUI!=="undefined")folderUI.init();
   if (window === window.parent) shell7();
   localize6();
   document.body.classList.toggle("compact5", read("compact5", false));
@@ -197,11 +198,12 @@ function cardMarkup(item) {
             ? "Quest"
             : "Solo"
       : categoryFor(item);
-  return `<article class="card ${game ? "play" : ""}" style="--tone:${tone}">
+  const organize=typeof folderUI!=="undefined";
+  return `<article ${organize?'draggable="true"':""} class="card ${game ? "play" : ""}" style="--tone:${tone}">
  ${game ? gameArt(item) : '<div class="icon" style="color:' + tone + '">' + icon(id) + spark10(item) + "</div>"}
  <span class="kind7">${label}</span>
  <strong><a href="${hrefFor(item)}">${name}</a></strong><small>${desc}</small>
- <button class="save" data-id="${slug(item)}" aria-label="Favorite ${name}" aria-pressed="${favorites.includes(slug(item))}">${icon("bookmark")}</button></article>`;
+ <button class="save" data-id="${slug(item)}" aria-label="Favorite ${name}" aria-pressed="${favorites.includes(slug(item))}">${icon("bookmark")}</button>${organize?`<button class="organize13" aria-label="Organize ${name}">•••</button>`:""}</article>`;
 }
 function cards(title, list, symbol, link = "") {
   main.insertAdjacentHTML(
@@ -351,6 +353,7 @@ function render() {
       }
       main.prepend(strip);
     }
+    if(typeof folderUI!=="undefined")folderUI.searchFolders(q);
     return;
   }
   if (item) {
@@ -435,6 +438,11 @@ function render() {
       }
       $(".panel").append(row);
     }
+    return;
+  }
+  if(page==="folders" || page.startsWith("folders/")){
+    if(typeof folderUI==="undefined")return location.replace("./#"+page);
+    main.append(folderUI.directory());
     return;
   }
   const category = page.split("/")[1];
@@ -528,6 +536,7 @@ function render() {
       favorites.map(id => itemById.get(id)).filter(Boolean),
       "bookmark",
     );
+    if(typeof folderUI!=="undefined")folderUI.shelf(main,"Favorite folders",folderUI.remembered("favFolders13"));
     return arrangeFavorites8();
   }
   main.insertAdjacentHTML(
@@ -624,6 +633,7 @@ function render() {
       "clock",
     );
   customizeHome7();
+  if(typeof folderUI!=="undefined")folderUI.home();
 }
 
 search.oninput = (event) => {

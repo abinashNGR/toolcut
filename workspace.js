@@ -44,8 +44,15 @@ function startWorkspace() {
     save("list", list);
   }
   layout(read("list", false));
-  tiles.onclick = () => layout(false);
-  view.onclick = () => layout(true);
+  function switchLayout(list){
+    layout(list);
+    if(typeof folderUI!=="undefined"){
+      save("layout13",list?"List":"Tiles");
+      if(main.querySelector(".directory13"))render();
+    }
+  }
+  tiles.onclick=()=>switchLayout(false);
+  view.onclick=()=>switchLayout(true);
   drawer.innerHTML =
     '<div class="brand"><h2>ToolCut</h2><button aria-label="Close menu">×</button></div><a href="#studio/JSON">Studios</a><a href="#workspace">Smart workspace</a><a href="#dashboard">My dashboard</a><a href="salesforce/">Salesforce workspace</a><a href="#games">Games <b>' +
     games.length +
@@ -515,6 +522,7 @@ function dashboardSettings() {
   $("#wipe").onclick = () => {
     recent = [];
     save("recent", []);
+    save("lastFolder13","");
     save("visits", {});
     save("arcadeDays", [-1, 0]);
     save("benchHistory", []);
@@ -1126,6 +1134,7 @@ function launch8() {
   const field = box.querySelector("input"), list = box.lastChild;
   const options = [
     ["Workspace", "#workspace"], ["Dashboard", "#dashboard"],
+    ["Browse folders","#folders"],
     ["Favorites", "#favorites"], ["All games", "#games"],
     ...["PDF","Image","JSON","SQL","Salesforce"].map(name=>[name+" Studio","#studio/"+name,"Studio"]),
     ...Object.keys(groups).map(name=>[name,"#tools/"+name,"Category"]),

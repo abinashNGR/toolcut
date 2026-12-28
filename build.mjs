@@ -110,6 +110,7 @@ const link = (x) => '<a href="' + x.url + '">' + esc(x.name) + "</a>";
 const groups = [...new Set(catalog.map((x) => x.group))];
 const head = (title, desc, url, depth) =>
   template
+    .replace('    <script defer src="folders.js"></script>\n', "")
     .replace("<head>", '<head>\n<base href="' + depth + '">')
     .replace(
       "<title>ToolCut — Free online tools and games</title>",
@@ -207,6 +208,26 @@ fs.writeFileSync(
       .join("\n") +
     "\n</urlset>",
 );
+// Folder links reference canonical routes and never create additional pages.
+const folderMap=vm.runInNewContext(read("folders.js")+"\nfolderCatalog");
+const registry=new Map(catalog.map(entry=>[entry.id,entry]));
+const mapped=new Set();
+for(const [key,[title,,groups]] of Object.entries(folderMap)){
+  const paths=new Set();
+  for(const [label,ids] of Object.entries(groups)){
+    const path=label.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/-$/,"");
+    if(!path || paths.has(path) || !ids.length || new Set(ids).size!==ids.length)
+      throw Error("Invalid folder "+title+" / "+label);
+    paths.add(path);
+    for(const id of ids){
+      if(!registry.has(id) || (key==="games")!==(registry.get(id).group==="Games"))
+        throw Error("Invalid folder item "+id);
+      mapped.add(id);
+    }
+  }
+}
+for(const id of registry.keys())if(!mapped.has(id))throw Error("Missing folder mapping "+id);
+console.log(mapped.size+" mapped entries in "+Object.keys(folderMap).length+" folders");
 console.log(catalog.length + " pages");
 
 import { createHash } from "node:crypto";
