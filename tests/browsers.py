@@ -613,8 +613,11 @@ with sync_playwright() as p:
   t.keyboard.press('Alt+1')
   t.wait_for_function("document.querySelector('.benchTabs [aria-pressed=true]').textContent==='JSON Formatter'")
   t.locator('.rail16 input[type=range]').press('End')
-  assert t.locator('.rail16').bounding_box()['width']==360
-  assert t.locator('.rail16').bounding_box()['x']+360<=t.locator('.panes').bounding_box()['x']
+  rail=t.locator('.rail16').bounding_box()
+  value=t.locator('.rail16 input[type=range]').input_value()
+  print('Workspace sidebar',engine,value,rail,flush=True)
+  assert value=='360' and abs(rail['width']-360)<0.5,(rail,value)
+  assert rail['x']+rail['width']<=t.locator('.panes').bounding_box()['x']
   for width in [390,768,1280]:
    t.set_viewport_size({'width':width,'height':810})
    assert t.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
@@ -677,6 +680,8 @@ with sync_playwright() as p:
   if engine=='chromium':
    session=t.context.new_cdp_session(t)
    counts=[]
+   session.send('DOM.enable')
+   session.send('DOM.getDocument')
    for i in range(5):
     t.goto(url+'#workspace')
     t.wait_for_selector('.rail16',state='attached')
@@ -684,10 +689,15 @@ with sync_playwright() as p:
     t.goto(url+'#dashboard')
     t.wait_for_selector('.data16')
     assert t.locator('.rail16,.panes,.slot iframe').count()==0
+    t.evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))))")
+    session.send('HeapProfiler.collectGarbage')
     session.send('HeapProfiler.collectGarbage')
     counts.append(session.send('Memory.getDOMCounters'))
    print('Workspace teardown',counts,flush=True)
+   detached=session.send('DOM.getDetachedDomNodes')['detachedNodes']
+   print('Detached roots',[(d['treeNode']['nodeName'],d['treeNode'].get('attributes',[])[:4],len(d['retainedNodeIds'])) for d in detached[:20]],flush=True)
    assert counts[-1]['documents']<=counts[1]['documents']+2
+   assert counts[-1]['jsEventListeners']<=counts[1]['jsEventListeners']+10
    session.detach()
   assert not errors,errors
   b.close()
