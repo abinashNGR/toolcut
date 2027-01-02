@@ -170,3 +170,13 @@ Folders is the default home view. Select a category to see its subfolders and th
 The home page brings search, folders and workspace shortcuts together. In Dashboard, choose Full, Subtle or Off for interface motion and Mesh, Soft or Plain for the home background. System reduced-motion preferences take priority. Game mechanics are unchanged.
 
 Continue uses local history. Reopening a tool does not restore uploaded files or temporary results. Press Escape to leave tool focus mode.
+
+## ToolCut 15
+
+Search understands phrases such as “reduce image size” and “join PDF”. With history enabled, opening a search result saves up to five recent queries locally. Focus search to clear them, or disable history on Dashboard. Dashboard accent colors are included in preference backups.
+
+Use the card menu or long press to try a tool, pin it to Home or organize it into a personal folder. Compact and Spacious layouts also adjust folder padding.
+
+After processing, choose Continue to open a compatible Workspace tab. Resize an image then compress it, convert or crop then resize, merge PDFs then compress, extract PDF text then count words, or format a JSON array of records then convert to CSV. Transfers are in memory and require the current tab to stay open. Embedded tools use Workspace’s existing Send result control.
+
+Arcade rounds with difficulty selection show the recent best for that level from the last 200 recorded rounds across games.

@@ -21,9 +21,17 @@ export function register(add, games) {
         };
         const root = $("#stage"),
           difficulty = level.selectedIndex;
+        const badge=document.createElement("small");
+        badge.className="best15";
+        badge.setAttribute("aria-live","polite");
+        const previous=read("podium",[]).filter(r=>r[0]===name && r[3]===difficulty);
+        const record=Math.max(0,...previous.map(r=>r[1]));
+        badge.textContent=record ? "★ "+level.value+" · Recent best "+record : level.value+" · Score to earn a badge";
+        root.before(badge);
         const finish = (score, label) => {
           if (done) return;
           done = true;
+          if(score>record)badge.textContent="★ "+level.value+" · New recent best "+score;
           const board = read("podium", []),
             date = Math.floor(Date.now() / 86400000);
           board.unshift([name, score, date, difficulty]);

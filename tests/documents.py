@@ -47,7 +47,10 @@ with sync_playwright() as p:
    t.wait_for_function("!document.querySelector('#work .action').disabled")
    result=t.inner_text('output')
    if slug=='pdf-viewer':assert t.locator('#sheet canvas').count(),result
-   elif slug=='pdf-text-extractor':assert 'record 123' in result,result
+   elif slug=='pdf-text-extractor':
+    assert 'record 123' in result,result
+    t.click('.send15')
+    t.wait_for_function("""()=>document.querySelector('iframe[title="Word Counter"]')?.contentDocument?.querySelector('output')?.textContent.includes('3 words')""",timeout=12000)
    elif slug=='image-to-base64':assert result.startswith('data:image/png'),result
    elif slug=='image-to-text':assert 'TOOL' in result.upper(),result
    else:

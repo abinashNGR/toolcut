@@ -65,6 +65,9 @@ with sync_playwright() as p:
      assert img.size==expected.get(slug,(600,400)),(slug,img.size)
      if slug=='image-redactor':assert img.convert('RGB').getpixel((10,10))==(0,0,0)
      if slug in ['circle-avatar','rounded-corners','color-key-remover']:assert img.convert('RGBA').getpixel((0,0))[3]==0
+   if slug=='merge-pdf':
+    t.click('.send15')
+    t.wait_for_function("""bytes=>document.querySelector('iframe[title="PDF Compressor"]')?.contentDocument?.querySelector('#work input[type=file]')?.files[0]?.size===bytes""",arg=dest.stat().st_size,timeout=12000)
    print(slug,'OK')
   print(len(media),'media tests',errors)
   assert not errors,errors

@@ -1446,7 +1446,7 @@ body.roomy8 .grid .card small { line-height: 1.65; }
 .won10 {box-shadow:inset 0 0 0 3px var(--purple)}
 @media(prefers-reduced-motion:no-preference){
   .placed10,.questChoices button {animation:appear8 .16s ease-out}
-  .slot.loading,#inputs6[aria-busy=true] {min-height:140px;background:linear-gradient(100deg,var(--hero),var(--paper),var(--hero));background-size:200% 100%;animation:sweep10 1.35s linear infinite}
+  #inputs6[aria-busy=true] {min-height:140px;background:linear-gradient(100deg,var(--hero),var(--paper),var(--hero));background-size:200% 100%;animation:sweep10 1.35s linear infinite}
   @keyframes sweep10 {to {background-position:-200% 0}}
 }
 @media(max-width:580px){
@@ -1792,3 +1792,6 @@ body.roomy8 .folder13>a {padding-block:26px}
  body[data-motion="Full"] :is(.content13,.send15,.history15:not([hidden])){animation:rise14 .18s ease-out}
  body:not([data-motion="Off"]) :is(.folder13,.mobile8 a,.send15):active {transform:scale(.975)}
 }
+.dialog13:has(.demo15){width:min(92vw,680px)}
+.demo15 {display:block;width:100%;height:min(52dvh,470px);border:1px solid var(--line);border-radius:12px;margin-top:8px}
+.slot.loading {min-height:140px}

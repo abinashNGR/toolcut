@@ -239,6 +239,24 @@ const folderUI=(()=>{
     if(!item)return;
     const d=modal(item[0]);
     d.append(link("Open "+item[0],hrefFor(item)),element("p","","Organize on this device"));
+    if(window===window.parent && !games.includes(item)){
+      const preview=btn("Try tool",()=>{
+        const open=d.querySelector(".demo15");
+        if(open){
+          open.remove();
+          preview.textContent="Try tool";
+        }else{
+          const frame=element("iframe","demo15");
+          frame.title=item[0]+" preview";
+          frame.src=hrefFor(item)+"?embedded=1";
+          preview.after(frame);
+          preview.textContent="Close preview";
+        }
+        preview.setAttribute("aria-expanded",String(!open));
+      });
+      preview.setAttribute("aria-expanded","false");
+      d.querySelector("a").after(preview);
+    }
     const pins=read("pins",[]);
     d.append(btn(pins.includes(id)?"Unpin from home":"Pin to home",()=>{
       d.close();
@@ -474,12 +492,12 @@ const folderUI=(()=>{
       if(!$(".dialog13[open]"))openMenu(node);
     });
     let hold, origin, suppress;
-    const cancel=()=>clearTimeout(hold);
+    const cancel=()=>{clearTimeout(hold);origin=null};
     main.addEventListener("pointerdown",e=>{
       cancel();
       suppress=null;
       const node=menuTarget(e);
-      if(!node || e.pointerType==="mouse" || e.target.closest("button"))return;
+      if(!e.isPrimary || !node || e.pointerType==="mouse" || e.target.closest("button"))return;
       origin=[e.clientX,e.clientY];
       hold=setTimeout(()=>{
         if(!node.isConnected || $(".dialog13[open]"))return;
@@ -487,6 +505,8 @@ const folderUI=(()=>{
         openMenu(node);
       },550);
     });
+    window.addEventListener("blur",cancel);
+    window.addEventListener("hashchange",()=>{cancel();suppress=null});
     main.addEventListener("pointermove",e=>{
       if(origin && Math.hypot(e.clientX-origin[0],e.clientY-origin[1])>9)cancel();
     });

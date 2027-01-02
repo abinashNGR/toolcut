@@ -484,6 +484,15 @@ with sync_playwright() as p:
   t.go_forward()
   t.wait_for_selector('.crumbs13 a[href="#folders/developer"]')
   t.get_by_label('Organize JSON Formatter',exact=True).click()
+  t.locator('.dialog13').get_by_text('Try tool',exact=True).click()
+  t.frame_locator('.demo15').locator('#work textarea').wait_for()
+  t.locator('.dialog13').get_by_text('Close preview',exact=True).click()
+  assert t.locator('.demo15').count()==0
+  t.locator('.dialog13').get_by_text('Pin to home',exact=True).click()
+  assert t.evaluate("read('pins',[])[0]")== 'json-formatter'
+  t.get_by_label('Organize JSON Formatter',exact=True).click()
+  t.locator('.dialog13').get_by_text('Unpin from home',exact=True).click()
+  t.get_by_label('Organize JSON Formatter',exact=True).click()
   t.locator('.dialog13').get_by_text('＋ New folder',exact=True).click()
   t.fill('.dialog13 input','Work <1>')
   t.select_option('.dialog13 select','jade')
