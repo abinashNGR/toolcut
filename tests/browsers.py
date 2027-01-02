@@ -601,4 +601,64 @@ with sync_playwright() as p:
    t.click('.send15')
    t.wait_for_function("""title=>document.querySelector('iframe[title="'+title+'"]')?.contentDocument?.querySelector('#work input[type=file]')?.files[0]?.size>0""",arg=dst)
   assert not errors,errors
+  # ToolCut 16. A fresh profile keeps the privacy checks independent of earlier settings.
+  t=b.new_page(viewport={'width':1280,'height':820},reduced_motion='reduce',service_workers='block')
+  t.set_default_timeout(12000)
+  t.on('pageerror',lambda e:errors.append(str(e.stack or e)))
+  t.goto(url+'#workspace')
+  t.click('[aria-controls=workspaceFolders]')
+  t.fill('.rail16 input[type=search]','word counter')
+  t.locator('.rail16 button').first.click()
+  t.wait_for_function("document.querySelector('.benchTabs [aria-pressed=true]').textContent==='Word Counter'")
+  t.keyboard.press('Alt+1')
+  t.wait_for_function("document.querySelector('.benchTabs [aria-pressed=true]').textContent==='JSON Formatter'")
+  t.locator('.rail16 input[type=range]').press('End')
+  assert t.locator('.rail16').bounding_box()['width']==360
+  assert t.locator('.rail16').bounding_box()['x']+360<=t.locator('.panes').bounding_box()['x']
+  for width in [390,768,1280]:
+   t.set_viewport_size({'width':width,'height':810})
+   assert t.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
+  t.goto(url+'tools/json-formatter/')
+  t.locator('.editorWidth16 input').press('End')
+  assert t.locator('#work').bounding_box()['width']>t.locator('output').bounding_box()['width']
+  t.goto(url+'tools/flow-map/')
+  t.fill('textarea','<Flow><start/><assignments><name>Detached</name></assignments></Flow>')
+  t.click('#work .action')
+  assert 'No connector path from Start' in t.inner_text('output')
+  t.goto(url+'tools/metadata-compare/')
+  t.click('#work .action')
+  assert '1 changed' in t.inner_text('#diff16')
+  t.goto(url+'tools/debug-log-analyzer/')
+  t.fill('textarea','Number of SOQL queries: 92 out of 100')
+  t.locator('#work .action').first.click()
+  assert '92.0%' in t.inner_text('output')
+  t.goto(url+'#dashboard')
+  t.wait_for_selector('.data16')
+  t.evaluate("save('note','original');save('expiry16',1);save('seen16',Date.now()-172800000);save('search15',['expired'])")
+  t.reload()
+  t.wait_for_selector('.data16')
+  assert t.evaluate("read('search15',[])")==[] and t.evaluate("read('note','')")=='original'
+  t.check('.data16 input[type=checkbox] >> nth=0')
+  t.evaluate("logDownload16('report.csv')")
+  assert t.evaluate("read('downloads16',[])[0][0]")=='report.csv'
+  t.set_input_files('.data16 input[type=file]',dict(name='choices.json',mimeType='application/json',buffer=b'{"version":1,"data":{"note":"selected","accent15":"Forest"}}'))
+  t.locator('.data16 > div label',has_text='note').click()
+  t.once('dialog',lambda d:d.accept())
+  with t.expect_navigation():t.get_by_text('Restore selected',exact=True).click()
+  t.wait_for_selector('.data16')
+  assert t.evaluate("read('note','')")=='selected' and t.evaluate("read('accent15','Violet')")=='Violet'
+  t.once('dialog',lambda d:d.accept())
+  with t.expect_navigation():t.get_by_text('Start private session',exact=True).click()
+  t.wait_for_selector('.private16')
+  assert t.evaluate("read('note','')")==''
+  t.evaluate("save('note','ephemeral')")
+  assert t.evaluate("localStorage.getItem('note')")=='"selected"'
+  t.goto(url+'tools/pdf-compressor/')
+  assert not t.locator('.local11').count()
+  t.goto(url+'#dashboard')
+  t.once('dialog',lambda d:d.accept())
+  with t.expect_navigation():t.get_by_text('End private session',exact=True).click()
+  t.wait_for_selector('.data16')
+  assert t.evaluate("read('note','')")=='selected'
+  assert not errors,errors
   b.close()
