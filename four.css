@@ -1890,5 +1890,6 @@ body.picked17.dark[data-accent] {--purple:color-mix(in srgb,var(--picked17) 46%,
 #toast.on {border-left:5px solid #4ad7aa}
 #toast[data-kind=error]{border-color:#ff8697}
 #toast[data-kind=notice]{border-color:#ffd475}
-@view-transition {navigation:auto}
-@media(prefers-reduced-motion:reduce){::view-transition-group(*){animation-duration:0s!important}}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.embedded)[data-motion="Full"] .tool14>.heading {animation:rise14 .16s ease-out}
+}
