@@ -1795,3 +1795,55 @@ body.roomy8 .folder13>a {padding-block:26px}
 .dialog13:has(.demo15){width:min(92vw,680px)}
 .demo15 {display:block;width:100%;height:min(52dvh,470px);border:1px solid var(--line);border-radius:12px;margin-top:8px}
 .slot.loading {min-height:140px}
+
+/* ToolCut 16 · Workspace navigator, editors and local data */
+body.dark {--muted:#c2c4da;--line:#424360}
+.private16 {display:block;padding:8px;background:var(--hero);color:var(--purple);text-align:center;font-weight:700}
+.bench {position:relative}
+.rail16 {padding:16px;background:var(--paper);border-radius:18px;border:1px solid var(--line);overflow:auto;max-height:72dvh;overscroll-behavior:contain}
+.rail16>input {width:100%;margin:12px 0;min-width:0;accent-color:var(--purple)}
+.rail16>div {overflow:auto;max-height:46dvh}
+.rail16 summary,.data16 summary,.help16 summary {cursor:pointer;font-weight:600;padding:12px 0}
+.rail16 details+details {border-top:1px solid var(--line)}
+.bench .rail16 button {display:block;text-align:left;border:0;width:100%;white-space:normal}
+.rail16 details[open] summary,.rail16 button:hover,.data16 summary {color:var(--purple)}
+.rail16 small {color:var(--muted);letter-spacing:normal}
+.editorWidth16 {display:none}
+@media(min-width:960px){
+ body:not(.focused) .withRail16 {padding-left:calc(var(--rail16) + 18px)}
+ .rail16 {position:absolute;inset:0 auto auto 0;width:var(--rail16);max-height:82dvh;box-shadow:0 10px 32px #20204009}
+ .rail16>div {max-height:56dvh}
+ .focused .rail16,.focused [aria-controls=workspaceFolders]{display:none}
+}
+@media(max-width:959px){
+ .rail16 {margin-bottom:14px}
+ .rail16>input[type=range]{display:none}
+}
+@media(min-width:801px){
+ .editorWidth16 {display:flex;justify-content:center;align-items:center;gap:12px;color:var(--muted);font-size:13px}
+ .editorWidth16 input {width:180px;accent-color:var(--purple)}
+ .editorWidth16+.split {grid-template-columns:var(--input16)}
+}
+.data16 {padding:clamp(16px,3vw,30px);background:var(--paper);border:1px solid var(--line);border-radius:20px;margin-block:24px;overflow-wrap:anywhere}
+.data16 p,.help16 p {color:var(--muted);line-height:1.5;max-width:76ch}
+.data16 label {display:block;margin:12px 0}
+.data16 :is(button,select) {background:var(--hero);color:var(--purple);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-weight:600;cursor:pointer}
+.data16 details>div {display:flex;align-items:center;justify-content:space-between;gap:6px;border-top:1px solid var(--line);padding:4px 0}
+.data16 details {margin:12px 0;max-height:48vh;overflow:auto}
+.data16 input[type=checkbox] {width:16px;height:16px;accent-color:var(--purple)}
+.help16 {margin:6px 0 14px;color:var(--purple)}
+.help16 p {margin:0 0 10px}
+.finished16 {border:1px solid var(--purple);border-radius:14px;padding:15px;background:var(--hero)}
+.replay16 {margin-top:10px}
+@media(max-height:540px) and (orientation:landscape){
+ body:has(#hold5) .arena {max-height:56dvh;object-fit:contain}
+ body:has(#hold5) .panel {padding-block:8px}
+ body:has(#hold5) .controls button {min-height:40px}
+}
+@media(max-width:580px){
+ .dialog13[open] {margin:auto 0 0;width:100%;max-width:100%;border-radius:22px 22px 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom));max-height:86dvh}
+ .dialog13:before {content:"";display:block;width:38px;height:4px;border-radius:10px;background:var(--line);margin:0 auto 12px}
+}
+@media(prefers-reduced-motion:no-preference){
+ body[data-motion="Full"] :is(.rail16,.rail16 details[open] button,.help16 p,.finished16,.data16 details[open]>div){animation:rise14 .18s ease-out}
+}

@@ -91,6 +91,7 @@ function engine(draw, step, control) {
       stop();
       finished = true;
       show(msg);
+      finish16();
     },
   };
 }
@@ -205,7 +206,12 @@ function mountConsole(item) {
   volume.setAttribute("aria-label", "Game volume");
   volume.oninput = () => save("volume6", +volume.value);
   strip.insertBefore(volume, strip.lastChild);
-  work.before(strip);
+  const help=document.createElement("details"), summary=document.createElement("summary"), tips=document.createElement("p");
+  help.className="help16";
+  summary.textContent="How to play";
+  tips.textContent=item[1]+" Use the pause button or Escape to pause and resume. Switching tabs pauses play. Use ⛶ to expand the game. Sound is optional.";
+  help.append(summary,tips);
+  work.before(strip,help);
   const hold = strip.firstChild;
   function freeze(on) {
     if(on && !work.inert)work.dispatchEvent(new Event("pause15"));
@@ -220,7 +226,7 @@ function mountConsole(item) {
     if (confirm("Restart this game?")) {
       if (slug(item) === "connect-four") save("round8", null);
       if (slug(item) === "sudoku") save("sudoku6", null);
-      if (item[6] === "quests") localStorage.removeItem("quest-" + slug(item));
+      if (!private16 && item[6] === "quests") localStorage.removeItem("quest-" + slug(item));
       render();
     }
   };
@@ -259,4 +265,15 @@ function mountConsole(item) {
     window.removeEventListener("keydown", key, true);
     document.removeEventListener("visibilitychange", hide);
   };
+}
+
+function finish16(){
+  const output=$("output");
+  if(!output || output.classList.contains("finished16"))return;
+  output.classList.add("finished16");
+  const again=document.createElement("button");
+  again.className="action replay16";
+  again.textContent="Play again";
+  again.onclick=render;
+  output.after(again);
 }

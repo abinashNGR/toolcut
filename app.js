@@ -107,6 +107,9 @@ async function boot(register) {
   if (window === window.parent) shell7();
   localize6();
   init14();
+  if(private16 && window===window.parent){
+    const badge=document.createElement("a");badge.href="#dashboard";badge.className="private16";badge.textContent="Private · Manage";document.body.prepend(badge);
+  }
   document.body.classList.toggle("compact5", read("compact5", false));
   document.body.classList.toggle("roomy8", read("roomy8", false) && !read("compact5", false));
   $("#finder kbd").textContent = "Ctrl " + read("shortcut", "k").toUpperCase();

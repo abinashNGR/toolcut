@@ -31,6 +31,7 @@ export function register(add, games) {
         const finish = (score, label) => {
           if (done) return;
           done = true;
+          finish16();
           if(score>record)badge.textContent="★ "+level.value+" · New recent best "+score;
           const board = read("podium", []),
             date = Math.floor(Date.now() / 86400000);

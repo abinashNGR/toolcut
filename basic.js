@@ -65,7 +65,10 @@ export function register(add, games) {
         if(Array.isArray(data) && data.length && data.every(x=>x && typeof x==="object" && !Array.isArray(x)))
           send15($("#work"),"json-to-csv",()=>formatted);
       } catch (e) {
-        show(e.message);
+        const index=e.message.match(/position (\d+)/)?.[1];
+        if(index==null)return show(e.message+" · Use double quotes and check trailing commas.");
+        const lines=input().slice(0,Number(index)).split("\n");
+        show("Check line "+lines.length+", column "+(lines.at(-1).length+1)+" · "+e.message);
       }
     }
     setup(area, { Format: () => format(2), Minify: () => format(0) });

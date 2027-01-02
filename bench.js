@@ -6,6 +6,7 @@ function workbench() {
   shelf.innerHTML =
     '<div class="benchHead"><div><small>TOOLCUT / WORKSPACE</small><h1>My workspace</h1></div><button id="openTool">＋ Add tool</button><button id="splitView">Split view</button><button id="focusView">Focus</button><button id="brOptions">Sessions</button></div><div class="benchTabs" aria-label="Open tools"></div><div id="benchTools"><button id="send">Send result →</button><select id="destinationTab" aria-label="Destination tool"></select><label><input type="checkbox" id="persist"> Save text drafts on this device</label></div><div class="panes"></div><dialog class="palette"><div><h2>Open a tool</h2><button aria-label="Close tool picker">×</button></div><input type="search" aria-label="Find tool" placeholder="Search 300 tools"><section></section></dialog><dialog class="sessions"><div><h2>Sessions & collections</h2><button aria-label="Close sessions">×</button></div><p>Save sets of tools. Files and results stay in the current tabs. Drafts include plain text areas only, up to 50,000 characters each. Avoid saving sensitive information.</p><input placeholder="Collection name" aria-label="Collection name"><button id="collect">Save collection</button><section></section><button id="clearBench">Clear session history and drafts</button></dialog>';
   main.append(shelf);
+  import("./desktop.js").then(m=>m.navigator16(shelf,open)).catch(()=>toast("Folder panel unavailable. Use Add tool."));
   scratch12(shelf);
   const panes = $(".panes"),
     tabs = [],
@@ -293,6 +294,11 @@ function workbench() {
     if (!results.length) list.textContent = "No matching tools.";
   }
   function hotkey(e) {
+    if(e.altKey && !e.ctrlKey && !e.metaKey && !picker.open && !options.open && /^Digit[1-8]$/.test(e.code)){
+      const tab=tabs[Number(e.code.at(-1))-1];
+      if(tab){e.preventDefault();activate(tab);bar.querySelector("[aria-pressed=true]")?.scrollIntoView({block:"nearest",inline:"nearest"})}
+      return;
+    }
     if (
       (e.ctrlKey || e.metaKey) &&
       ["k", read("shortcut", "k")].includes(e.key.toLowerCase())
@@ -389,7 +395,7 @@ function workbench() {
     for (const t of tools) {
       const k = "draft-" + slug(t);
       try {
-        localStorage.removeItem(k);
+        if(!private16)localStorage.removeItem(k);
         pendingData.delete(k);
       } catch {
         toast("Storage unavailable");
@@ -499,7 +505,7 @@ function clearProject6(id, drafts = false, onlyDrafts = false) {
   for (const key of keys) {
     pendingData.delete(key + suffix);
     try {
-      localStorage.removeItem(key + suffix);
+      if(!private16)localStorage.removeItem(key + suffix);
     } catch {}
   }
 }

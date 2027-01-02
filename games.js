@@ -454,6 +454,7 @@ export function register(add, games) {
         best.textContent = "New best · " + score + (rank(score) ? " · "+rank(score) : "");
       }
       show(message + " · Score " + score);
+      finish16();
     }
     function tick() {
       if (snake) {

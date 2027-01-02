@@ -28,6 +28,9 @@ export function register(add, games) {
           Account: ["Id", "Name", "Industry", "Phone"],
           Contact: ["Id", "FirstName", "LastName", "Email", "Account.Name"],
           Case: ["Id", "CaseNumber", "Subject", "Status"],
+          Lead: ["Id","Name","Company","Status","Owner.Name"],
+          Task: ["Id","Subject","Status","ActivityDate","Owner.Name"],
+          User: ["Id","Name","Username","IsActive","Profile.Name"],
           Custom: [],
         };
         setup(
@@ -211,8 +214,13 @@ export function register(add, games) {
       "Count Apex events and review resource summaries and failures.",
       (s) => {
         const events = new Map(),
-          alerts = [];
+          alerts = [], peaks=new Map();
         for (const l of s.split("\n")) {
+          const metric=l.match(/^\s*([^:]+):\s*([\d,]+)\s+out of\s+([\d,]+)/i);
+          if(metric){
+            const used=Number(metric[2].replaceAll(",","")),limit=Number(metric[3].replaceAll(",",""));
+            if(limit>0 && used/limit>=.8)peaks.set(metric[1],Math.max(peaks.get(metric[1])||0,used/limit));
+          }
           const e = l.split("|")[1];
           if (e) events.set(e, (events.get(e) || 0) + 1);
           if (
@@ -227,6 +235,7 @@ export function register(add, games) {
             .sort((a, b) => b[1] - a[1])
             .map(([k, v]) => k + " × " + v)
             .join("\n") +
+          (peaks.size ? "\n\nHigh usage (peak)\n"+[...peaks].map(([name,p])=>name+" · "+(p*100).toFixed(1)+"%").join("\n") : "")+
           "\n\nLimits and exceptions\n" +
           (alerts.join("\n") || "No matching lines.")
         );

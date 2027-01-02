@@ -163,6 +163,17 @@ function enhanceWorkspace(item) {
     split.className = "split";
     work.before(split);
     split.append(work, $("output"));
+    if(window===window.parent && !work.querySelector(".v4,.texts9")){
+      const label=document.createElement("label"), width=document.createElement("input");
+      label.className="editorWidth16";
+      width.type="range";
+      width.min=32;width.max=68;width.value=read("editorWidth16",50);
+      width.oninput=()=>split.style.setProperty("--input16",width.value+"fr "+(100-width.value)+"fr");
+      width.onchange=()=>save("editorWidth16",Number(width.value));
+      width.oninput();
+      label.append("Input width ",width);
+      split.before(label);
+    }
   }
   for (const el of work.querySelectorAll("input[type=file]")) {
     el.ondragover = (e) => {
@@ -354,6 +365,13 @@ function workspaceTools(item, work, panel) {
       "json-to-apex":
         '{"accounts":[{"name":"Ada"},{"name":"Kim","active":true}]}',
       "word-counter": "Small steps make big changes.",
+      "json-to-csv": '[{"Name":"North","Amount":650},{"Name":"South","Amount":440}]',
+      "csv-to-json": "Name,Amount\nNorth,650\nSouth,440",
+      "xml-formatter": "<items><item id='1'>Example</item></items>",
+      "apex-formatter": "public class Greeting { public static String hello() { return 'Hello'; } }",
+      "apex-test-data-generator": '[{"Name":"A","StageName":"Prospecting","CloseDate":"2027-03-01"},{"Name":"B","StageName":"Prospecting","CloseDate":"2027-03-02"}]',
+      "debug-log-analyzer": "12:00:00|SOQL_EXECUTE_BEGIN|[42]\nNumber of SOQL queries: 92 out of 100\n12:00:01|EXCEPTION_THROWN|[48]|Example exception",
+      "soql-to-apex":"SELECT Id, Name FROM Account WHERE CreatedDate = LAST_MONTH LIMIT 10",
     }[slug(item)];
     function replace(value) {
       field.focus();
@@ -365,7 +383,10 @@ function workspaceTools(item, work, panel) {
         field.dispatchEvent(new Event("input", { bubbles: true }));
       }
     }
-    if (example) button("Try example", () => replace(example));
+    if (example) button("Try example", () => {
+      if(field.value && field.value!==field.defaultValue && !confirm("Replace the current input with an example?"))return;
+      replace(example);
+    });
     button("Clear input", () => replace(""));
     for (const cmd of ["Undo", "Redo"])
       button(cmd, () => {
@@ -536,6 +557,7 @@ function dashboardSettings() {
     recent = [];
     save("recent", []);
     save("search15",[]);
+    save("downloads16",[]);
     save("lastFolder13","");
     save("recentFolders14",[]);
     save("visits", {});
@@ -1256,7 +1278,7 @@ function arrangeFavorites8() {
 
 // Store only files explicitly saved by the user. Keep them out of backups.
 function recentFiles11(input,tool){
-  if(!window.indexedDB)return;
+  if(private16 || !window.indexedDB)return;
   const panel=document.createElement("details");
   panel.className="local11";
   panel.innerHTML='<summary>Saved files on this device</summary><p>Save a copy of the first selected file for this tool. Up to three files per tool, 5 MB each. Saving a fourth replaces the oldest. Anyone using this browser profile can open them. Avoid sensitive files.</p><button type="button">Save selected file</button><span role="status"></span><div></div>';

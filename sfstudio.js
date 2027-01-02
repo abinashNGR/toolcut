@@ -22,6 +22,17 @@ export function register(add) {
             const names=new Set(rows.map(r=>r[0]));
             const missing=[...new Set(rows.filter(r=>r.length===3 && !names.has(r[2])).map(r=>r[2]))];
             out.push(names.size+" nodes · "+rows.filter(r=>r.length===3).length+" connections");
+            if(names.has("Start")){
+              const edges=new Map();
+              for(const [from,,to] of rows){
+                if(!edges.has(from))edges.set(from,[]);
+                if(to)edges.get(from).push(to);
+              }
+              const reachable=new Set(["Start"]);
+              for(const source of reachable)for(const to of edges.get(source)||[])reachable.add(to);
+              const detached=[...names].filter(n=>!reachable.has(n));
+              if(detached.length)out.push("No connector path from Start · "+detached.join(", "));
+            }
             if(missing.length) out.push("Targets to check · "+missing.join(", "));
           }
           if(title==="Apex Dependency Map") {
@@ -232,11 +243,17 @@ export function register(add) {
         return entries;
       }
       setup(
-        area + '<textarea aria-label="Revised XML" id="revision"></textarea>',
+        area + '<textarea aria-label="Revised XML" id="revision"></textarea><small id="diff16" role="status"></small>',
         {
           Compare: guarded(() => {
+            $("#diff16").textContent="";
             const a = flatten(input()),
               b = flatten(val("revision"));
+            const counts=[0,0,0];
+            for(const k of new Set([...a.keys(),...b.keys()])){
+              if(a.get(k)!==b.get(k))counts[!a.has(k)?0:!b.has(k)?1:2]++;
+            }
+            $("#diff16").textContent=counts[0]+" added · "+counts[1]+" removed · "+counts[2]+" changed";
             return (
               [...new Set([...a.keys(), ...b.keys()])]
                 .filter((k) => a.get(k) !== b.get(k))

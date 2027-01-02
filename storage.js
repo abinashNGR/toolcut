@@ -50,8 +50,35 @@ const isOwned = (k) =>
   ) ||
   /^habit-[A-Za-z]{3} [A-Za-z]{3} \d\d \d{4}$/.test(k);
 const pendingData = new Map();
+// Per-tab flag only. Private tool values live in the current document's Map.
+function privateFlag16(){
+  try{return sessionStorage.getItem("toolcutPrivate16")==="1"}catch{return false}
+}
+const private16=privateFlag16();
+const activity16=k=>["recent","search15","visits","lastFolder13","recentFolders14","names6","downloads16","arcadeDays"].includes(k) ||
+  /^(lastBench|benchHistory)(@.+)?$/.test(k);
+if(window===window.parent && !private16){
+  try{
+    const days=read("expiry16",0),last=read("seen16",0);
+    if(days && last && Date.now()-last>=days*86400000)
+      for(const key of Object.keys(localStorage).filter(activity16))localStorage.removeItem(key);
+    if(days)localStorage.setItem("seen16",String(Date.now()));
+  }catch{}
+}
+window.addEventListener("pageshow",e=>{
+  if(e.persisted && (private16 || privateFlag16()!==private16))location.reload();
+});
+function logDownload16(name){
+  if(private16 || !name || !read("downloadsOn16",false)||!read("historyEnabled",true))return;
+  save("downloads16",[[name.slice(0,160),Date.now()],...read("downloads16",[])].slice(0,20));
+}
+document.addEventListener("click",event=>{
+  const link=event.target.closest?.("a[download][href]");
+  if(link)logDownload16(link.download);
+},true);
 function read(key, fallback) {
   if (pendingData.has(key)) return pendingData.get(key);
+  if(private16)return fallback;
   try {
     return JSON.parse(localStorage.getItem(key)) ?? fallback;
   } catch {
@@ -59,6 +86,7 @@ function read(key, fallback) {
   }
 }
 function save(key, value) {
+  if(private16){pendingData.set(key,value);return true}
   try {
     localStorage.setItem(key, JSON.stringify(value));
     pendingData.delete(key);
@@ -84,7 +112,7 @@ function save(key, value) {
 function backupData() {
   let keys = [];
   try {
-    keys = Object.keys(localStorage);
+    if(!private16)keys = Object.keys(localStorage);
   } catch {}
   const snapshot = {};
   for (const key of new Set([...keys, ...pendingData.keys()]))
@@ -95,6 +123,7 @@ function downloadBlob(blob, name) {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download = name;
+  logDownload16(name);
   a.click();
   if(typeof toast==="function")toast("Download requested");
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
@@ -237,6 +266,7 @@ function validSetting(k, v) {
   return v.every((x) => typeof x === "string");
 }
 function restoreSnapshot(snapshot) {
+  if(private16)return;
   const values = Object.entries(snapshot?.data || {}).map(([key, value]) => {
     // Older backups can contain links to retired pages. Keep the remaining data.
     if (
@@ -292,11 +322,13 @@ function snapshotDB(mode, record) {
   });
 }
 function backupPanel() {
+  if(private16){const slot=document.createElement("section");main.append(slot);import("./desktop.js").then(m=>m.storage16(slot)).catch(()=>toast("Storage settings unavailable"));return}
   const section = document.createElement("section");
   section.className = "backup";
   section.innerHTML =
     '<h2>Backup and restore</h2><p>A backup includes personal notes, lists, preferences and scores. Keep the JSON file private. A device snapshot stays in this browser.</p><div class="row"><button class="action">Export JSON</button><button>Create snapshot</button><button>Restore snapshot</button><button>Import JSON</button><input type="file" hidden accept=".json" aria-label="Import backup"></div>';
   main.append(section);
+  import("./desktop.js").then(m=>m.storage16(section)).catch(()=>toast("Storage settings unavailable"));
   const [download, create, restore, choose] =
       section.querySelectorAll("button"),
     file = section.querySelector("input");
