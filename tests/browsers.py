@@ -697,4 +697,45 @@ with sync_playwright() as p:
    assert counts[-1]['nodes']<=counts[1]['nodes']+50
    session.detach()
   assert not errors,errors
+  t.goto(url+'#home')
+  t.click('.version17')
+  t.wait_for_selector('.guide17')
+  assert t.evaluate("releases17[0][0]") in t.locator('.guide17 summary').first.inner_text()
+  assert t.evaluate("releases17[1][0]") in t.locator('.guide17 summary').nth(1).inner_text()
+  t.goto(url+'#dashboard')
+  t.fill('#name17','Demo')
+  t.select_option('#landing17','favorites')
+  t.goto(url+'#home')
+  t.wait_for_selector('.welcome17')
+  t.click('.homeSettings7 summary')
+  t.get_by_label('Minimal home').check()
+  t.reload()
+  assert t.evaluate('document.body.classList.contains("minimal17")')
+  t.goto(url+'#files')
+  t.set_input_files('.files17 input[type=file]',[dict(name='first.txt',mimeType='text/plain',buffer=b'one'),dict(name='second.txt',mimeType='text/plain',buffer=b'hello')])
+  assert '8 bytes' in t.inner_text('.files17 [role=status]')
+  with t.expect_download() as download:
+   t.get_by_text('Download ZIP',exact=True).click()
+  import zipfile
+  with zipfile.ZipFile(download.value.path()) as archive:
+   assert [archive.read(k) for k in archive.namelist()]==[b'one',b'hello']
+  t.goto(url+'tools/json-formatter/')
+  t.fill('#work textarea','{"a":[12]}')
+  t.get_by_text('Format',exact=True).first.click()
+  t.click('#tree17 > summary')
+  t.click('#tree17 details summary')
+  t.wait_for_selector('#tree17 details button')
+  assert t.locator('#tree17 details button').first.get_attribute('title')=='$["a"][0]'
+  t.goto(url+'tools/apex-formatter/')
+  t.select_option('#indent17','2 spaces')
+  t.fill('textarea','class Example {\nInteger x;\n}')
+  t.locator('#work .action').first.click()
+  assert '\n  Integer x;' in t.text_content('output')
+  t.goto(url+'tools/debug-log-analyzer/')
+  t.fill('textarea','00:00|SOQL_EXECUTE_BEGIN|SELECT Id FROM Account\n'*2)
+  t.locator('#work .action').first.click()
+  assert '2 × SELECT Id' in t.inner_text('output')
+  t.goto(url)
+  t.wait_for_url('**/#favorites')
+  assert not errors,errors
   b.close()

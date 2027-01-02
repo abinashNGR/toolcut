@@ -43,3 +43,17 @@ jobs:
       - run: python tests/browsers.py
         env:
           ENGINES: ${{ matrix.browser }}
+  lighthouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Audit mobile homepage
+        run: |
+          python -m http.server 8080 --bind 127.0.0.1 >/dev/null 2>&1 &
+          trap 'kill $!' EXIT
+          npx --yes lighthouse@12.8.2 http://127.0.0.1:8080/ --chrome-flags="--headless --no-sandbox" --only-categories=performance,accessibility --quiet --output=json --output-path=/tmp/report.json
+          node -e "const r=require('/tmp/report.json');for(const [name,c] of Object.entries(r.categories)){console.log(name,c.score);for(const a of c.auditRefs)if(a.weight&&r.audits[a.id].score===0)console.log(a.id)}"
