@@ -58,11 +58,33 @@ export function mountCode(initial, apex = false) {
     if (box.isConnected && document.activeElement?.closest('.editorBar')) box.focus({preventScroll:true});
   }
   box.before(tabs);
+  const outline=document.createElement("details");
+  outline.innerHTML="<summary>Lines & folding</summary><div></div>";
+  preview.after(outline);
+  outline.ontoggle=()=>{if(outline.open)lineView()};
+  function lineView(){
+    const host=outline.lastChild;
+    host.replaceChildren();
+    const stack=[host];
+    const lines=box.value.split("\n",1001);
+    for(const [i,line] of lines.slice(0,1000).entries()){
+      if(/^\s*[}\]]/.test(line)&&stack.length>1)stack.pop();
+      const block=/[{\[]\s*$/.test(line)&&stack.length<50;
+      const row=document.createElement(block?"summary":"div");
+      row.textContent=(i+1)+"   "+line;
+      if(block){
+        const fold=document.createElement("details");fold.open=true;
+        stack.at(-1).append(fold);fold.append(row);stack.push(fold);
+      }else stack.at(-1).append(row);
+    }
+    if(lines.length>1000)host.append("First 1,000 lines shown.");
+  }
   box.value = initial;
   switchFile(0);
   box.spellcheck = false;
   function paint() {
     const text = box.value.slice(0, 50000);
+    if(outline.open)lineView();
     preview.replaceChildren();
     for (const token of text.match(
       /\/\/[^\n]*|\/\*[\s\S]*?\*\/|'(?:\\.|[^'])*'|"(?:\\.|[^"])*"|\b\w+(?:\.\w+)?\b|[^\w]+?(?=[\w"'/]|$)|./g,

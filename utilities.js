@@ -261,6 +261,9 @@ function registerUtilities() {
           },
         },
       );
+      const hints=document.createElement("details");
+      hints.innerHTML="<summary>Pattern guide</summary><p>^ matches the start, $ the end, [0-9] a digit and + one or more repetitions. Parentheses capture a group. Use g for all matches, i to ignore case and m for line boundaries.</p>";
+      $("#work").append(hints);
       $("#work").addEventListener("input",()=>{
         cleanup();
         debounce=setTimeout(()=>$("#work .action")?.click(),300);

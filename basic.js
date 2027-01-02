@@ -57,11 +57,13 @@ export function register(add, games) {
     add(categoryByName[name], name, desc, run, id, color);
   function jsonTool() {
     function format(n) {
+      $("#tree17")?.remove();
       $("#work .send15")?.remove();
       try {
         const data=JSON.parse(input());
         const formatted=JSON.stringify(data,null,n);
         show(formatted);
+        tree17(data);
         if(Array.isArray(data) && data.length && data.every(x=>x && typeof x==="object" && !Array.isArray(x)))
           send15($("#work"),"json-to-csv",()=>formatted);
       } catch (e) {
@@ -72,7 +74,7 @@ export function register(add, games) {
       }
     }
     setup(area, { Format: () => format(2), Minify: () => format(0) });
-    $("textarea").addEventListener("input",()=>$("#work .send15")?.remove());
+    $("textarea").addEventListener("input",()=>{$("#work .send15")?.remove();$("#tree17")?.remove()});
   }
   function count() {
     setup(area);
@@ -268,4 +270,41 @@ export function register(add, games) {
     $("#work input[type=file]").onchange = invalidate;
     $("#work input[type=range]").oninput = invalidate;
   }
+}
+
+// Materialize one branch at a time. Copy paths as data, never executable code.
+function tree17(value){
+  const tree=document.createElement("details");
+  tree.id="tree17";
+  tree.innerHTML="<summary>Explore JSON · copy a path</summary>";
+  $("#work").append(tree);
+  function branch(host,data,path){
+    const object=data!==null && typeof data==="object";
+    if(!object){host.append(JSON.stringify(data).slice(0,150));return}
+    const keys=Object.keys(data);
+    let index=0;
+    const more=document.createElement("button");
+    more.textContent="More keys";
+    function page(){
+      more.remove();
+      const end=Math.min(index+50,keys.length);
+      for(;index<end;index++){
+        const key=keys[index],child=data[key],p=path+(Array.isArray(data)?"["+key+"]":"["+JSON.stringify(key)+"]");
+        const row=document.createElement("div"),copy=document.createElement("button");
+        copy.textContent="Copy path";copy.title=p;
+        copy.onclick=async()=>{try{await navigator.clipboard.writeText(p);toast("Path copied")}catch{copy.textContent=p}};
+        row.append(copy," ");
+        if(child!==null&&typeof child==="object"){
+          const fold=document.createElement("details"),title=document.createElement("summary");
+          title.textContent=key;fold.append(title);row.append(fold);
+          fold.ontoggle=()=>{if(fold.open&&fold.childElementCount===1)branch(fold,child,p)};
+        }else row.append(key+" = "+JSON.stringify(child).slice(0,150));
+        host.append(row);
+      }
+      if(index<keys.length)host.append(more);
+    }
+    more.onclick=page;
+    if(keys.length)page();else host.append(JSON.stringify(data));
+  }
+  tree.ontoggle=()=>{if(tree.open&&!tree.dataset.ready){tree.dataset.ready="1";branch(tree,value,"$")}};
 }

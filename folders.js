@@ -442,6 +442,7 @@ const folderUI=(()=>{
   function home(){
     const root=directory(true);
     const sections=[...main.querySelectorAll(":scope > .heading")];
+    if(read('order17',[]).length){main.prepend(root);return}
     for(const name of ["Recently Used","Pinned by you"]){
       const section=sections.find(h=>h.querySelector("h2").textContent.trim()===name);
       if(section)root.prepend(section,section.nextElementSibling);

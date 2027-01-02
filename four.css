@@ -1855,3 +1855,30 @@ body.dark {--muted:#c2c4da;--line:#424360}
 }
 .empty16 {padding:22px;border-radius:16px;border:1px dashed var(--line);color:var(--muted);text-align:center}
 #toast.on {max-width:min(90vw,440px);text-align:center;overflow-wrap:anywhere;pointer-events:none}
+
+/* Release guide and local files */
+.version17 {display:block;color:var(--purple);font-weight:700;margin-bottom:12px}
+.guide17,.files17 {background:var(--paper);border:1px solid var(--line);padding:clamp(16px,4vw,42px);border-radius:24px;max-width:900px;margin:auto;line-height:1.55;overflow-wrap:anywhere}
+.guide17 nav {display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.guide17 details {border-top:1px solid var(--line);padding:16px 0}
+.guide17 details[open] summary {color:var(--purple)}
+.guide17 summary,#tree17 summary,.v4 details summary {font-weight:700;cursor:pointer}
+.guide17 li {margin-bottom:10px;color:var(--muted)}
+.files17>input {display:block;width:100%;padding:22px 12px;border:2px dashed var(--line);border-radius:16px;margin:18px 0}
+.entries17>div,.sort17 {display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}
+.entries17 label,.sort17 label {flex:1;min-width:120px;margin:0}
+.sort17 {cursor:grab}
+.compare17 {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.compare17 img {max-width:100%;height:200px;object-fit:contain}
+#tree17 {margin:15px 0;overflow:auto;max-height:380px}
+#tree17 div,.v4 details>div {padding:5px 10px;border-left:1px solid var(--line);overflow-wrap:anywhere}
+.v4 details>div {white-space:pre-wrap;font:14px/1.4 monospace;max-height:400px;overflow:auto}
+#tree17 button,.entries17 button,.sort17 button {background:var(--hero);color:var(--purple);padding:9px;border-radius:9px;border:none}
+body.landing.minimal17 main>:is(.studios6,.start5,.filters,.launch,.grid,.heading,.gameHero),body.landing.minimal17 .intro :is(p,img,.verbs14){display:none}
+body.landing.minimal17 .intro {min-height:0;padding-block:16px}
+body.landing.minimal17 .intro h1 {font-size:24px}
+body.picked17[data-accent] {--purple:color-mix(in srgb,var(--picked17) 48%,#121226)}
+body.picked17.dark[data-accent] {--purple:color-mix(in srgb,var(--picked17) 46%,white)}
+@media(prefers-reduced-motion:no-preference){
+ body[data-motion=Full] :is(.guide17,.files17,.guide17 details[open] ul,#tree17[open]>div,.entries17>div){animation:rise14 .18s ease-out}
+}

@@ -102,7 +102,21 @@ async function boot(register) {
   if (Object.keys(scores).length !== Object.keys(active).length)
     save("achievements", active);
 
+  const version="v"+releases17[0][0];
+  if(window===window.parent){
+    const link=document.createElement("a");
+    link.className="version17";
+    link.href="#guide";
+    link.textContent=version+" · Guide & updates";
+    $("footer")?.prepend(link);
+    if(!entry && !location.hash && !location.search && !document.body.dataset.page){
+      const start=read("landing17","home");
+      if(["dashboard","workspace","favorites","folders","games","files"].includes(start))
+        history.replaceState(null,"","#"+start);
+    }
+  }
   startWorkspace();
+  $("#sidebar").insertAdjacentHTML("afterbegin",'<a href="#guide">Guide & updates · '+version+'</a><a href="#files">Files</a>');
   if(typeof folderUI!=="undefined")folderUI.init();
   if (window === window.parent) shell7();
   localize6();
@@ -295,6 +309,25 @@ function render() {
   document.body.classList.toggle("embedded", embedded);
   document.body.classList.toggle("inBench", page === "workspace");
   $("#hero").hidden = !!item || page === "workspace";
+  if(!q && !embedded && page==="guide"){
+    document.title="Guide & updates | ToolCut";
+    main.innerHTML='<section class="guide17"><a href="#home">← Home</a><h1>Guide & updates</h1><p>Selected releases, newest first. Earlier labels use three parts for consistency.</p><nav><a href="#dashboard">Dashboard</a> · <a href="#workspace">Workspace</a> · <a href="#files">Files</a> · <a href="#games">Games</a></nav></section>';
+    const guide=main.firstChild;
+    for(const [i,[v,title,notes]] of releases17.entries()){
+      const d=document.createElement("details"),summary=document.createElement("summary"),ul=document.createElement("ul");
+      summary.textContent=(i?"":"Current · ")+"v"+v+" · "+title;
+      d.open=!i;
+      for(const note of notes){const li=document.createElement("li");li.textContent=note;ul.append(li)}
+      d.append(summary,ul);guide.append(d);
+    }
+    return;
+  }
+  if(!q && !embedded && page==="files"){
+    const area=document.createElement("section");
+    area.className="files17";area.textContent="Opening files…";main.append(area);
+    import("./files17.js").then(m=>{if(area.isConnected)cleanup=m.manager(area)}).catch(()=>area.textContent="Files could not load. Reconnect and reload.");
+    return;
+  }
   if (page === "workspace" && !embedded) return workbench();
   if (!q && page.startsWith("studio/")) {
     const pending = document.createElement("p");
@@ -494,6 +527,13 @@ function render() {
       " day streak · " +
       Object.keys(read("achievements", {})).length +
       " game records · Esc to pause";
+    const launch=document.createElement("div");
+    launch.className="deck5";
+    for(const id of recent.filter(id=>games.includes(itemById.get(id))).slice(0,4)){
+      const a=document.createElement("a"),name=itemById.get(id)[0],score=read("achievements",{})[name];
+      a.textContent=name+(score?" · Best "+score:"");a.href=hrefFor(itemById.get(id));launch.append(a);
+    }
+    if(launch.childElementCount){launch.prepend("Play again ");$(".gameHero").after(launch)}
     const modes = {
       Quests: games.filter((x) => x[6] === "quests"),
       "All games": games,
@@ -582,7 +622,7 @@ function render() {
   quickStart();
   main.insertAdjacentHTML(
     "beforeend",
-    '<div class="quick"><a href="#workspace">＋ Open workspace</a><a href="tools/workflow-builder/">Build a workflow</a><a href="#tools/Editors">Editors</a><a href="#tools/Construction">Construction</a></div>',
+    '<div class="quick"><a href="#files">Files</a><a href="#guide">Guide · v' + releases17[0][0] + '</a><a href="#workspace">＋ Open workspace</a><a href="tools/workflow-builder/">Build a workflow</a><a href="#tools/Editors">Editors</a><a href="#tools/Construction">Construction</a></div>',
   );
   browse();
   const preferred=read("categories12",[]).filter(name=>Object.hasOwn(groups,name));
@@ -667,8 +707,20 @@ function render() {
         .filter(Boolean),
       "clock",
     );
+  const visits17=read("visits",{});
+  const frequent17=Object.keys(visits17).filter(id=>itemById.has(id)&&visits17[id]>1).sort((a,b)=>visits17[b]-visits17[a]).slice(0,4);
+  if(frequent17.length&&read("historyEnabled",true)){
+    cards("Frequent tools",frequent17.map(id=>itemById.get(id)),"clock");
+    [...main.lastChild.children].forEach((card,i)=>card.querySelector("small").prepend(visits17[frequent17[i]]+" visits · "));
+  }
   customizeHome7();
   if(typeof folderUI!=="undefined")folderUI.home();
+  const name17=read("name17","").trim();
+  if(name17){
+    const welcome=document.createElement("h2");
+    welcome.className="welcome17";welcome.textContent="Welcome back, "+name17;
+    main.prepend(welcome);
+  }
 }
 
 search.oninput = (event) => {

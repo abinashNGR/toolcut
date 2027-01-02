@@ -41,6 +41,9 @@ export function register(add, games) {
             "<details><summary>Relationships and grouping</summary>" +
             field("Child relationship", "child") +
             field("Child fields", "childFields", "Id") +
+            field("Nested child relationship","grand17")+
+            field("Nested fields","grandFields17","Id")+
+            field("Child limit (optional)","limit17","","number")+
             field("Group by (adds count)", "groupBy") +
             '</details><div id="conditions"></div>' +
             choice("Match filters","match12",["All","Any"]) +
@@ -88,12 +91,15 @@ export function register(add, games) {
                   "COUNT(Id) totalRecords",
                 );
               }
+              checkInput(val("child")||(!val("grand17")&&!val("limit17")),"Enter the parent child relationship first.");
               if (val("child"))
                 names.push(
                   "(SELECT " +
                     fields(val("childFields")).join(", ") +
+                    (val("grand17")?", (SELECT "+fields(val("grandFields17")).join(", ")+" FROM "+api(val("grand17"))+")":"") +
                     " FROM " +
                     api(val("child")) +
+                    (val("limit17")?" LIMIT "+integer("limit17",1,50000):"") +
                     ")",
                 );
               checkInput(names.length, "Select a field.");
@@ -214,7 +220,7 @@ export function register(add, games) {
       "Count Apex events and review resource summaries and failures.",
       (s) => {
         const events = new Map(),
-          alerts = [], peaks=new Map();
+          alerts = [], peaks=new Map(),queries=new Map(),timeline=[];
         for (const l of s.split("\n")) {
           const metric=l.match(/^\s*([^:]+):\s*([\d,]+)\s+out of\s+([\d,]+)/i);
           if(metric){
@@ -222,6 +228,12 @@ export function register(add, games) {
             if(limit>0 && used/limit>=.8)peaks.set(metric[1],Math.max(peaks.get(metric[1])||0,used/limit));
           }
           const e = l.split("|")[1];
+          if(e==="SOQL_EXECUTE_BEGIN"){
+            const query=l.match(/\bSELECT\s+.+/i)?.[0].trim();
+            if(query)queries.set(query,(queries.get(query)||0)+1);
+          }
+          if(e && timeline.length<100 && /^(SOQL_EXECUTE|DML|CODE_UNIT|EXCEPTION|FATAL_ERROR)/.test(e))
+            timeline.push(l.split("|",1)[0]+" · "+e);
           if (e) events.set(e, (events.get(e) || 0) + 1);
           if (
             /FATAL_ERROR|EXCEPTION_THROWN|Number of |CPU time|heap size|LIMIT_USAGE_FOR_NS/i.test(
@@ -237,7 +249,9 @@ export function register(add, games) {
             .join("\n") +
           (peaks.size ? "\n\nHigh usage (peak)\n"+[...peaks].map(([name,p])=>name+" · "+(p*100).toFixed(1)+"%").join("\n") : "")+
           "\n\nLimits and exceptions\n" +
-          (alerts.join("\n") || "No matching lines.")
+          (alerts.join("\n") || "No matching lines.")+
+          (timeline.length?"\n\nTimeline · first 100 events\n"+timeline.join("\n"):"")+
+          (queries.size?"\n\nRepeated queries (exact text)\n"+([...queries].filter(([,n])=>n>1).map(([q,n])=>n+" × "+q).join("\n")||"None"):"")
         );
       },
     );
@@ -425,10 +439,12 @@ export function register(add, games) {
         paint();
       },
     );
-    transform(
+    sf(
       "Apex Formatter",
       "Indent Apex blocks while ignoring braces in strings and comments.",
-      formatApex,
+      ()=>setup(choice("Indentation","indent17",["4 spaces","2 spaces","Tab"])+area,{
+        Generate:guarded(()=>{checkInput(input().trim(),"Enter Apex code.");return formatApex(input(),["    ","  ","\t"][$("#indent17").selectedIndex])})
+      }),
     );
     sf(
       "Record URL Builder",
@@ -623,7 +639,7 @@ export function bulkData(name, data, api, escape) {
   );
 }
 
-export function formatApex(s) {
+export function formatApex(s,indent="    ") {
         let n = 0,
           comment = false;
         return s
@@ -654,7 +670,7 @@ export function formatApex(s) {
               code += line[i];
             }
             const result =
-              "    ".repeat(
+              indent.repeat(
                 Math.max(0, n - Number(code.trim().startsWith("}"))),
               ) + line.trim();
             n = Math.max(

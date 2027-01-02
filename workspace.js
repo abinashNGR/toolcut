@@ -92,7 +92,7 @@ function startWorkspace() {
   drawer.onclose = () => menu.setAttribute("aria-expanded", "false");
   drawer.onclick = (e) => {
     if (e.target.dataset.name){
-      save("accent15",e.target.dataset.name);
+      save("color17","");save("accent15",e.target.dataset.name);
       display14();
       if($("#accent15"))$("#accent15").value=e.target.dataset.name;
     }
@@ -976,6 +976,9 @@ function settings6(deck) {
   const settings = document.createElement("section");
   settings.className = "deck5";
   settings.innerHTML =
+    '<label>Display name<input id="name17" maxlength="32" placeholder="Optional"></label>'+
+    choice("Start page","landing17",["home","workspace","dashboard","favorites","folders","games","files"])+
+    '<label>Custom accent<input type="color" id="color17"></label>'+
     choice("Accent", "accent15", accents16) +
     choice("Desktop tile size","tile16",["Automatic","Small","Large"]) +
     choice("Motion", "motion14", ["Full","Subtle","Off"]) +
@@ -984,10 +987,15 @@ function settings6(deck) {
     choice("Home and navigation", "language6", ["English", "हिन्दी", "ଓଡ଼ିଆ"]) +
     '<label><input type="checkbox" id="files6"> Remember file names on this device</label><button>Clear file names</button><pre></pre>';
   deck.append(settings);
+  for(const id of ["name17","landing17","color17"]){
+    const el=$("#"+id);
+    el.value=read(id,"")||(id==="landing17"?"home":id==="color17"?"#6844dd":"");
+    el.onchange=()=>{save(id,el.value);display14()};
+  }
   for(const id of ["motion14","backdrop14","accent15","tile16"]){
     const select=$("#"+id);
     select.value=id==="accent15"?document.body.dataset.accent:read(id,select.options[0].value);
-    select.onchange=()=>{save(id,select.value);display14()};
+    select.onchange=()=>{if(id==="accent15")save("color17","");save(id,select.value);display14()};
   }
   $("#look6").value = read(
     "appearance",
@@ -1118,14 +1126,35 @@ function customizeHome7() {
   settings.className = "homeSettings7";
   settings.innerHTML = "<summary>Customize home</summary><div></div>";
   const hidden = new Set(read("home7", []));
-  for (const heading of main.querySelectorAll(":scope > .heading")) {
+  const order=read("order17",[]);
+  const sections=[...main.querySelectorAll(":scope > .heading")].map(h=>[h,h.nextElementSibling,h.querySelector("h2").textContent.trim()]);
+  const rank=name=>order.includes(name)?order.indexOf(name):100;
+  sections.sort((a,b)=>rank(a[2])-rank(b[2]));
+  const minimal=document.createElement("input");
+  minimal.type="checkbox";minimal.checked=read("minimal17",false);
+  document.body.classList.toggle("minimal17",minimal.checked);
+  const toggle=document.createElement("label");
+  toggle.append(minimal,"Minimal home");settings.lastChild.append(toggle);
+  minimal.onchange=()=>{save("minimal17",minimal.checked);document.body.classList.toggle("minimal17",minimal.checked)};
+  let source;
+  function move(from,to){
+    if(!from||from===to)return;
+    const i=sections.indexOf(from),j=sections.indexOf(to);
+    if(i<0||j<0)return;
+    sections.splice(j,0,...sections.splice(i,1));
+    save("order17",sections.map(row=>row[2]));
+    render();$(".homeSettings7").open=true;
+  }
+  for (const row of sections) {
+    const [heading,grid]=row;
+    main.append(heading,grid);
     const name = heading.querySelector("h2").textContent.trim();
     const label = document.createElement("label"),
       box = document.createElement("input");
     box.type = "checkbox";
     box.checked = !hidden.has(name);
     const update = () => {
-      heading.hidden = heading.nextElementSibling.hidden = !box.checked;
+      heading.hidden = grid.hidden = !box.checked;
     };
     box.onchange = () => {
       box.checked ? hidden.delete(name) : hidden.add(name);
@@ -1133,7 +1162,21 @@ function customizeHome7() {
       update();
     };
     label.append(box, name);
-    settings.lastChild.append(label);
+    const option=document.createElement("div");
+    option.draggable=true;option.className="sort17";
+    option.append(label);
+    option.ondragstart=e=>{source=row;e.dataTransfer.setData("text/plain",name)};
+    option.ondragend=()=>source=null;
+    option.ondragover=e=>{if(source)e.preventDefault()};
+    option.ondrop=e=>{e.preventDefault();move(source,row)};
+    for(const delta of [-1,1]){
+      const button=document.createElement("button");
+      button.textContent=delta<0?"↑":"↓";
+      button.setAttribute("aria-label","Move "+name+(delta<0?" up":" down"));
+      button.onclick=()=>move(row,sections[sections.indexOf(row)+delta]);
+      option.append(button);
+    }
+    settings.lastChild.append(option);
     update();
   }
   main.querySelector(".quick").append(settings);
@@ -1417,6 +1460,11 @@ function display14(){
   for(const swatch of document.querySelectorAll("#sidebar .swatch"))
     swatch.setAttribute("aria-pressed",String(swatch.dataset.name===accent));
   const body=document.body;
+  const color=read("color17","");
+  if(/^#[a-f0-9]{6}$/i.test(color)){
+    body.style.setProperty("--picked17",color);
+    body.classList.add("picked17");
+  }else body.classList.remove("picked17");
   body.dataset.motion=read("motion14","Full");
   body.dataset.backdrop=read("backdrop14","Mesh");
 }

@@ -10,6 +10,7 @@ function action(text,fn){
   button.onclick=fn;
   return button;
 }
+function windowGroups(){return Object.fromEntries(Object.entries(groups).map(([name,list])=>[name,list.map(slug)]))}
 export function navigator16(shelf,open){
   if(!shelf.isConnected)return;
   const aside=node("aside"), toggle=action("Folders",()=>display(aside.hidden)),
@@ -37,7 +38,7 @@ export function navigator16(shelf,open){
   const groups=[
     ["Pinned",read("pins",[])],
     ...read("personal13",[]).map(f=>[f.name,f.ids]),
-    ...Object.values(folderCatalog).map(([name,,sections])=>[name,Object.values(sections).flat()])
+    ...(typeof folderCatalog==="undefined"?Object.entries(windowGroups()):Object.values(folderCatalog).map(([name,,sections])=>[name,Object.values(sections).flat()]))
   ];
   function paint(){
     tree.replaceChildren();
