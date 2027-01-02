@@ -487,7 +487,7 @@ function rankItems(q) {
     return d + word.length - i + term.length - j <= 1;
   }
   q=q.trim().toLowerCase().replace(/\s+/g," ");
-  const target=intents15.get(q);
+  const target=imageGoal173(q)?"image-compressor":intents15.get(q);
   const tokens = q.split(/\s+/);
   return items
     .map((x) => {
@@ -585,6 +585,7 @@ function dashboardSettings() {
     save("recentFolders14",[]);
     save("visits", {});
     save("arcadeDays", [-1, 0]);
+    for(const game of games)save("rounds173-"+slug(game),0);
     save("benchHistory", []);
     save("layout171",{});
     save("lastBench", []);
@@ -1012,7 +1013,7 @@ function settings6(deck) {
     choice("Start page","landing17",["home","workspace","dashboard","favorites","folders","games","files"])+
     '<label>Custom accent<input type="color" id="color17"></label>'+
     choice("Accent", "accent15", accents16) +
-    choice("Desktop tile size","tile16",["Automatic","Small","Large"]) +
+    choice("Desktop tile size","tile16",["Automatic","Small","Medium","Large"]) +
     choice("Motion", "motion14", ["Full","Subtle","Off"]) +
     choice("Home background", "backdrop14", ["Mesh","Soft","Plain"]) +
     choice("Appearance", "look6", ["Light", "Dark", "System", "AMOLED"]) +
@@ -1557,26 +1558,21 @@ function init14(){
   const counts=[tools.length+" tools",games.length+" games",Object.keys(folderCatalog).length+" folders"];
   intro.querySelectorAll(".eyebrow b").forEach((el,i)=>el.textContent=counts[i]);
   if(animated14() && document.body.dataset.motion==="Full" && !location.hash){
-    const stats=[...intro.querySelectorAll(".eyebrow b")];
-    const started=performance.now();
-    for(const stat of stats){
-      stat.style.minWidth=stat.offsetWidth+"px";
-      stat.setAttribute("aria-label",stat.textContent);
-    }
-    function count(now){
-      const t=Math.min(1,Math.max(0,(now-started)/340));
-      stats.forEach((stat,i)=>{
-        stat.textContent=counts[i].replace(/^\d+/,n=>Math.round(+n*(1-(1-t)**3)));
-        if(t===1)stat.style.minWidth="";
-      });
-      if(t<1)requestAnimationFrame(count);
-    }
-    requestAnimationFrame(count);
+    intro.querySelector(".eyebrow").animate([{opacity:.7,transform:"translateY(3px)"},{opacity:1,transform:"none"}],{duration:240});
   }
   const actions=document.createElement("div");
   actions.className="heroLinks14";
   actions.innerHTML='<a href="#workspace">'+icon("grid")+'<b>Workspace</b></a><a href="#favorites">'+icon("bookmark")+'Saved</a><a href="#dashboard">'+icon("clock")+'Recent</a>';
-  intro.append(actions);
+  const links=document.createElement("div"),release=document.createElement("div");
+  links.className="introFoot173";
+  release.className="release173";
+  const [version,,,date,build]=releases17[0];
+  release.innerHTML='<a href="#guide">'+icon("layers")+'Guide &amp; Updates</a><a href="#guide"></a>';
+  release.lastChild.textContent="v"+version;
+  release.lastChild.title="Build "+build+" · "+date;
+  release.lastChild.setAttribute("aria-label","Version "+version+" · "+release.lastChild.title);
+  links.append(actions,release);
+  intro.append(links);
   const badge=document.createElement("div");
   badge.className="verbs14";
   badge.setAttribute("aria-hidden","true");
@@ -1600,7 +1596,16 @@ function home14(){
 
 // Search indexing is deferred until the first query.
 const searchIndex15 = new Map();
+function imageGoal173(q){
+  if(!/\b(image|photo|picture|jpeg|jpg|png)\b/i.test(q))return 0;
+  const m=q.match(/\b(\d+(?:\.\d+)?)\s*(kb|mb)\b/i);
+  if(!m)return 0;
+  const kb=Math.round(Number(m[1])*(m[2].toLowerCase()==="mb"?1024:1));
+  return kb>0&&kb<=51200?kb:0;
+}
 const intents15 = new Map([
+  ["compare two spreadsheets","compare-excel"],["compare json","json-formatter"],
+  ["compare flows","flow-map"],["compare text","text-compare"],["review apex","apex-review"],
   ["reduce image size","image-compressor"],["make photo smaller","image-compressor"],
   ["shrink photo","image-compressor"],["resize photo","image-resizer"],
   ["reduce pdf size","pdf-compressor"],["shrink pdf","pdf-compressor"],

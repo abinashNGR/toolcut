@@ -211,6 +211,30 @@ export function register(add) {
         $("#work").append(view);
         const list = view.querySelector("select"), preview = view.querySelector("pre");
         let data=[], revision=0;
+        const inspect=document.createElement("div");
+        inspect.className="review173";
+        inspect.innerHTML='<label>First column<input value="A" maxlength="3"></label><label>Second column<input value="B" maxlength="3"></label><button>Compare columns</button><pre></pre>';
+        view.append(inspect);
+        inspect.querySelector("button").onclick=()=>{
+          const [left,right]=[...inspect.querySelectorAll("input")].map(n=>n.value.trim().toUpperCase());
+          const report=inspect.lastChild;
+          if(!data.length||![left,right].every(k=>/^[A-Z]{1,3}$/.test(k)))return report.textContent="Load a worksheet and enter column letters.";
+          const rows=new Map(),seen=new Map(),duplicates=[],changed=[];
+          for(const [cell,value] of data){
+            const m=cell.match(/^([A-Z]+)(\d+)$/);
+            if(!m||![left,right].includes(m[1]))continue;
+            if(!rows.has(m[2]))rows.set(m[2],new Map());
+            rows.get(m[2]).set(m[1],value);
+            if(value!==""){
+              const key=m[1]+":"+value;
+              if(seen.has(key))duplicates.push(seen.get(key)+" and "+cell);
+              else seen.set(key,cell);
+            }
+          }
+          for(const [n,row] of rows)if(row.get(left)!==row.get(right))changed.push(n);
+          report.textContent=rows.size?changed.length+" different rows · "+changed.slice(0,100).join(", ")+"\n"+duplicates.length+" duplicates within columns · "+duplicates.slice(0,100).join(", "):"No cells in these columns.";
+        };
+        inspect.oninput=()=>inspect.lastChild.textContent="";
         function displayRows() {
           const term = val("find9").toLowerCase();
           const found = data.filter(row=>row.join(" ").toLowerCase().includes(term));
@@ -225,6 +249,7 @@ export function register(add) {
         async function loadSheet(){
           const token=++revision;
           data=[];
+          inspect.lastChild.textContent="";
           preview.textContent="Reading worksheet…";
           try {
             const result=await office(files()[0],false,list.value);
@@ -237,6 +262,7 @@ export function register(add) {
         $("#work input[type=file]").addEventListener("change",()=>{
           revision++;
           list.replaceChildren();
+          inspect.lastChild.textContent="";
           data=[];
           preview.textContent="";
         });

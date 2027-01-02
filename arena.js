@@ -227,6 +227,16 @@ function mountConsole(item) {
     label.append(box," Reduce frame rate in supported arcade games from the next round");
     help.append(label);
   }
+  const stats=document.createElement("p"),key173="rounds173-"+slug(item);
+  function gameStats(){
+    const visits=read(key173,0),score=read("achievements",{})[item[0]];
+    stats.textContent="Sessions played · "+visits+(typeof score==="number"?" · Best recorded score "+score:"")+
+      (visits>=10?" · Regular player":visits>=3?" · Returning player":"");
+  }
+  if(read("historyEnabled",true)){
+    help.append(stats);gameStats();
+    help.ontoggle=gameStats;
+  }
   work.before(strip,help);
   const hold = strip.firstChild;
   function freeze(on) {
@@ -279,6 +289,8 @@ function mountConsole(item) {
   function record() {
     if (played || !read("historyEnabled", true)) return;
     played = true;
+    save(key173,read(key173,0)+1);
+    gameStats();
     const day = Math.floor(Date.now() / 86400000),
       [prev, n] = read("arcadeDays", [-1, 0]);
     const streak = day === prev ? n : day === prev + 1 ? n + 1 : 1;

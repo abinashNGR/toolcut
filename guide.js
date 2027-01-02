@@ -41,6 +41,30 @@ export function mount(root){
     }
     (i?past:current).append(row);
   }
+  const compare=el("section",""),from=el("select",""),to=el("select",""),result=el("div","");
+  compare.className="compare173";
+  for(const [i,select] of [from,to].entries()){
+    select.setAttribute("aria-label",i?"Through version":"Since version");
+    for(const [v] of releases17)select.add(new Option("v"+v,v));
+    select.selectedIndex=i?0:1;
+  }
+  const run=el("button","Compare releases");
+  run.onclick=()=>{
+    result.replaceChildren();
+    const a=from.selectedIndex,b=to.selectedIndex;
+    if(a<=b){result.textContent="Choose an earlier starting version.";return}
+    for(const [v,title,notes,,,ids=[]] of releases17.slice(b,a)){
+      result.append(el("h3","v"+v+" · "+title));
+      for(const note of notes)result.append(el("p",note));
+      for(const id of ids){
+        const item=itemById.get(id);
+        if(!item)continue;
+        const link=el("a",item[0]);link.href=hrefFor(item);result.append(link," ");
+      }
+    }
+  };
+  compare.append(el("h2","Changes between versions"),from,to,run,result);
+  root.append(compare);
   const toolsSection=group("Tool walkthroughs");
   for(const [id,how,tip] of walkthroughs){
     const item=itemById.get(id);
@@ -52,6 +76,7 @@ export function mount(root){
   }
   root.querySelector("input").oninput=e=>{
     const q=e.target.value.toLowerCase().trim();
+    compare.hidden=!!q;
     let count=0;
     for(const section of sections){
       const start=count;

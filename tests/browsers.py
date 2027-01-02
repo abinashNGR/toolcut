@@ -31,6 +31,13 @@ with sync_playwright() as p:
   for width in [320,390,768,1024,1440]:
    t.set_viewport_size({'width':width,'height':840})
    h=t.locator('.wrap.intro').bounding_box()['height']
+   guide=t.locator('.intro .release173 a').first
+   version=t.locator('.intro .release173 a').last
+   left,right,hero=guide.bounding_box(),version.bounding_box(),t.locator('.wrap.intro').bounding_box()
+   assert guide.inner_text()=='Guide & Updates' and version.inner_text()=='v'+t.evaluate('releases17[0][0]')
+   assert left['x']+left['width']<=right['x'] and abs(left['y']-right['y'])<3
+   assert 0<=hero['x']+hero['width']-right['x']-right['width']<=50
+   assert 0<=hero['y']+hero['height']-right['y']-right['height']<=30
    print('Landing height',width,h,flush=True)
    assert h<=310 and t.evaluate('document.documentElement.scrollWidth<=innerWidth'),(width,h)
    assert t.locator('.folder13').first.bounding_box()['y']<600
@@ -867,5 +874,40 @@ with sync_playwright() as p:
   t.click('#work .action')
   with t.expect_download() as svg172:t.click('#result a')
   assert ET.parse(svg172.value.path()).getroot().tag.endswith('svg')
+  assert not errors,errors
+  t.goto(url)
+  t.click('.release173 a:first-child')
+  t.click('.compare173 button')
+  assert '17.3.0' in t.inner_text('.compare173 div')
+  t.goto(url+'#home')
+  t.fill('#search','reduce photo size to 100 KB')
+  t.press('#search','Enter')
+  t.wait_for_selector('#target173')
+  assert t.input_value('#target173')=='100'
+  t.set_input_files('#work input[type=file]',dict(name='sample.png',mimeType='image/png',buffer=transparent.getvalue()))
+  t.click('#work .action')
+  t.wait_for_selector('#download[href]')
+  assert t.evaluate("fetch(document.querySelector('#download').href).then(r=>r.blob()).then(b=>b.size<=102400)")
+  t.goto(url+'tools/json-formatter/')
+  t.fill('#work textarea','{"name":3}')
+  t.click('.review173 summary')
+  t.fill('.review173 textarea','{"properties":{"name":{"type":"string"}}}')
+  t.get_by_text('Check schema',exact=True).click()
+  assert 'expected string' in t.inner_text('output')
+  t.fill('.review173 textarea','{"name":4}')
+  t.get_by_text('Compare JSON',exact=True).click()
+  assert t.locator('.diff9 mark').count()==2
+  t.goto(url+'tools/flow-map/')
+  t.click('#work details summary')
+  t.fill('#work details textarea','<Flow><assignments><name>NewStep</name></assignments></Flow>')
+  t.get_by_text('Compare Flow versions',exact=True).click()
+  assert 'Added assignments NewStep' in t.inner_text('output')
+  t.goto(url+'tools/text-compare/')
+  t.fill('.texts9 textarea','A test and final point')
+  t.fill('#other','A sample and new point')
+  t.check('#word173')
+  assert t.locator('.diff9 mark').count()==4
+  t.get_by_text('Next change',exact=True).click()
+  assert 'Change 1 of 1' in t.inner_text('.review173')
   assert not errors,errors
   b.close()

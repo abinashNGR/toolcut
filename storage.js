@@ -55,7 +55,7 @@ function privateFlag16(){
   try{return sessionStorage.getItem("toolcutPrivate16")==="1"}catch{return false}
 }
 const private16=privateFlag16();
-const activity16=k=>["recent","search15","visits","lastFolder13","recentFolders14","names6","downloads16","arcadeDays"].includes(k) ||
+const activity16=k=>k.startsWith("rounds173-")||["recent","search15","visits","lastFolder13","recentFolders14","names6","downloads16","arcadeDays"].includes(k) ||
   /^(lastBench|benchHistory|layout171)(@.+)?$/.test(k);
 if(window===window.parent && !private16){
   try{
@@ -145,7 +145,7 @@ function validSetting(k, v) {
   if(k==="color17")return v===""||/^#[0-9a-f]{6}$/i.test(v);
   if(k==="order17")return Array.isArray(v)&&v.length<=50&&v.every(s=>typeof s==="string"&&s.length<100);
   if(k==="accent15")return accents16.includes(v);
-  if(k==="tile16")return ["Automatic","Small","Large"].includes(v);
+  if(k==="tile16")return ["Automatic","Small","Medium","Large"].includes(v);
   if(k==="editorWidth16")return Number.isInteger(v)&&v>=32&&v<=68;
   if(k==="railWidth16")return Number.isInteger(v)&&v>=210&&v<=360;
   if(k==="motion14")return ["Full","Subtle","Off"].includes(v);

@@ -230,7 +230,17 @@ export function register(add, games) {
       (s) => {
         const events = new Map(),
           alerts = [], peaks=new Map(),queries=new Map(),timeline=[];
+        const transactions=[];
+        let current;
         for (const l of s.split("\n")) {
+          const event=l.split("|")[1];
+          if(event==="EXECUTION_STARTED"||!current) {
+            if(event)transactions.push(current={queries:0,writes:0,errors:0});
+          }
+          if(event==="SOQL_EXECUTE_BEGIN")current.queries++;
+          if(event==="DML_BEGIN")current.writes++;
+          if(event==="EXCEPTION_THROWN"||event==="FATAL_ERROR")current.errors++;
+          if(event==="EXECUTION_FINISHED")current=null;
           const metric=l.match(/^\s*([^:]+):\s*([\d,]+)\s+out of\s+([\d,]+)/i);
           if(metric){
             const used=Number(metric[2].replaceAll(",","")),limit=Number(metric[3].replaceAll(",",""));
@@ -259,6 +269,7 @@ export function register(add, games) {
             .sort((a, b) => b[1] - a[1])
             .map(([k, v]) => k + " × " + v)
             .join("\n") +
+          (transactions.length?"\n\nTransactions · first 100\n"+transactions.slice(0,100).map((t,i)=>"#"+(i+1)+" · SOQL "+t.queries+" · DML "+t.writes+" · exceptions "+t.errors).join("\n"):"")+
           (peaks.size ? "\n\nHigh usage (peak)\n"+[...peaks].map(([name,p])=>name+" · "+(p*100).toFixed(1)+"%").join("\n") : "")+
           "\n\nLimits and exceptions\n" +
           (alerts.join("\n") || "No matching lines.")+

@@ -120,6 +120,9 @@ const catalog = entries.map(([name, desc, , , , group, unit]) => {
 });
 if (new Set(catalog.map((x) => x.id)).size !== catalog.length)
   throw Error("Duplicate slugs");
+const ids173=new Set(catalog.map(x=>x.id));
+for(const [v,,,,,changed=[]] of releases)
+  for(const id of changed)if(!ids173.has(id))throw Error("Unknown updated tool "+id+" in "+v);
 const esc = (s) =>
   s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll('"', "&quot;");
 const link = (x) => '<a href="' + x.url + '">' + esc(x.name) + "</a>";

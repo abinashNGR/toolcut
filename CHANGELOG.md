@@ -2,6 +2,14 @@
 
 Selected documented releases, newest first. Earlier version labels are normalized to three parts.
 
+## 17.3.0 · Search, workspace and smarter tools — 2027-01-02 · Build 17300
+
+- New · Open Guide & Updates from the bottom right of Home. Compare releases and follow links to updated tools.
+- New · Search for “reduce photo size to 100 KB” to set a JPEG target. Filter search results by category and choose Medium tiles on Dashboard.
+- Improved · Export or import preferences in Workspace → Sessions. Compare JSON, check basic schema rules, navigate word changes and inspect spreadsheet columns.
+- Improved · Compare Flow XML nodes, review transaction counts and create an Apex string from SOQL. Use auto-indent in Code Editor and Apex Studio.
+- Improved · Preview a selected PDF page before extraction, choose QR palettes, explore calculator formulas and view game sessions in How to play. Snake buffers quick turns and adaptive speed changes more gradually.
+
 ## 17.2.0 · Performance & productivity — 2027-01-02 · Build 17200
 
 - New · Open Results & settings in supported tools to save numeric and menu settings, reuse calculator inputs or opt in to copied results for the current tab.

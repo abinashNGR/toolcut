@@ -108,7 +108,7 @@ export function media(mode, fields, preview, button) {
               v = page.getViewport({ scale: 1 });
             batch.push({
               i,
-              c: await raster(page, 150 / Math.max(v.width, v.height)),
+              c: await raster(page, 240 / Math.max(v.width, v.height)),
               angle: 0,
               selected: false,
             });
@@ -180,6 +180,21 @@ export function media(mode, fields, preview, button) {
       });
       return new File([await out.save()],"pages.pdf",{type:"application/pdf"});
     }
+    button("Preview selected page",async()=>{
+      const page=pages.find(p=>p.selected);
+      checkInput(page,"Select a thumbnail first.");
+      const token=++viewRevision;
+      await withPDF(async doc=>{
+        const source=await doc.getPage(page.i+1),v=source.getViewport({scale:1});
+        const canvas=await raster(source,Math.min(1200/v.width,1600/v.height));
+        source.cleanup();
+        if(token===viewRevision&&compare.isConnected){
+          canvas.setAttribute("aria-label","Original page "+(page.i+1));
+          compare.replaceChildren(canvas);
+        }
+      },file);
+      return "Original page "+(page.i+1)+" before edits";
+    });
     button("Extract selected",async()=>{
       const chosen=pages.filter(p=>p.selected);
       checkInput(chosen.length,"Select pages to extract.");

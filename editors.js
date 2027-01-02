@@ -118,6 +118,15 @@ export function mountCode(initial, apex = false) {
   box.value = initial;
   switchFile(0);
   box.spellcheck = false;
+  box.addEventListener("keydown",e=>{
+    if(e.key!=="Enter"||e.isComposing||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
+    const at=box.selectionStart,line=box.value.slice(box.value.lastIndexOf("\n",at-1)+1,at);
+    const indent=line.match(/^[ \t]*/)[0]+(/[{[(]\s*$/.test(line)?"    ":"");
+    if(!indent)return;
+    e.preventDefault();
+    box.setRangeText("\n"+indent,at,box.selectionEnd,"end");
+    box.dispatchEvent(new Event("input",{bubbles:true}));
+  });
   function paint() {
     const text = box.value.slice(0, 50000);
     if(outline.open)lineView();

@@ -73,6 +73,8 @@ const groups = Object.fromEntries(
 const slug = (item) => item[0].toLowerCase().replaceAll(" ", "-");
 const hrefFor = (item) =>
   (categoryFor(item) === "Games" ? "games/" : "tools/") + slug(item) + "/";
+const updates173=new Map();
+for(const [,,,date,,ids=[]] of releases17)for(const id of ids)if(!updates173.has(id))updates173.set(id,date);
 const itemById = new Map(items.map((item) => [slug(item), item]));
 async function boot(register) {
   const entry = itemById.get(document.body.dataset.page);
@@ -238,10 +240,12 @@ function cardMarkup(item) {
             ? "Quest"
             : "Solo"
       : categoryFor(item);
+  const updated=updates173.get(slug(item));
+  const badge=updated && Date.now()>=Date.parse(updated)&&Date.now()-Date.parse(updated)<14*86400000;
   const organize=typeof folderUI!=="undefined";
   return `<article ${organize?'draggable="true"':""} class="card ${game ? "play" : ""}" style="--tone:${tone}">
  ${game ? gameArt(item) : '<div class="icon" style="color:' + tone + '">' + icon(id) + spark10(item) + "</div>"}
- <span class="kind7">${label}</span>
+ <span class="kind7">${label}${badge?" · Updated":""}</span>
  <strong><a href="${hrefFor(item)}">${name}</a></strong><small>${desc}</small>
  <button class="save" data-id="${slug(item)}" aria-label="Favorite ${name}" aria-pressed="${favorites.includes(slug(item))}">${icon("bookmark")}</button>${organize?`<button class="organize13" aria-label="Organize ${name}">•••</button>`:""}</article>`;
 }
@@ -383,6 +387,23 @@ function render() {
     let visible = Math.min(batch, matches.length);
     cards("Search results", matches.slice(0, visible), "search");
     const grid = main.querySelector(".grid");
+    const goal=imageGoal173(q);
+    if(goal)grid.querySelector("strong a").href+="?kb="+goal;
+    const categories=[...new Set(matches.map(categoryFor))];
+    if(categories.length>1){
+      const filter=document.createElement("select");
+      filter.setAttribute("aria-label","Search result category");
+      filter.add(new Option("All categories",""));
+      for(const name of categories)filter.add(new Option(name+" ("+matches.filter(x=>x[5]===name).length+")",name));
+      filter.onchange=()=>{
+        const rows=filter.value?matches.filter(x=>x[5]===filter.value):matches;
+        grid.innerHTML=rows.map(cardMarkup).join("");
+        grid.querySelectorAll("strong a,small").forEach(el=>highlight15(el,q));
+        main.querySelector(".more-results")?.remove();
+        count.textContent=rows.length+" matches";
+      };
+      main.querySelector(".heading").append(filter);
+    }
     grid?.querySelectorAll("strong a,small").forEach(el=>highlight15(el,q));
     const count = document.createElement("span");
     count.className = "match-count";
@@ -418,7 +439,7 @@ function render() {
       strip.setAttribute("aria-label", "Suggested matches");
       for (const x of matches.slice(0, 4)) {
         const a = document.createElement("a");
-        a.href = hrefFor(x);
+        a.href = hrefFor(x)+(goal?"?kb="+goal:"");
         a.innerHTML=icon(paths[x[2]]?x[2]:"grid");
         a.append(x[0]);
         strip.append(a);
@@ -451,6 +472,12 @@ function render() {
     if (page === "connect-four")
       $(".panel p").textContent = "Play locally or face the computer. Your unfinished round resumes on this device.";
     item[4]();
+    if(updates173.has(page)&&!embedded){
+      const stamp=document.createElement("small");
+      stamp.className="stamp173";
+      stamp.textContent="Updated "+updates173.get(page);
+      $(".panel .heading")?.append(stamp);
+    }
     if(page==="pdf-text-extractor")$("#work").addEventListener("change",()=>$("#work .send15")?.remove());
     enhanceWorkspace(item);
     if (games.includes(item)) mountConsole(item);
@@ -482,6 +509,14 @@ function render() {
       hint.textContent =
         "Processed in this browser · Your original file stays unchanged";
       el.after(hint);
+    }
+    const follow={"json-formatter":"json-to-apex","image-compressor":"image-to-pdf","apex-review":"apex-studio","soql-builder":"soql-to-apex","flow-map":"text-compare","compare-excel":"csv-to-json","pdf-compressor":"merge-pdf"};
+    if(!embedded && itemById.has(follow[page])){
+      const next=itemById.get(follow[page]),link=document.createElement("a");
+      link.className="next173";
+      link.href=hrefFor(next);
+      link.textContent="Suggested next · "+next[0]+" →";
+      $(".panel").append(link);
     }
     const related = items.filter(
       (x) => x !== item && categoryFor(x) === categoryFor(item),

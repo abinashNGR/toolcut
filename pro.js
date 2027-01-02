@@ -24,6 +24,16 @@ export function register(add) {
         }),
       });
       $("textarea").value = sample;
+      if(name==="SOQL to Apex"){
+        const literal=document.createElement("button");
+        literal.textContent="Create Apex string";
+        literal.onclick=guarded(()=>{
+          const query=input().trim();
+          checkInput(/^select\s/i.test(query),"Enter a SELECT query.");
+          return "String query = '"+query.replace(/\\/g,"\\\\").replace(/'/g,"\\'").replace(/\r?\n/g,"\\n").replace(/\r/g,"\\r").replace(/\t/g,"\\t")+"';";
+        });
+        $("#work .row").append(literal);
+      }
       if(name==="Governor Limit Chart") $("#work").insertAdjacentHTML("beforeend",'<div id="limits9"></div>');
     });
   const api = (s) => {

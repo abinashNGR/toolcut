@@ -320,7 +320,7 @@ export function register(add, games) {
       ],
       fruit = [15, 10],
       dir = dirs.Right,
-      next = dir;
+      turns = [];
     let paddle = 155,
       x = 200,
       y = 340,
@@ -387,7 +387,10 @@ export function register(add, games) {
       if (!keys.includes(key)) return;
       const v = dirs[key];
       if (!snake) move = v[0];
-      else if (v[0] !== -dir[0] || v[1] !== -dir[1]) next = v;
+      else {
+        const facing=turns.at(-1)||dir;
+        if(turns.length<2 && v[0]*facing[0]+v[1]*facing[1]===0)turns.push(v);
+      }
     }
     function keydown(e) {
       if(e.target.matches?.("select,input,textarea"))return;
@@ -415,6 +418,8 @@ export function register(add, games) {
     window.addEventListener("keydown", keydown);
     window.addEventListener("keyup", release);
     function blur() {
+      startTouch=null;
+      turns.length=0;
       release();
     }
     window.addEventListener("blur", blur);
@@ -460,7 +465,7 @@ export function register(add, games) {
     function tick() {
       if (snake) {
         previous = body.slice();
-        dir = next;
+        dir = turns.shift()||dir;
         const wrap=$("#arena12").selectedIndex===1,
           a = wrap?(body[0][0]+dir[0]+20)%20:body[0][0]+dir[0],
           b = wrap?(body[0][1]+dir[1]+20)%20:body[0][1]+dir[1],
@@ -645,15 +650,16 @@ export function register(add, games) {
       if (!done && $("output").textContent !== status) show(status);
     }
     const pace=$("#pace");
-    let lastDraw = -Infinity;
+    let lastDraw = -Infinity,adaptive=1.25;
     function loop(now) {
       const ms =
         (snake ? (boost ? 190 : 135) : 1000 / 60) *
-        [1.35, 1, 0.75, Math.max(0.78, 1.25 - score / (snake ? 30 : 95))][pace.selectedIndex];
+        [1.35, 1, 0.75, adaptive][pace.selectedIndex];
       if (now - last > 300) last = now - ms;
       while (running && now - last >= ms) {
         if (boost) boost--;
         tick();
+        adaptive=Math.max(0.78,1.25-score/(snake?30:95),adaptive-(snake ? .025:.004));
         last += ms;
       }
       if (!running || !light || now - lastDraw >= 32) {

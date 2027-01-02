@@ -529,6 +529,30 @@ export function workbench() {
     }catch{report.textContent="Choose a valid ToolCut collection file with up to 100 collections."}
   };
   $("#collect").after(share,button("Import collections",()=>importPicker.click()),importPicker,report);
+  const prefs=["tile16","railWidth16","editorWidth16","type171","contrast171","motion14","accent15","battery17"];
+  const prefFile=document.createElement("input");
+  prefFile.type="file";prefFile.accept=".json";prefFile.hidden=true;
+  prefFile.setAttribute("aria-label","Import workspace preferences file");
+  const exportPrefs=button("Export preferences",()=>{
+    const settings=Object.fromEntries(prefs.map(k=>[k,read(k,null)]).filter(([k,v])=>validSetting(k,v)));
+    downloadBlob(new Blob([JSON.stringify({version:1,settings})],{type:"application/json"}),"toolcut-preferences.json");
+  });
+  prefFile.onchange=async()=>{
+    const file=prefFile.files[0];prefFile.value="";
+    if(!file)return;
+    try{
+      if(file.size>10000)throw Error();
+      const data=JSON.parse(await file.text());
+      if(data.version!==1||!data.settings||Array.isArray(data.settings)||typeof data.settings!=="object")throw Error();
+      const values=Object.entries(data.settings);
+      if(!values.every(([k,v])=>prefs.includes(k)&&validSetting(k,v)))throw Error();
+      if(!shelf.isConnected)return;
+      for(const [k,v] of values)save(k,v);
+      display14();
+      report.textContent=values.length+" preferences imported. Reopen Workspace for pane changes.";
+    }catch{report.textContent="Invalid workspace preferences."}
+  };
+  report.before(exportPrefs,button("Import preferences",()=>prefFile.click()),prefFile);
   let removedSet=null;
   function listSets() {
     const list = options.querySelector("section");

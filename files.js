@@ -1,7 +1,8 @@
 export function register(add,games){
 function registerFiles() {
-  add("Utilities", "QR Generator", "Turn text or a link into a PNG", () =>
+  add("Utilities", "QR Generator", "Turn text or a link into a PNG", () => {
     fileTask(area +
+      choice("QR palette","palette173",["Custom","Classic","Ocean","Berry"]) +
       field("Foreground", "ink9", "#000000", "color") +
       field("Background", "paper9", "#ffffff", "color") +
       choice("Export format","qrFormat172",["PNG","SVG"]) +
@@ -55,8 +56,13 @@ function registerFiles() {
         im.close();
       }
       return [await canvasBlob(c), "qr.png", c];
-    }),
-  );
+    });
+    $("#palette173").onchange=()=>{
+      const pair=[null,["#000000","#ffffff"],["#103455","#e6faff"],["#641438","#fff5fa"]][$("#palette173").selectedIndex];
+      if(pair)[$("#ink9").value,$("#paper9").value]=pair;
+    };
+    for(const id of ["#ink9","#paper9"])$(id).oninput=()=>$("#palette173").selectedIndex=0;
+  });
   const imageInput =
     '<input type="file" aria-label="Image" accept="image/jpeg,image/png,image/webp">';
   for (const [name, desc, params] of [

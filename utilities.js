@@ -5,10 +5,19 @@ function registerUtilities() {
       style: "currency",
       currency: "INR",
     }).format(n);
+  function formulaHelp173(name){
+    const note={
+      "EMI Calculator":"Monthly payment = P × i ÷ (1 − (1 + i)⁻ⁿ). P is principal, i is the annual percentage divided by 1,200 and n is months. With zero interest, divide principal by months.",
+      "SIP Calculator":"Each deposit grows at the annual percentage divided by 1,200 per month. The first earns for the full term and the last earns for one month.",
+      "GST Calculator":"Tax = base amount × GST percentage ÷ 100. Add tax to the base amount.",
+      "Discount Calculator":"Savings = price × discount percentage ÷ 100. Subtract savings from the original price."
+    }[name];
+    return note?"<details><summary>How it works</summary>"+note+"</details>":"";
+  }
   function calc(name, desc, fields, formula) {
     add("Calculators", name, desc, () =>
       setup(
-        fields.map(([k, v], i) => field(k, "n" + i, v, "number")).join(""),
+        fields.map(([k, v], i) => field(k, "n" + i, v, "number")).join("")+formulaHelp173(name),
         {
           Calculate: guarded(() => {
             const nums = fields.map((_, i) => $("#n" + i).valueAsNumber);
@@ -481,10 +490,28 @@ function registerUtilities() {
           const preview = $(".diff9");
           preview.replaceChildren();
           paintChanges172(preview,a,b);
+          if($("#word173").checked)wordChanges173(preview,a,b);
+          position=-1;
+          status.textContent=preview.querySelectorAll(".different").length/2+" changed lines in preview";
           show((Math.max(a.length,b.length)>500 ? "Preview limited to 500 lines.\n" : "")+(out.join("\n") || "Identical"));
         },
       },
     );
+    let position=-1;
+    const nav=document.createElement("div");
+    nav.className="review173";
+    nav.innerHTML='<label><input type="checkbox" id="word173"> Highlight words</label><button>Previous change</button><button>Next change</button><span role="status"></span>';
+    $(".diff9").before(nav);
+    const status=nav.lastChild;
+    $("#word173").onchange=()=>$("#work .action").click();
+    nav.querySelectorAll("button").forEach((button,i)=>button.onclick=()=>{
+      const rows=[...$(".diff9").querySelectorAll(".different")].filter((_,i)=>i%2===0);
+      if(!rows.length)return;
+      position=(position<0?(i?0:rows.length-1):(position+(i?1:-1)+rows.length)%rows.length);
+      for(const row of rows)row.classList.toggle("current173",row===rows[position]);
+      rows[position].scrollIntoView({block:"center"});
+      status.textContent="Change "+(position+1)+" of "+rows.length;
+    });
     const boxes = [...$(".texts9").querySelectorAll("textarea")];
     boxes.forEach((el,i)=>{
       el.wrap="off";
@@ -492,7 +519,7 @@ function registerUtilities() {
         boxes[1-i].scrollTop=el.scrollTop;
         boxes[1-i].scrollLeft=el.scrollLeft;
       };
-      el.oninput=()=>{ $(".diff9").replaceChildren(); show(""); };
+      el.oninput=()=>{ status.textContent="";$(".diff9").replaceChildren(); show(""); };
     });
   },
   );
@@ -509,7 +536,7 @@ function registerUtilities() {
     () =>
       setup(field("Record ID", "sf"), {
         Convert: guarded(() => {
-          const id = val("sf");
+          const id = val("sf").trim();
           if (!/^[a-zA-Z0-9]{15}([A-Z0-5]{3})?$/.test(id))
             throw Error("Enter a 15 or 18 character Salesforce ID.");
           let suffix = "";
@@ -523,7 +550,7 @@ function registerUtilities() {
             ? id + suffix
             : id.endsWith(suffix)
               ? id.slice(0, 15)
-              : "Check ID casing or suffix.";
+              : "Check ID casing or suffix. Expected suffix for this casing · "+suffix;
         }),
       }),
   );
@@ -531,6 +558,7 @@ function registerUtilities() {
     setup(
       field("Object", "object", "Opportunity") +
         field("Fields", "fields", "Id, Name") +
+        '<details><summary>Relationship fields</summary><p>For a parent record, add Account.Name or Owner.Name. For a custom lookup use the relationship API name, such as Broker__r.Name. Check the relationship in your org.</p><a href="tools/visual-soql-builder/">Build a child subquery →</a></details>'+
         field("WHERE (optional)", "where") +
         field("Limit", "limit", 100, "number"),
       {
@@ -540,7 +568,7 @@ function registerUtilities() {
             .map((x) => x.trim());
           if (
             !/^[a-zA-Z]\w*$/.test(val("object")) ||
-            !names.every((n) => /^[a-zA-Z][\w.]*$/.test(n)) ||
+            !names.every((n) => /^[a-zA-Z]\w*(?:\.[a-zA-Z]\w*)*$/.test(n)) ||
             !/^\d+$/.test(val("limit"))
           )
             throw Error("Check API names and limit.");
@@ -620,4 +648,29 @@ function wheel() {
 }
 
 registerUtilities();
+}
+
+// Bound per-line alignment work. Large lines retain the character preview.
+function wordChanges173(preview,a,b){
+  let budget=350000;
+  for(let i=0;i<Math.min(500,a.length,b.length);i++){
+    if(a[i]===b[i]||a[i].length+b[i].length>3000)continue;
+    const words=s=>s.match(/\s+|[\p{L}\p{N}_]+|./gu)||[];
+    const x=words(a[i]),y=words(b[i]),m=x.length,n=y.length;
+    if(m+n>400||m*n>budget)continue;
+    budget-=m*n;
+    const d=Array.from({length:m+1},()=>new Uint16Array(n+1));
+    for(let j=m-1;j>=0;j--)for(let k=n-1;k>=0;k--)
+      d[j][k]=x[j]===y[k]?1+d[j+1][k+1]:Math.max(d[j+1][k],d[j][k+1]);
+    const pair=[preview.children[2*i],preview.children[2*i+1]];
+    for(const cell of pair)cell.replaceChildren((i+1)+"  ");
+    let j=0,k=0;
+    while(j<m||k<n){
+      if(j<m&&k<n&&x[j]===y[k]){pair[0].append(x[j++]);pair[1].append(y[k++]);continue}
+      const side=k===n||(j<m&&d[j+1][k]>=d[j][k+1])?0:1;
+      const mark=document.createElement("mark");
+      mark.textContent=side?y[k++]:x[j++];
+      pair[side].append(mark);
+    }
+  }
 }
