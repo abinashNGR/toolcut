@@ -394,7 +394,8 @@ export function register(add, games) {
     }
     function keydown(e) {
       if(e.target.matches?.("select,input,textarea"))return;
-      const key = e.key.slice(5);
+      const mapped=directions18(e.key.toLowerCase()).slice(5);
+      const key=mapped.charAt(0).toUpperCase()+mapped.slice(1);
       if (keys.includes(key)) {
         e.preventDefault();
         steer(key);

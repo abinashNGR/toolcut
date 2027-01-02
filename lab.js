@@ -107,6 +107,15 @@ export function lab(key) {
       field("Bearer token (optional)", "token6", "", "password");
     const headers = field6("Headers (JSON)", "headers6", "{}"),
       body = field6("Request body", "body6");
+    const env=field6("Session variables (JSON, non-sensitive values only)","env18","{}");
+    const resolve=text=>text.replace(/\{\{(\w+)\}\}/g,(_,k)=>{
+      const data=JSON.parse(env.value);
+      checkInput(data&&Object.hasOwn(data,k)&&["string","number"].includes(typeof data[k]),"Missing variable "+k);
+      return String(data[k]);
+    });
+    const responses=document.createElement("details");
+    responses.innerHTML="<summary>Session responses · last five</summary><p>Use {{name}} in the URL or body. Responses are cleared on exit.</p>";
+    fields.append(responses);
     const requests = [];
     const list = document.createElement("select");
     list.setAttribute("aria-label","Requests in this session");
@@ -124,8 +133,8 @@ export function lab(key) {
       list.selectedIndex=0;
     };
     button("Send request", async () => {
-      const url = new URL(val("url6"));
-      checkInput(url.protocol === "https:", "Use HTTPS.");
+      const url = new URL(resolve(val("url6")));
+      checkInput(url.protocol === "https:"&&!url.username&&!url.password, "Use HTTPS without embedded credentials.");
       const h = new Headers(JSON.parse(headers.value));
       if (val("token6")) h.set("Authorization", "Bearer " + val("token6"));
       const method = val("method6");
@@ -134,7 +143,7 @@ export function lab(key) {
       const r = await fetch(url, {
         method,
         headers: h,
-        body: method === "GET" ? undefined : body.value,
+        body: method === "GET" ? undefined : resolve(body.value),
         credentials: "omit",
         redirect: "error",
         referrerPolicy: "no-referrer",
@@ -155,6 +164,11 @@ export function lab(key) {
       try {
         text = JSON.stringify(JSON.parse(text), null, 2);
       } catch {}
+      const saved=document.createElement("button");
+      saved.textContent=method+" "+url.host+" · "+r.status;
+      saved.onclick=()=>show(text.slice(0,300000));
+      responses.append(saved);
+      if(responses.children.length>7)responses.children[2].remove();
       return (
         r.status +
         " " +

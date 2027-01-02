@@ -39,6 +39,15 @@ export function mount(root){
       }else line.textContent=note;
       row.append(line);
     }
+    const changed=releases17[i][5]||[];
+    if(changed.length){
+      const list=el("div","");list.className="changed18";
+      for(const id of changed){
+        const item=itemById.get(id);
+        if(item){const a=el("a",item[0]);a.href=hrefFor(item);list.append(a)}
+      }
+      row.append(list);
+    }
     (i?past:current).append(row);
   }
   const compare=el("section",""),from=el("select",""),to=el("select",""),result=el("div","");
@@ -65,6 +74,15 @@ export function mount(root){
   };
   compare.append(el("h2","Changes between versions"),from,to,run,result);
   root.append(compare);
+  const info=el("section","");
+  info.className="releaseInfo18";
+  const report=el("a","View release checks on GitHub →");
+  report.href="https://github.com/abinashNGR/toolcut/actions";
+  const tour=el("a","Take the interactive tour →");tour.href="#tour";
+  info.append(el("h2","Release quality"),el("p","Checks cover all catalog routes, browser interactions, media, documents, offline access and a mobile homepage audit."),report,
+    el("h2","Known limits"),el("p","Desktop snapshots restore positions, not file contents. OCR uses English recognition and requires additional libraries. Currency conversions use your rate. Private data disappears when this page reloads."),
+    el("h2","Roadmap"),el("p","Next priorities include faster startup, broader translations and more workflow steps."),tour);
+  root.append(info);
   const toolsSection=group("Tool walkthroughs");
   for(const [id,how,tip] of walkthroughs){
     const item=itemById.get(id);
@@ -76,7 +94,7 @@ export function mount(root){
   }
   root.querySelector("input").oninput=e=>{
     const q=e.target.value.toLowerCase().trim();
-    compare.hidden=!!q;
+    info.hidden=compare.hidden=!!q;
     let count=0;
     for(const section of sections){
       const start=count;

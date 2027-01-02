@@ -2,6 +2,15 @@
 
 Selected documented releases, newest first. Earlier version labels are normalized to three parts.
 
+## 18.0.0 · Your browser desktop — 2027-01-02 · Build 180000
+
+- New · Use Desktop to open tools in floating windows. Snap, resize, tile and save layouts across named desktops. Choose a pair from the Studio library.
+- New · Open Personalize for display presets, shortcuts, icons, protected backups and local recovery. Use Quick tour for command examples and file tips.
+- New · Drop files on Home. In Files, compare duplicates, group, rename, extract ZIP archives and restore removed items during your visit.
+- Improved · Workflow Builder imports and exports recipes, records steps, applies watermarks and can export separate images. Image Compressor now supports batch targets.
+- Improved · Explore JSON paths and edit values, merge text lines, compare calculations, export spreadsheet changes, search scanned PDFs and recover editor drafts.
+- Improved · Open Game challenges for daily and weekly picks. Personal session statistics stay on this device.
+
 ## 17.3.0 · Search, workspace and smarter tools — 2027-01-02 · Build 17300
 
 - New · Open Guide & Updates from the bottom right of Home. Compare releases and follow links to updated tools.

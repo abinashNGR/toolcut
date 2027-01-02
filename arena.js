@@ -7,6 +7,10 @@ function playSurface(instructions, actions) {
   );
   return $(".arena").getContext("2d");
 }
+const keysGame18=read("gameKeys18","Arrows");
+function directions18(key){
+  return keysGame18==="IJKL"?({i:"arrowup",j:"arrowleft",k:"arrowdown",l:"arrowright"}[key]||key):key;
+}
 function engine(draw, step, control) {
   let raf,
     last = 0,
@@ -38,7 +42,7 @@ function engine(draw, step, control) {
   }
   function key(e) {
     if (e.type==="keydown" && e.target.matches?.("input,select,textarea,[contenteditable=true]")) return;
-    const k = e.key.toLowerCase();
+    const k = directions18(e.key.toLowerCase());
     if (
       ![
         "arrowup",
@@ -221,6 +225,18 @@ function mountConsole(item) {
   if(instructions[slug(item)])tips.prepend(instructions[slug(item)]+" ");
   help.append(summary,tips);
   if(["games","arcade","play"].includes(item[6])){
+    const controls=document.createElement("label");
+    controls.innerHTML='Directional controls <select><option>Arrows</option><option>IJKL</option></select>';
+    const map=controls.querySelector("select");map.value=keysGame18;
+    map.onchange=()=>{save("gameKeys18",map.value);toast("Applied next visit in supported games")};
+    const size=document.createElement("label");
+    size.innerHTML='<input type="checkbox"> Larger touch controls';
+    const input=size.querySelector("input");input.checked=read("largePad18",false);
+    const apply=()=>work.classList.toggle("largePad18",input.checked);
+    input.onchange=()=>{save("largePad18",input.checked);apply()};apply();
+    help.append(controls,size);
+  }
+  if(["games","arcade","play"].includes(item[6])){
     const label=document.createElement("label"),box=document.createElement("input");
     box.type="checkbox";box.checked=read("battery17",false);
     box.onchange=()=>save("battery17",box.checked);
@@ -290,6 +306,8 @@ function mountConsole(item) {
     if (played || !read("historyEnabled", true)) return;
     played = true;
     save(key173,read(key173,0)+1);
+    const today=Math.floor(Date.now()/86400000),id=slug(item);
+    save("challenges18",[[today,id],...read("challenges18",[]).filter(([d,k])=>today-d<8&&(d!==today||id!==k))].slice(0,256));
     gameStats();
     const day = Math.floor(Date.now() / 86400000),
       [prev, n] = read("arcadeDays", [-1, 0]);

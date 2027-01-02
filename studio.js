@@ -55,9 +55,11 @@ export function register(add) {
   tool(
     "Scanned PDF OCR",
     "Extract English text from up to ten scanned pages.",
-    pdf,
+    pdf+choice("OCR output","ocr18",["Text","Searchable PDF"]),
     async ([file], { signal, progress }) =>
       withPDF(async (doc) => {
+        const searchable=val("ocr18")==="Searchable PDF";
+        const out=searchable?await (await library("PDFLib","pdf-lib.min")).PDFDocument.create():null;
         checkInput(doc.numPages <= 10, "Split into batches of ten pages.");
         await loadScript(cdn + "tesseract.js@5.1.1/dist/tesseract.min.js");
         signal.throwIfAborted();
@@ -74,13 +76,24 @@ export function register(add) {
               canvas = await raster(page, 2);
             try {
               signal.throwIfAborted();
-              rows.push((await worker.recognize(canvas)).data.text);
+              const result=(await worker.recognize(canvas)).data;
+              rows.push(result.text);
+              if(out){
+                const dest=out.addPage([canvas.width/2,canvas.height/2]);
+                for(const {text,bbox} of result.words||[]){
+                  const clean=text.replace(/[^\x20-\x7e]/g,"");
+                  if(clean)dest.drawText(clean,{x:bbox.x0/2,y:(canvas.height-bbox.y1)/2,size:Math.max(2,(bbox.y1-bbox.y0)*.48),opacity:0});
+                }
+                const jpg=await new Promise(r=>canvas.toBlob(r,"image/jpeg",.88));
+                dest.drawImage(await out.embedJpg(await jpg.arrayBuffer()),{x:0,y:0,width:canvas.width/2,height:canvas.height/2});
+              }
             } finally {
               canvas.width = canvas.height = 0;
               page.cleanup();
             }
             progress(n, doc.numPages, "pages");
           }
+          if(out)return [new Blob([await out.save()],{type:"application/pdf"}),"searchable.pdf"];
           return [new Blob([rows.join("\n\n")]), "scanned.txt"];
         } finally {
           await worker.terminate();
@@ -190,6 +203,20 @@ export function register(add) {
                   : office(f, ext === "docx"),
               ),
             );
+            if(ext==="xlsx"){
+              const host=$("#excel18");
+              if(host){
+                host.replaceChildren();
+                const changes=[...new Set([...Object.keys(a),...Object.keys(b)])].filter(k=>a[k]!==b[k]).map(k=>[k,display(a[k],ext),display(b[k],ext)]);
+                const btn=document.createElement("button");btn.textContent="Download differences";
+                btn.onclick=()=>downloadBlob(new Blob([JSON.stringify(changes.map(([cell,before,after])=>({cell,before,after})),null,2)],{type:"application/json"}),"differences.json");
+                host.append(btn);
+                for(const [cell,before,after] of changes.slice(0,100)){
+                  const line=document.createElement("p"),old=document.createElement("del"),next=document.createElement("mark");
+                  old.textContent=before;next.textContent=after;line.append(cell+" ",old," → ",next);host.append(line);
+                }
+              }
+            }
             return (
               [...new Set([...Object.keys(a), ...Object.keys(b)])]
                 .filter((k) => a[k] !== b[k])
@@ -206,6 +233,10 @@ export function register(add) {
           }),
         });
         if (ext !== "xlsx") return;
+        const report=document.createElement("div");
+        report.id="excel18";
+        $("#work").append(report);
+        $("#work input[type=file]").addEventListener("change",()=>report.replaceChildren());
         const view = document.createElement("details");
         view.innerHTML = '<summary>Explore a workbook</summary><p>Select one file above. Sheets use internal XML names. Formula results are cached, not recalculated.</p><button>List sheets</button><label>Worksheet<select aria-label="Worksheet"></select></label>'+field("Find cells","find9")+choice("Order","by9",["File order","Value ascending","Value descending"])+'<pre></pre>';
         $("#work").append(view);

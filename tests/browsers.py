@@ -878,7 +878,7 @@ with sync_playwright() as p:
   t.goto(url)
   t.click('.release173 a:first-child')
   t.click('.compare173 button')
-  assert '17.3.0' in t.inner_text('.compare173 div')
+  assert t.evaluate('releases17[0][0]') in t.inner_text('.compare173 div')
   t.goto(url+'#home')
   t.fill('#search','reduce photo size to 100 KB')
   t.press('#search','Enter')
@@ -911,4 +911,64 @@ with sync_playwright() as p:
   t.get_by_text('Next change',exact=True).click()
   assert 'Change 1 of 1' in t.inner_text('.review173')
   assert not errors,errors
+  t=b.new_page(viewport={'width':1370,'height':900},reduced_motion='reduce',service_workers='block')
+  t.set_default_timeout(12000)
+  t.on('pageerror',lambda e:errors.append(str(e.stack or e)))
+  t.goto(url)
+  t.keyboard.press('Control+k')
+  t.fill('.picker8 input','10 km to m')
+  assert '10000 m' in t.inner_text('.picker8 section')
+  t.keyboard.press('Escape')
+  t.click('.hub18 a[href="#desktop"]')
+  t.wait_for_selector('.window18 iframe')
+  assert t.locator('.window18').count()==2
+  t.get_by_role('button',name='Save snapshot',exact=True).click()
+  t.get_by_label('Minimize JSON Formatter').click()
+  assert t.locator('.window18:visible').count()==1
+  t.locator('.task18 button').first.click()
+  t.get_by_label('Close Code Editor').click()
+  t.get_by_text('Reopen closed',exact=True).click()
+  t.get_by_text('Tile windows',exact=True).click()
+  assert t.locator('.window18:visible').count()==2
+  t.reload()
+  t.wait_for_selector('.window18')
+  assert t.locator('.window18').count()==2
+  for screen in ['studios','personalize','tour','challenges','desktop']:
+   t.goto(url+'#'+screen)
+   t.wait_for_selector('.'+screen+'18 h1')
+   for width in [360,768,1280]:
+    t.set_viewport_size({'width':width,'height':840})
+    assert t.evaluate("document.documentElement.scrollWidth<=innerWidth"),(screen,width)
+  t.goto(url+'#personalize')
+  t.get_by_label('Pattern',exact=True).select_option('Dots')
+  assert t.evaluate("document.body.dataset.pattern==='Dots'")
+  t.goto(url+'#files')
+  t.set_input_files('[aria-label="Add files"]',[dict(name=n,mimeType='text/plain',buffer=b'same') for n in ['a.txt','b.txt']])
+  t.click('.extra18 summary')
+  t.get_by_text('Find duplicates',exact=True).click()
+  t.wait_for_function("document.querySelector('.extra18 pre').textContent.includes('a.txt = b.txt')")
+  t.get_by_text('Move to bin',exact=True).click()
+  assert t.locator('.entries17 label').count()==0
+  t.get_by_text('Restore last batch',exact=True).click()
+  assert t.locator('.entries17 label').count()==2
+  t.goto(url+'tools/json-formatter/')
+  t.fill('#work textarea','{"price":2}')
+  t.click('.extra18 summary')
+  t.fill('.extra18 input','$.price')
+  t.get_by_text('Look up',exact=True).click()
+  t.fill('.extra18 textarea','3')
+  t.get_by_text('Apply edit',exact=True).click()
+  assert json.loads(t.locator('#work textarea').first.input_value())=={'price':3}
+  t.goto(url+'tools/text-compare/')
+  t.fill('.texts9 textarea','left')
+  t.fill('#other','right')
+  t.click('.extra18 summary')
+  t.get_by_text('Use right line',exact=True).click()
+  assert t.locator('.texts9 textarea').first.input_value()=='right'
+  t.goto(url+'tools/workflow-builder/')
+  t.get_by_text('Record steps',exact=True).click()
+  t.get_by_text('Finish recording',exact=True).click()
+  t.get_by_text('Replay steps',exact=True).click()
+  t.wait_for_selector('#result a')
+  assert not errors, errors
   b.close()

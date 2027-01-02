@@ -5,6 +5,12 @@ export function workbench() {
   shelf.className = "bench";
   shelf.innerHTML =
     '<div class="benchHead"><div><small>TOOLCUT / WORKSPACE</small><h1>My workspace</h1></div><button id="openTool">＋ Add tool</button><button id="splitView">Split view</button><button id="focusView">Focus</button><button id="brOptions">Sessions</button></div><div class="benchTabs" aria-label="Open tools"></div><div id="benchTools"><button id="send">Send result →</button><select id="destinationTab" aria-label="Destination tool"></select><label><input type="checkbox" id="persist"> Save text drafts on this device</label></div><div class="panes"></div><dialog class="palette"><div><h2>Open a tool</h2><button aria-label="Close tool picker">×</button></div><input type="search" aria-label="Find tool" placeholder="Search 300 tools"><section></section></dialog><dialog class="sessions"><div><h2>Sessions & collections</h2><button aria-label="Close sessions">×</button></div><p>Save sets of tools. Files and results stay in the current tabs. Drafts include plain text areas only, up to 50,000 characters each. Avoid saving sensitive information.</p><input placeholder="Collection name" aria-label="Collection name"><button id="collect">Save collection</button><section></section><button id="clearBench">Clear session history and drafts</button></dialog>';
+  const command=document.createElement("button");
+  command.textContent="Commands";command.title="Ctrl + Shift + K";command.onclick=launch8;
+  shelf.querySelector(".benchHead").append(command);
+  const desktop=document.createElement("a");
+  desktop.href="#desktop";desktop.textContent="Floating desktop ↗";
+  shelf.querySelector(".benchHead").append(desktop);
   main.append(shelf);
   import("./desktop.js").then(m=>m.navigator16(shelf,open)).catch(()=>toast("Folder panel unavailable. Use Add tool."));
   scratch12(shelf);
@@ -382,7 +388,9 @@ export function workbench() {
     ) {
       e.preventDefault();
       e.stopImmediatePropagation();
-      if (!options.open && !picker.open) launch();
+      if (!options.open && !picker.open){
+        if(e.shiftKey)launch8();else launch();
+      }
     }
   }
   document.addEventListener("keydown", hotkey, true);
@@ -618,6 +626,7 @@ export function workbench() {
   window.addEventListener("pagehide", flush);
   cleanup = () => {
     closed = true;
+    document.removeEventListener("commands18",populateCommands);
     flush();
     observer.disconnect();
     document.body.classList.remove("focused");
@@ -625,6 +634,14 @@ export function workbench() {
     window.removeEventListener("pagehide", flush);
     tabs.forEach((t) => clearTimeout(t.timeout));
   };
+  function populateCommands(e){
+    for(const t of tabs)e.detail.push(["Switch to "+t.title,()=>activate(t),"Open tab"]);
+    for(const t of closedTabs)e.detail.push(["Reopen "+t.title,()=>{
+      if(tabs.length>=8)return toast("Close a tab first");
+      closedTabs.splice(closedTabs.indexOf(t),1);open(t.id,t.copy,t);
+    },"Closed tab"]);
+  }
+  document.addEventListener("commands18",populateCommands);
   const previous = read("historyEnabled", true) ? clean(read(lastKey, [])) : [];
   const requested = new URLSearchParams(location.search).get("tool");
   const initial = previous.length

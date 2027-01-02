@@ -21,11 +21,11 @@ export function register(add) {
         Developer: [
           ...defaults.Developer,
           "Minify JSON",
-          "Trim text",
+          "Validate JSON","Trim text",
           "Remove empty lines",
         ],
-        Images: [...defaults.Images, "Grayscale"],
-        Documents: [...defaults.Documents, "Reverse pages"],
+        Images: [...defaults.Images, "Grayscale","Watermark","Resize if wider"],
+        Documents: [...defaults.Documents, "Reverse pages","Watermark PDF"],
       };
       let steps = [],
         templates = read("workflows", []),
@@ -41,6 +41,8 @@ export function register(add) {
           numeric("Max width", "limitWidth", 1200) +
           numeric("JPEG quality %", "jpegQuality", 82) +
           '</section><p id="warning"></p><div id="steps"></div><div class="editorBar"><select id="step" aria-label="Step to add"></select><button id="appendStep">Add step</button></div>' +
+          field("Watermark text · not saved", "mark18", "Draft") +
+          '<label id="zip18"><input type="checkbox"> Export images separately in a ZIP instead of a PDF</label>'+
           field("Save as", "recipe", "My workflow") +
           '<div class="editorBar"><button id="storeRecipe">Save workflow</button><select aria-label="Saved workflows" id="savedRecipes"></select><button id="recall">Load</button><button id="deleteRecipe">Delete</button></div><div id="result"></div></div>',
         {
@@ -85,6 +87,9 @@ export function register(add) {
         }
         const k = kind.value;
         steps = [...(t?.steps || defaults[k])];
+        $("#zip18").hidden=k!=="Images";
+        $("#zip18 input").checked=t?.zip===true;
+        $("#mark18").parentElement.hidden=k==="Developer";
         $("#sourceText").hidden = k !== "Developer";
         $("#sourceFiles").hidden = k === "Developer";
         $("#imageSettings").hidden = k !== "Images";
@@ -163,12 +168,42 @@ export function register(add) {
             steps: [...steps],
             kind: kind.value,
             width: val("limitWidth"),
-            quality: val("jpegQuality"),
+            quality: val("jpegQuality"),zip:$("#zip18 input").checked,
           },
           ...templates.filter((t) => t.name !== name),
         ];
         if (save("workflows", templates)) toast("Workflow saved");
         names();
+      };
+      const share=document.createElement("div");share.className="editorBar";
+      share.innerHTML='<button>Export workflows</button><button>Import workflows</button><button>Record steps</button><button>Replay steps</button>';
+      $("#savedRecipes").parentElement.after(share);
+      const [send,receive,record,replay]=share.children;
+      const uploadRecipe=document.createElement("input");uploadRecipe.type="file";uploadRecipe.accept=".json";
+      send.onclick=()=>downloadBlob(new Blob([JSON.stringify(templates)],{type:"application/json"}),"workflows.json");
+      receive.onclick=()=>uploadRecipe.click();
+      uploadRecipe.onchange=async()=>{
+        try{
+          const file=uploadRecipe.files[0];if(!file||file.size>200000)throw Error();
+          const rows=JSON.parse(await file.text());
+          if(!validSetting("workflows",rows)||rows.length>100||!rows.every(t=>t.steps.length&&t.steps.every(s=>available[t.kind].includes(s))))throw Error();
+          if(!list.isConnected||busy)return;
+          templates.push(...rows.filter(row=>!templates.some(t=>t.name===row.name)));
+          save("workflows",templates);names();toast("Imported new workflow names");
+        }catch{toast("Choose a valid workflow export")}
+        uploadRecipe.value="";
+      };
+      let recording=false,macro;
+      record.onclick=()=>{
+        if(!recording){recording=true;record.textContent="Finish recording";toast("Edit the step sequence, then finish recording");return}
+        recording=false;record.textContent="Record steps";
+        macro={kind:kind.value,steps:steps.slice(),width:val("limitWidth"),quality:val("jpegQuality"),zip:$("#zip18 input").checked};
+        toast("Step sequence captured for this visit");
+      };
+      replay.onclick=()=>{
+        if(!macro||macro.kind!==kind.value)return toast("Record a sequence for this template first.");
+        steps=macro.steps.slice();$("#limitWidth").value=macro.width;$("#jpegQuality").value=macro.quality;
+        $("#zip18 input").checked=macro.zip;paint();run();
       };
       $("#recall").onclick = () => {
         if (templates[saved.selectedIndex])
@@ -206,7 +241,7 @@ export function register(add) {
         meter.value = 0;
         result.append(meter);
         const mode = kind.value,
-          files = [...upload.files];
+          files = [...upload.files],zipImages=mode==="Images"&&$("#zip18 input").checked,stamp=val("mark18");
         let current,
           text = input(),
           pdf,
@@ -220,7 +255,11 @@ export function register(add) {
                 files.reduce((sum, f) => sum + f.size, 0) <= 100 * 1024 * 1024,
               "Use 1–20 files under 100 MB combined.",
             );
-          if (mode === "Images")
+          checkInput(steps.every(s=>available[mode].includes(s)),"Unsupported workflow step.");
+          if(mode==="Images"&&zipImages){
+            checkInput(steps.some(s=>s!=="Images to PDF"),"Choose at least one image operation.");
+          }
+          if (mode === "Images"&&!zipImages)
             checkInput(
               steps.at(-1) === "Images to PDF" &&
                 steps.indexOf("Images to PDF") === steps.length - 1,
@@ -243,6 +282,7 @@ export function register(add) {
             await new Promise((r) => setTimeout(r, 12));
             check();
             if (mode === "Developer") {
+              if(name==="Validate JSON")JSON.parse(text);
               if (name === "Format JSON")
                 text = JSON.stringify(JSON.parse(text), null, 2);
               if (name === "Minify JSON")
@@ -267,6 +307,8 @@ export function register(add) {
                 ))
                   pdf.addPage(page);
               }
+            } else if (name === "Watermark PDF") {
+              for(const p of pdf.getPages())p.drawText(stamp.slice(0,70),{x:30,y:p.getHeight()/2,size:24,opacity:.35});
             } else if (name === "Number pages") {
               pdf
                 .getPages()
@@ -317,6 +359,9 @@ export function register(add) {
               );
               pdf = next;
             } else {
+              if(name==="Images to PDF"&&zipImages){
+                current.className="flowStep done";meter.value=i+1;continue;
+              }
               if (name === "Images to PDF")
                 pdf = await lib.PDFDocument.create();
               const out = [];
@@ -325,9 +370,10 @@ export function register(add) {
                 const im = await createImageBitmap(f);
                 try {
                   const width =
-                    name === "Resize"
+                    (name === "Resize"||name==="Resize if wider")
                       ? Math.min(im.width, integer("limitWidth", 1, 5000))
                       : im.width;
+                  if(name==="Resize if wider"&&im.width<=width){out.push(f);continue}
                   const c = resize(
                     im,
                     width,
@@ -339,6 +385,12 @@ export function register(add) {
                     name !== "Compress JPEG",
                   );
                   if (name === "Remove background") await isolate(c);
+                  if(name==="Watermark"){
+                    const g=c.getContext("2d");
+                    g.font="bold "+Math.max(10,c.width/26)+"px sans-serif";
+                    g.fillStyle="#ffffffdd";g.shadowColor="#000";g.shadowBlur=5;
+                    g.fillText(stamp.slice(0,70),c.width*.05,c.height*.92,c.width*.9);
+                  }
                   if (name === "Grayscale") {
                     const g = c.getContext("2d"),
                       data = g.getImageData(0, 0, c.width, c.height),
@@ -383,6 +435,12 @@ export function register(add) {
             check();
             meter.value = i + 1;
             current.className = "flowStep done";
+          }
+          if(zipImages){
+            const Zip=await library("JSZip","zip"),zip=new Zip();
+            images.forEach((img,i)=>zip.file("image-"+(i+1)+"."+(img.type==="image/jpeg"?"jpg":img.type.split("/")[1]||"bin"),img));
+            const archive=await zip.generateAsync({type:"blob"});check();output(archive,"workflow.zip");
+            show(images.length+" images exported");return;
           }
           const blob = pdf
             ? new Blob([await pdf.save()], { type: "application/pdf" })

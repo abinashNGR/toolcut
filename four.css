@@ -1919,3 +1919,67 @@ body.landing .intro img{height:77%;top:0}
 .controls button{touch-action:none;min-width:44px;min-height:44px}
 .compare12>canvas{width:100%;height:auto;grid-column:1/-1}
 body.search14 main>.heading{flex-wrap:wrap}.heading select{min-width:0}
+
+/* ToolCut 18. A shared surface for studios, settings and local work. */
+body[data-font="Humanist"]{font-family:"Trebuchet MS",sans-serif}
+body[data-font="Serif"]{font-family:Georgia,serif}
+body[data-font="Mono"]{font-family:ui-monospace,monospace}
+body[data-pattern="Grid"]{background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:40px 40px}
+body[data-pattern="Dots"]{background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:16px 16px}
+body[data-pattern="Sunrise"]{background-image:linear-gradient(115deg,var(--bg),color-mix(in srgb,var(--purple) 9%,var(--bg)),color-mix(in srgb,#ef9628 9%,var(--bg)))}
+body[data-palette="Blue and gold"]:not([data-contrast=High]){--purple:#185598;--hero:#ffefba}
+body.dark[data-palette="Blue and gold"]:not([data-contrast=High]){--purple:#ffdf70;--hero:#142d4a}
+body[data-palette="Ink"]{--purple:var(--ink)}
+.hub18,.deskHead18,.task18,.branches18{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.hub18{margin:8px 0 13px;border-bottom:1px solid var(--line);padding-bottom:10px}
+.hub18 a,.center18 a,.center18 button,.extra18 button,#excel18 button,.branches18 button{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:8px 12px;font:600 14px/1.3 system-ui;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:11px;cursor:pointer;overflow-wrap:anywhere;max-width:100%;text-align:left}
+.hub18 a{background:transparent;border-color:transparent}
+.hub18 svg{width:17px;height:17px;color:var(--purple)}
+.hub18 a:first-child,.center18 .task18 button[aria-pressed=true]{background:var(--hero);color:var(--purple)}
+.hub18 a:last-child{margin-left:auto}
+.hub18 a:hover,:is(.center18,.extra18) :is(a,button):hover{border-color:var(--purple);color:var(--purple)}
+.center18{padding:14px 0 90px;overflow-wrap:anywhere;min-width:0}
+.center18 h1{font-size:clamp(24px,4vw,42px);letter-spacing:-.045em;margin:14px 0}
+.boxes18{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:16px;margin:20px 0}
+.box18,.extra18{background:var(--paper);border:1px solid var(--line);border-radius:19px;padding:clamp(14px,2vw,26px);min-width:0;box-shadow:0 5px 18px #221d5210}
+.box18{border-top:3px solid var(--purple)}
+.box18 h2{font-size:21px;margin:0 0 16px;letter-spacing:-.03em}
+.box18 :is(button,a),.extra18 button{margin:3px}
+.studios18 .box18 a:last-child{color:var(--purple);background:var(--hero)}
+.box18 p,.desktop18 p,.extra18 p{color:var(--muted);font-size:14px;line-height:1.6}
+:is(.center18,.extra18) :is(input:not([type=checkbox]),select,textarea){border:1px solid var(--line);border-radius:10px;max-width:100%;min-width:0;padding:10px;background:var(--bg);color:var(--ink);font:inherit}
+.center18 label,.extra18 label{display:block;margin-block:9px}
+.center18 textarea,.extra18 textarea,.extra18 progress{width:100%}
+.extra18{padding:14px;margin-block:12px}
+.extra18 summary,.box18 summary{cursor:pointer;font-weight:650}
+.extra18 pre,.compare17 pre,#excel18{overflow:auto;white-space:pre-wrap;max-height:22rem;overflow-wrap:anywhere}
+.deskHead18{margin-bottom:10px}
+.deskHead18 h1{margin:0 10px 0 0;font-size:26px}
+.surface18{height:clamp(440px,66dvh,1150px);isolation:isolate;position:relative;overflow:hidden;background:radial-gradient(var(--line) 1.5px,transparent 1.5px) 0 0/19px 19px,var(--hero);border:1px solid var(--line);border-radius:17px}
+.window18{position:absolute;border:1px solid var(--line);overflow:hidden;background:var(--paper);border-radius:14px;box-shadow:0 10px 28px #17112b26}
+.handle18{display:flex;align-items:center;cursor:move;touch-action:none;user-select:none;padding:5px 8px;gap:3px;height:43px;border-bottom:1px solid var(--line)}
+.handle18 strong{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+.handle18 button,.center18 .grip18{justify-content:center;padding:4px;min-height:30px;width:31px}
+.window18 iframe{border:0;width:100%;height:calc(100% - 43px)}
+.grip18{position:absolute;right:0;bottom:0;touch-action:none;cursor:nwse-resize}
+.task18{margin-top:12px}
+.task18 [hidden],.window18[hidden]{display:none}
+.largePad18 .controls button{min-width:54px;min-height:54px}
+.v4 pre[data-syntax=Midnight]{background:#151936;color:#dfe8ff}
+.v4 pre[data-syntax=Midnight] mark{background:#363363;color:#f8c4ff}
+.v4 pre[data-syntax=Paper]{background:#fff8df;color:#342e21}
+.v4 pre[data-syntax=Paper] mark{background:#f4e2aa;color:#6a3000}
+@media(max-width:720px){
+ .hub18{overflow:auto;flex-wrap:nowrap;scrollbar-width:thin;margin:2px 0 6px;padding-block:4px}
+ .hub18 a{flex:none;font-size:13px;padding:7px 9px}
+ .deskHead18>*{max-width:100%}
+ .desktop18 .surface18{height:61dvh}
+}
+@media(prefers-reduced-motion:no-preference){
+ body[data-motion=Full] :is(.box18,.window18,.extra18[open]){animation:rise14 .17s ease-out}
+ .hub18 a,.center18 button{transition:background-color .16s,border-color .16s,color .16s}
+}
+.changed18{display:flex;flex-wrap:wrap;gap:6px;margin-block:12px}
+.guide17 .changed18 a{background:var(--hero);color:var(--purple);border-radius:16px;padding:6px 11px;font-size:13px}
+.guide17 section>details{border-inline-start:3px solid var(--line);padding-inline-start:14px}
+.guide17 section>details[open]{border-inline-start-color:var(--purple)}

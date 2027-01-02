@@ -2,6 +2,7 @@ export function register(add,games){
 function registerFiles() {
   add("Utilities", "QR Generator", "Turn text or a link into a PNG", () => {
     fileTask(area +
+      choice("Module shape","shape18",["Square","Rounded"]) +
       choice("QR palette","palette173",["Custom","Classic","Ocean","Berry"]) +
       field("Foreground", "ink9", "#000000", "color") +
       field("Background", "paper9", "#ffffff", "color") +
@@ -33,15 +34,19 @@ function registerFiles() {
       ctx.fillStyle = paper;
       ctx.fillRect(0, 0, c.width, c.height);
       ctx.fillStyle = ink;
+      const rounded=(x,y)=>val("shape18")==="Rounded"&&!((x<8&&y<8)||(x>=size-8&&y<8)||(x<8&&y>=size-8));
       for (let y = 0; y < size; y++)
         for (let x = 0; x < size; x++)
-          if (code.isDark(y, x)) ctx.fillRect((x + 4) * step, (y + 4) * step, step, step);
+          if(code.isDark(y,x)){
+            if(rounded(x,y)&&ctx.roundRect){ctx.beginPath();ctx.roundRect((x+4)*step,(y+4)*step,step,step,step*.28);ctx.fill()}
+            else ctx.fillRect((x+4)*step,(y+4)*step,step,step);
+          }
       if(val("qrFormat172")==="SVG"){
         checkInput(!logo,"Choose PNG for a QR with a logo.");
         const side=size+8;
         let path="";
         for(let y=0;y<size;y++)for(let x=0;x<size;x++)
-          if(code.isDark(y,x))path+="M"+(x+4)+" "+(y+4)+"h1v1h-1Z";
+          if(code.isDark(y,x))path+="M"+(x+4)+" "+(y+4)+(rounded(x,y)?"m.28 0h.44q.28 0 .28 .28v.44q0 .28-.28 .28h-.44q-.28 0-.28-.28v-.44q0-.28 .28-.28z":"h1v1h-1Z");
         const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+c.width+'" height="'+c.height+'" viewBox="0 0 '+side+' '+side+'" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="'+paper+'"/><path fill="'+ink+'" d="'+path+'"/></svg>';
         return [new Blob([svg],{type:"image/svg+xml"}),"qr.svg",c];
       }

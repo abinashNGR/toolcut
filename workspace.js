@@ -588,6 +588,7 @@ function dashboardSettings() {
     save("recentFolders14",[]);
     save("visits", {});
     save("arcadeDays", [-1, 0]);
+    save("desktops18",[]);save("challenges18",[]);save("activity18",[]);
     for(const game of games)save("rounds173-"+slug(game),0);
     save("benchHistory", []);
     save("layout171",{});
@@ -991,6 +992,8 @@ function localize6() {
     ],
   };
   const l = languages[read("lang6", "English")];
+  const labels=l?.[0]==="hi"?["कार्यस्थल","सहेजे गए","हाल के","गाइड और अपडेट"]:l?.[0]==="or"?["କାର୍ଯ୍ୟକ୍ଷେତ୍ର","ସଞ୍ଚିତ","ସମ୍ପ୍ରତି","ଗାଇଡ୍ ଓ ଅଦ୍ୟତନ"]:null;
+  if(labels)document.querySelectorAll(".introFoot173 a[data-icon]").forEach((a,i)=>{a.lastChild.textContent=labels[i]});
   if (!l) return;
   document.querySelectorAll("nav a").forEach((a, i) => {
     a.lang = l[0];
@@ -1250,15 +1253,35 @@ function customizeHome7() {
   main.querySelector(".studios6").append(demo);
 }
 
+function quickAnswer18(q){
+  const m=q.match(/^(-?\d+(?:\.\d+)?)\s*([+*/%-])\s*(-?\d+(?:\.\d+)?)$/);
+  if(m){
+    const a=Number(m[1]),b=Number(m[3]),value={"+":a+b,"-":a-b,"*":a*b,"/":a/b,"%":a%b}[m[2]];
+    return Number.isFinite(value)?String(+value.toPrecision(14)):"";
+  }
+  const fx=q.match(/^(\d+(?:\.\d+)?)\s*([a-z]{3})\s+to\s+([a-z]{3})\s*@\s*(\d+(?:\.\d+)?)$/);
+  if(fx&&+fx[4]>0&&Number.isFinite(fx[1]*fx[4]))return (fx[1]*fx[4]).toFixed(2)+" "+fx[3].toUpperCase();
+  const units={mm:[1,.001],cm:[1,.01],m:[1,1],km:[1,1000],ft:[1,.3048],in:[1,.0254],mi:[1,1609.344],kg:[2,1],g:[2,.001],lb:[2,.45359237],kb:[3,1],mb:[3,1024],gb:[3,1048576]};
+  const u=q.match(/^(\d+(?:\.\d+)?)\s*([a-z]+)\s+to\s+([a-z]+)$/);
+  if(u&&Object.hasOwn(units,u[2])&&Object.hasOwn(units,u[3])&&units[u[2]][0]===units[u[3]][0])
+    return +(u[1]*units[u[2]][1]/units[u[3]][1]).toPrecision(10)+" "+u[3];
+}
 function launch8() {
   const box = document.createElement("dialog");
   box.className = "picker8";
   box.setAttribute("aria-label", "Quick switcher");
   box.innerHTML = '<div><input type="search" aria-label="Find a tool, game or page" placeholder="Find a tool, game or page…" autofocus><button>Close</button></div><section></section>';
   const field = box.querySelector("input"), list = box.lastChild;
+  const commands=[];
+  document.dispatchEvent(new CustomEvent("commands18",{detail:commands}));
   const options = [
     ["Workspace", "#workspace"], ["Dashboard", "#dashboard"],
-    ["Browse folders","#folders"],
+    ["Browse folders","#folders"],["Desktop","#desktop"],["Studio library","#studios"],["Personalize","#personalize"],["Files","#files"],["Game challenges","#challenges"],["Guide & updates","#guide"],
+    ...commands,
+    ...["Light","Dark","AMOLED","System"].map(mode=>[mode+" theme",()=>{save("appearance",mode);applyTheme6(mode);if($("#look6"))$("#look6").value=mode},"Appearance"]),
+    ...read("personal13",[]).map(f=>[f.name,"#folders/"+f.id,"Folder"]),
+    ...(typeof folderCatalog==="undefined"?[]:Object.entries(folderCatalog).map(([key,[name]])=>[name,"#folders/"+key,"Folder"])),
+    ...recent.map(id=>[itemById.get(id)?.[0]||id,hrefFor(itemById.get(id)),"History"]),
     ["Favorites", "#favorites"], ["All games", "#games"],
     ...["PDF","Image","JSON","SQL","Salesforce"].map(name=>[name+" Studio","#studio/"+name,"Studio"]),
     ...Object.keys(groups).map(name=>[name,"#tools/"+name,"Category"]),
@@ -1280,19 +1303,26 @@ function launch8() {
         if(matches.length>=12)break;
       }
     }
+    const answer=quickAnswer18(q);
+    if(answer)matches.unshift([answer,async()=>{try{await navigator.clipboard.writeText(answer);toast("Copied")}catch{toast(answer)}},"Copy result"]);
     for (const [name,path,group] of matches.slice(0,12)) {
       const link = document.createElement("a");
-      link.href = path;
+      const action=typeof path==="function";
+      link.href = action?"#":path;
       link.textContent = name;
       highlight15(link,q);
-      const item=itemById.get(path.split("/")[1]);
+      const item=action?null:itemById.get(path.split("/")[1]);
       const mark=document.createElement("i");
       mark.innerHTML=icon(paths[item?.[2]]?item[2]:"grid");
       link.prepend(mark);
       const meta = document.createElement("small");
       meta.textContent = group || "Navigate";
       link.append(meta);
-      link.onclick = () => {rememberSearch15(field.value);box.close()};
+      link.onclick=e=>{
+        box.close();
+        if(action){e.preventDefault();path();return}
+        rememberSearch15(field.value);
+      };
       list.append(link);
     }
     if (!matches.length) list.textContent = "No matches. Try a shorter name.";
@@ -1485,6 +1515,8 @@ if(window===window.parent)document.addEventListener("keydown",event=>{
   if(event.defaultPrevented || !event.altKey || !event.shiftKey || event.metaKey || event.ctrlKey ||
      event.repeat || event.target.closest?.('input,select,textarea,[contenteditable],dialog') ||
      document.body.dataset.page || document.querySelector("dialog[open]"))return;
+  const binding=Object.entries(read("keys18",{})).find(([key,value])=>["desktop","files","studios","challenges","guide"].includes(key)&&value&&event.code==="Key"+value.toUpperCase());
+  if(binding){event.preventDefault();location.hash=binding[0];return}
   const key=read("jump11","");
   if(key && event.code==="Key"+key.toUpperCase()){
     event.preventDefault();
@@ -1496,6 +1528,10 @@ if(window===window.parent)document.addEventListener("keydown",event=>{
 function display14(){
   const accent=read("accent15",read("accent","Violet"));
   document.body.dataset.accent=accent;
+  const prefs=read("theme18",{});
+  document.body.dataset.font=prefs.font||"System";
+  document.body.dataset.pattern=prefs.pattern||"None";
+  document.body.dataset.palette=prefs.palette||"Standard";
   document.body.dataset.tiles=read("tile16","Automatic");
   for(const swatch of document.querySelectorAll("#sidebar .swatch"))
     swatch.setAttribute("aria-pressed",String(swatch.dataset.name===accent));
@@ -1579,6 +1615,7 @@ function home14(){
   const workspace=$(".heroLinks14 b");
   if(!workspace)return;
   const remember=read("historyEnabled",true);
+  if(read("lang6","English")!=="English")return;
   workspace.textContent=remember && read("lastBench",[]).some(id=>itemById.has(id))
     ?"Continue working":"Workspace";
   const last=$(".heroLinks14 a:last-child");

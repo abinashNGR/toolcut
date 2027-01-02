@@ -40,6 +40,7 @@ export function mountCode(initial, apex = false) {
   function switchFile(i) {
     docs[active] = box.value;
     active = i;
+    box.dataset.file=String(i);
     box.value = docs[i];
     paint();
     tabs.replaceChildren();

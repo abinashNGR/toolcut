@@ -104,6 +104,18 @@ async function boot(register) {
   if (Object.keys(scores).length !== Object.keys(active).length)
     save("achievements", active);
 
+  if(window===window.parent&&!entry){
+    const drop=e=>{
+      if(e.defaultPrevented||!e.dataTransfer?.types.includes("Files")||e.target.closest(".panel,.bench,.lab6,.files17,.center18,dialog,input,textarea"))return;
+      e.preventDefault();
+      if(e.type==="drop"){
+        drops18=Array.from(e.dataTransfer.files);
+        if(location.hash==="#files")render();else location.hash="files";
+      }
+    };
+    document.addEventListener("dragover",drop);
+    document.addEventListener("drop",drop);
+  }
   const version="v"+releases17[0][0];
   if(window===window.parent){
     const section=document.createElement("section");
@@ -140,7 +152,7 @@ async function boot(register) {
   quick.textContent="Search  Ctrl "+read("shortcut","k").toUpperCase();
   quick.onclick=launch8;
   $(".bar .brand").append(quick);
-  $("#sidebar").insertAdjacentHTML("afterbegin",'<a href="#guide">Guide & updates · '+version+'</a><a href="#files">Files</a>');
+  $("#sidebar").insertAdjacentHTML("afterbegin",'<a href="#desktop">Desktop</a><a href="#studios">Studio library</a><a href="#personalize">Personalize &amp; data</a><a href="#challenges">Game challenges</a><a href="#tour">Take a tour</a><a href="#guide">Guide & updates · '+version+'</a><a href="#files">Files</a>');
   if(typeof folderUI!=="undefined")folderUI.init();
   if (window === window.parent) shell7();
   localize6();
@@ -222,6 +234,7 @@ function spark10(item){
   }
   return preview10.get(group);
 }
+const customIcons18=read("icons18",{});
 function cardMarkup(item) {
   const [name, desc, defaultIcon, defaultTone] = item,
     [, id, tone] = (item[5] !== "Games" &&
@@ -244,7 +257,7 @@ function cardMarkup(item) {
   const badge=updated && Date.now()>=Date.parse(updated)&&Date.now()-Date.parse(updated)<14*86400000;
   const organize=typeof folderUI!=="undefined";
   return `<article ${organize?'draggable="true"':""} class="card ${game ? "play" : ""}" style="--tone:${tone}">
- ${game ? gameArt(item) : '<div class="icon" style="color:' + tone + '">' + icon(id) + spark10(item) + "</div>"}
+ ${game ? gameArt(item) : '<div class="icon" style="color:' + tone + '">' + icon(Object.hasOwn(paths,customIcons18[slug(item)])?customIcons18[slug(item)]:id) + spark10(item) + "</div>"}
  <span class="kind7">${label}${badge?" · Updated":""}</span>
  <strong><a href="${hrefFor(item)}">${name}</a></strong><small>${desc}</small>
  <button class="save" data-id="${slug(item)}" aria-label="Favorite ${name}" aria-pressed="${favorites.includes(slug(item))}">${icon("bookmark")}</button>${organize?`<button class="organize13" aria-label="Organize ${name}">•••</button>`:""}</article>`;
@@ -300,7 +313,7 @@ const localOnly = new Set([
   "last-lantern",
 ]);
 const multiplayer = (x) => shared.has(slug(x)) || localOnly.has(slug(x));
-let searchTimer;
+let searchTimer,drops18=[];
 function render() {
   clearTimeout(searchTimer);
   cleanup();
@@ -342,6 +355,20 @@ function render() {
   $("#hero").hidden = !!item || page === "workspace";
   const updates=document.querySelector(".updates171");
   if(updates)updates.hidden=page==="guide"&&!q;
+  const screen=page.split("?")[0];
+  if(!q&&!embedded&&["desktop","studios","personalize","challenges","tour"].includes(screen)){
+    $("#hero").hidden=true;
+    const host=document.createElement("section");
+    host.className="center18 "+screen+"18";
+    host.textContent="Opening "+screen+"…";
+    main.append(host);
+    import(screen==="desktop"?"./windows18.js":"./center18.js").then(module=>{
+      if(!host.isConnected)return;
+      cleanup=(screen==="desktop"?module.desktop(host):module.mount(host,screen))||(()=>{});
+      document.title=host.querySelector("h1").textContent+" | ToolCut";
+    }).catch(()=>{host.textContent="This view could not load. Reconnect and try again."});
+    return;
+  }
   if(!q && !embedded && page==="guide"){
     document.title="Guide & updates | ToolCut";
     $("#hero").hidden=true;
@@ -465,6 +492,7 @@ function render() {
         const visits = read("visits", {});
         visits[page] = (visits[page] || 0) + 1;
         save("visits", visits);
+        save("activity18",[[Date.now(),page],...read("activity18",[])].slice(0,100));
       }
     }
     main.innerHTML = `<section class="panel"><a class="all" href="#${games.includes(item) ? "games" : "tools"}">← Back to ${games.includes(item) ? "games" : "tools"}</a><div class="heading"><h1>${icon(item[2])}${item[0]}</h1></div><p>${item[1]}</p><div id="work"></div><output aria-live="polite"></output></section>`;
@@ -472,6 +500,10 @@ function render() {
     if (page === "connect-four")
       $(".panel p").textContent = "Play locally or face the computer. Your unfinished round resumes on this device.";
     item[4]();
+    if(["json-formatter","code-editor","apex-studio","text-compare","image-compressor","percentage-calculator","emi-calculator","sip-calculator","discount-calculator","gst-calculator"].includes(page)){
+      const work=$("#work");
+      import("./tool18.js").then(m=>{if(work.isConnected)m.attach(work,page)}).catch(()=>toast("Extra controls unavailable"));
+    }
     if(updates173.has(page)&&!embedded){
       const stamp=document.createElement("small");
       stamp.className="stamp173";
@@ -585,7 +617,7 @@ function render() {
       "beforeend",
       '<div class="gameHero"><small>TOOLCUT ARCADE · ' +
         games.length +
-        ' GAMES</small><h1>Ready to play?</h1><p>Try a quick puzzle or pick up a saved quest.</p><a href="games/fraction-trail/">Play Fraction Trail →</a> <a href="#dashboard">My scores</a></div>',
+        ' GAMES</small><h1>Ready to play?</h1><p>Try a quick puzzle or pick up a saved quest.</p><a href="games/fraction-trail/">Play Fraction Trail →</a> <a href="#dashboard">My scores</a> <a href="#challenges">Daily &amp; weekly challenges</a></div>',
     );
     const [day, count] = read("arcadeDays", [-1, 0]);
     $(".gameHero p").textContent =
@@ -663,6 +695,10 @@ function render() {
     if (frequent.length) cards("Frequently used", frequent, "clock");
     orderDashboard();
     dashboardSettings();
+    const insights=document.createElement("section");
+    insights.className="center18";
+    main.append(insights);
+    import("./center18.js").then(m=>{if(insights.isConnected)m.insights(insights)}).catch(()=>insights.remove());
     backupPanel();
     return;
   }
@@ -682,7 +718,7 @@ function render() {
   }
   main.insertAdjacentHTML(
     "beforeend",
-    '<section class="studios6"><strong>Studios</strong><a href="#studio/JSON">Developer</a><a href="#studio/Salesforce">Salesforce</a><a href="#studio/PDF">PDF pages</a><a href="#studio/Image">Photo</a><a href="#studio/Signature">Signature</a></section>',
+    '<section class="studios6"><strong>Studios</strong><a href="#studios">All studios</a><a href="#desktop">Desktop</a><a href="#studio/JSON">Developer</a><a href="#studio/Salesforce">Salesforce</a><a href="#studio/PDF">PDF pages</a><a href="#studio/Image">Photo</a><a href="#studio/Signature">Signature</a></section>',
   );
   homeLinks();
   quickStart();
@@ -781,7 +817,15 @@ function render() {
   }
   customizeHome7();
   if(typeof folderUI!=="undefined")folderUI.home();
+  const shortcuts=document.createElement("div");
+  shortcuts.className="hub18";
+  shortcuts.innerHTML='<a href="#desktop">'+icon("grid")+'Desktop</a><a href="#studios">'+icon("layers")+'Studios</a><a href="#files">'+icon("pdf")+'Files</a><a href="#personalize">'+icon("color")+'Personalize</a><a href="#tour">'+icon("arrow")+'Quick tour</a>';
+  main.prepend(shortcuts);
   const name17=read("name17","").trim();
+  if(name17&&read("lang6","English")==="English"){
+    const hour=new Date().getHours();
+    $(".intro h1").firstChild.textContent=(hour<12?"Good morning":hour<18?"Good afternoon":"Good evening")+", "+name17+". ";
+  }
   if(name17){
     const welcome=document.createElement("h2");
     welcome.className="welcome17";welcome.textContent="Welcome back, "+name17;
