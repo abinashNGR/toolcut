@@ -211,10 +211,16 @@ function runAsync(fn) {
     btn.disabled = true;
     btn.setAttribute("aria-busy", "true");
     const out = $("output");
+    $("#work .send15")?.remove();
+    const sourceFile=$("#work input[type=file]")?.files[0];
     out.textContent = "Working…";
     try {
       const result = await fn();
-      if (out.isConnected) out.textContent = result ?? "";
+      if (out.isConnected) {
+        out.textContent = result ?? "";
+        if(document.body.dataset.page==="pdf-text-extractor" && result && sourceFile===$("#work input[type=file]")?.files[0])
+          send15($("#work"),"word-counter",()=>result);
+      }
     } catch (err) {
       out.textContent = err.message || String(err);
     } finally {
@@ -437,11 +443,13 @@ function rankItems(q) {
     }
     return d + word.length - i + term.length - j <= 1;
   }
+  q=q.trim().toLowerCase().replace(/\s+/g," ");
+  const target=intents15.get(q);
   const tokens = q.split(/\s+/);
   return items
     .map((x) => {
       const name = x[0].toLowerCase(),
-        body = (
+        body = searchIndex15.get(x) ?? (
           name +
           " " +
           x[1] +
@@ -449,7 +457,8 @@ function rankItems(q) {
           x[5] +
           (multiplayer(x) ? " multiplayer" : "")
         ).toLowerCase();
-      const score =
+      searchIndex15.set(x,body);
+      const score = target && slug(x)===target ? -1 :
         name === q
           ? 0
           : name.startsWith(q)
@@ -526,6 +535,7 @@ function dashboardSettings() {
   $("#wipe").onclick = () => {
     recent = [];
     save("recent", []);
+    save("search15",[]);
     save("lastFolder13","");
     save("recentFolders14",[]);
     save("visits", {});
@@ -949,13 +959,14 @@ function settings6(deck) {
   const settings = document.createElement("section");
   settings.className = "deck5";
   settings.innerHTML =
+    choice("Accent", "accent15", ["Violet","Ocean","Forest","Berry"]) +
     choice("Motion", "motion14", ["Full","Subtle","Off"]) +
     choice("Home background", "backdrop14", ["Mesh","Soft","Plain"]) +
     choice("Appearance", "look6", ["Light", "Dark", "System", "AMOLED"]) +
     choice("Home and navigation", "language6", ["English", "हिन्दी", "ଓଡ଼ିଆ"]) +
     '<label><input type="checkbox" id="files6"> Remember file names on this device</label><button>Clear file names</button><pre></pre>';
   deck.append(settings);
-  for(const id of ["motion14","backdrop14"]){
+  for(const id of ["motion14","backdrop14","accent15"]){
     const select=$("#"+id);
     select.value=read(id,select.options[0].value);
     select.onchange=()=>{save(id,select.value);display14()};
@@ -1161,10 +1172,18 @@ function launch8() {
     const matches = options.filter(([name,,group]) =>
       (name+" "+(group || "")).toLowerCase().includes(q));
     matches.sort(([a],[b]) => Number(b.toLowerCase().startsWith(q))-Number(a.toLowerCase().startsWith(q)));
+    if(q){
+      const seen=new Set(matches.map(m=>m[1]));
+      for(const item of rankItems(q)){
+        if(!seen.has(hrefFor(item)))matches.push([item[0],hrefFor(item),categoryFor(item)]);
+        if(matches.length>=12)break;
+      }
+    }
     for (const [name,path,group] of matches.slice(0,12)) {
       const link = document.createElement("a");
       link.href = path;
       link.textContent = name;
+      highlight15(link,q);
       const item=itemById.get(path.split("/")[1]);
       const mark=document.createElement("i");
       mark.innerHTML=icon(paths[item?.[2]]?item[2]:"grid");
@@ -1172,7 +1191,7 @@ function launch8() {
       const meta = document.createElement("small");
       meta.textContent = group || "Navigate";
       link.append(meta);
-      link.onclick = () => box.close();
+      link.onclick = () => {rememberSearch15(field.value);box.close()};
       list.append(link);
     }
     if (!matches.length) list.textContent = "No matches. Try a shorter name.";
@@ -1374,6 +1393,7 @@ if(window===window.parent)document.addEventListener("keydown",event=>{
 
 // Shared display preferences apply to catalog pages and embedded tools.
 function display14(){
+  document.body.dataset.accent=read("accent15","Violet");
   const body=document.body;
   body.dataset.motion=read("motion14","Full");
   body.dataset.backdrop=read("backdrop14","Mesh");
@@ -1405,6 +1425,7 @@ function changeLayout14(change){
 function init14(){
   display14();
   if(window!==window.parent)return;
+  searchHistory15();
   const top=document.createElement("button");
   top.className="top14";
   top.type="button";
@@ -1470,4 +1491,88 @@ function home14(){
   const last=$(".heroLinks14 a:last-child");
   last.href=remember && recent.length?"#recent":"#dashboard";
   last.lastChild.textContent=remember && recent.length?"Recent":"Dashboard";
+}
+
+// Search indexing is deferred until the first query.
+const searchIndex15 = new Map();
+const intents15 = new Map([
+  ["reduce image size","image-compressor"],["make photo smaller","image-compressor"],
+  ["shrink photo","image-compressor"],["resize photo","image-resizer"],
+  ["reduce pdf size","pdf-compressor"],["shrink pdf","pdf-compressor"],
+  ["join pdf","merge-pdf"],["combine pdfs","merge-pdf"],
+  ["read pdf text","pdf-text-extractor"],["extract text from pdf","pdf-text-extractor"],
+  ["extract text from image","image-to-text"],["picture to text","image-to-text"],
+  ["count words","word-counter"],["pretty print json","json-formatter"],
+  ["fix json","json-formatter"],["validate json","json-formatter"],
+  ["json to spreadsheet","json-to-csv"],["photos to pdf","image-to-pdf"]
+]);
+function highlight15(node,q){
+  if(!q || !node)return;
+  const original=node.textContent, lower=original.toLowerCase();
+  const terms=q.split(/\s+/).filter(t=>t.length>1).slice(0,8);
+  let offset=0;
+  const parts=[];
+  while(offset<original.length){
+    let start=Infinity, match;
+    for(const term of terms){
+      const i=lower.indexOf(term,offset);
+      if(i>=0 && i<start){start=i;match=term}
+    }
+    if(!match)break;
+    const mark=document.createElement("mark");
+    mark.textContent=original.slice(start,start+match.length);
+    parts.push(original.slice(offset,start),mark);
+    offset=start+match.length;
+  }
+  if(parts.length)node.replaceChildren(...parts,original.slice(offset));
+}
+function searchHistory15(){
+  const row=document.createElement("div");
+  row.className="history15";
+  row.hidden=true;
+  $("#finder").after(row);
+  search.addEventListener("focus",()=>{
+    row.replaceChildren();
+    if(search.value || !read("historyEnabled",true))return;
+    const history=read("search15",[]);
+    if(!Array.isArray(history)||!history.length)return;
+    row.hidden=false;
+    row.append("Recent searches ");
+    for(const query of history.slice(0,5)){
+      const b=document.createElement("button");
+      b.textContent=query;
+      b.onclick=()=>{search.value=query;row.hidden=true;search.focus();render()};
+      row.append(b);
+    }
+    const clear=document.createElement("button");
+    clear.textContent="Clear searches";
+    clear.onclick=()=>{save("search15",[]);row.hidden=true;search.focus()};
+    row.append(clear);
+  });
+  search.addEventListener("input",()=>row.hidden=true);
+  document.addEventListener("focusin",e=>{
+    if(e.target!==search && !row.contains(e.target))row.hidden=true;
+  });
+  document.addEventListener("keydown",e=>{if(e.key==="Escape")row.hidden=true});
+  main.addEventListener("click",e=>{
+    if(e.target.closest(".card strong a,.jump a"))rememberSearch15(search.value);
+  },true);
+}
+function rememberSearch15(value){
+  const q=value.trim();
+  if(!q || q.length>64 || !read("historyEnabled",true))return;
+  save("search15",[q,...read("search15",[]).filter(x=>x!==q)].slice(0,5));
+}
+
+// Pass only a successful result to a transient workspace tab.
+function send15(container,id,payload){
+  if(window!==window.parent || !itemById.has(id))return;
+  const button=document.createElement("button");
+  button.className="send15";
+  button.textContent="Continue in "+itemById.get(id)[0]+" →";
+  button.onclick=()=>{
+    transfer10={id,payload:payload()};
+    location.hash="workspace";
+  };
+  container.append(button);
 }

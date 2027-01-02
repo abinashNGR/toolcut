@@ -57,13 +57,19 @@ export function register(add, games) {
     add(categoryByName[name], name, desc, run, id, color);
   function jsonTool() {
     function format(n) {
+      $("#work .send15")?.remove();
       try {
-        show(JSON.stringify(JSON.parse(input()), null, n));
+        const data=JSON.parse(input());
+        const formatted=JSON.stringify(data,null,n);
+        show(formatted);
+        if(Array.isArray(data) && data.length && data.every(x=>x && typeof x==="object" && !Array.isArray(x)))
+          send15($("#work"),"json-to-csv",()=>formatted);
       } catch (e) {
         show(e.message);
       }
     }
     setup(area, { Format: () => format(2), Minify: () => format(0) });
+    $("textarea").addEventListener("input",()=>$("#work .send15")?.remove());
   }
   function count() {
     setup(area);

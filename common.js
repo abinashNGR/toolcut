@@ -126,6 +126,9 @@ function fileTask(html, label, fn) {
         };
         if (preview) result.append(preview);
         result.append(a, rename);
+        const next=new Map([["image-resizer","image-compressor"],["image-converter","image-resizer"],
+          ["image-cropper","image-resizer"],["merge-pdf","pdf-compressor"]]).get(document.body.dataset.page);
+        if(next)send15(result,next,()=>new File([blob],a.download,{type:blob.type}));
         show(
           (bytes ? Math.ceil(bytes / 1024) + " KB → " : "") +
             Math.ceil(blob.size / 1024) +

@@ -239,6 +239,13 @@ const folderUI=(()=>{
     if(!item)return;
     const d=modal(item[0]);
     d.append(link("Open "+item[0],hrefFor(item)),element("p","","Organize on this device"));
+    const pins=read("pins",[]);
+    d.append(btn(pins.includes(id)?"Unpin from home":"Pin to home",()=>{
+      d.close();
+      if(!pins.includes(id) && pins.length>=8)return toast("Unpin one of your eight shortcuts first.");
+      save("pins",pins.includes(id)?pins.filter(x=>x!==id):[id,...pins]);
+      render();
+    }));
     const from=personal().find(f=>f.id===source);
     if(from)d.append(btn("Remove from "+from.name,()=>{d.close();assign(id,null,source)}));
     for(const f of personal()){

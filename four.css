@@ -1765,3 +1765,30 @@ body:not(.list) main>.related14>.card {flex:1 0 min(245px,87%);scroll-snap-align
 }
 body[data-motion="Off"] *,body[data-motion="Off"] *::before,body[data-motion="Off"] *::after {transition:none!important;animation:none!important;scroll-behavior:auto!important}
 @media print {body>header,.top14,.toolPath14,.heroLinks14,.verbs14 {display:none!important}}
+
+/* ToolCut 15 */
+body[data-accent="Ocean"] {--purple:#0063ae}
+body[data-accent="Forest"] {--purple:#007051}
+body[data-accent="Berry"] {--purple:#ac275c}
+body.dark[data-accent="Ocean"] {--purple:#82cbff}
+body.dark[data-accent="Forest"] {--purple:#70e5bd}
+body.dark[data-accent="Berry"] {--purple:#ff9ec2}
+body.compact5 .folder13>a {padding:10px 12px}
+body.roomy8 .folder13>a {padding-block:26px}
+.history15:not([hidden]) {display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:8px 0;font-size:13px;max-width:min(100%,700px);position:relative}
+.history15 button,.send15,.best15 {border:1px solid var(--line);border-radius:12px;color:var(--purple);background:var(--paper);padding:9px 12px;max-width:100%;overflow-wrap:anywhere}
+.send15,.best15 {display:block;width:fit-content;margin-block:12px;font-weight:650}
+.send15:hover,.history15 button:hover {border-color:var(--purple)}
+.search14 .card mark,.picker8 mark {background:color-mix(in srgb,var(--purple) 17%,transparent);color:inherit;border-radius:3px}
+.panel:fullscreen {overflow:auto;overscroll-behavior:contain;background:var(--paper)}
+.panel:fullscreen .arena {max-height:68dvh;object-fit:contain}
+.controls button {touch-action:none;min-height:44px;user-select:none}
+.controls button.held15,.controls button:active,#hold5[aria-pressed=true] {background:var(--purple);color:var(--paper)}
+.loading15,.slot.loading {background:linear-gradient(105deg,var(--paper) 28%,var(--line),var(--paper) 72%);background-size:220% 100%;border-radius:16px}
+.loading15 {padding:24px}
+@keyframes shimmer15 {to{background-position:-220% 0}}
+@media(prefers-reduced-motion:no-preference){
+ body[data-motion="Full"] :is(.loading15,.slot.loading){animation:shimmer15 1.4s linear infinite}
+ body[data-motion="Full"] :is(.content13,.send15,.history15:not([hidden])){animation:rise14 .18s ease-out}
+ body:not([data-motion="Off"]) :is(.folder13,.mobile8 a,.send15):active {transform:scale(.975)}
+}

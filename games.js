@@ -341,6 +341,8 @@ export function register(add, games) {
       value >= (snake ? 8 : 40) ? "Silver" : value >= (snake ? 3 : 10) ? "Bronze" : "";
     const medal = rank(read("achievements", {})[name] || 0);
     if (medal) best.textContent += " · " + medal;
+    best.className="best15";
+    best.setAttribute("aria-live","polite");
     canvas.before(best);
     let startTouch,
       previous = [],
@@ -348,14 +350,16 @@ export function register(add, games) {
       oldY = y,
       oldPaddle = paddle;
     canvas.style.touchAction = "none";
+    canvas.onpointercancel = () => { startTouch=null; };
     canvas.onpointerdown = (e) => {
+      if(!e.isPrimary)return;
       canvas.setPointerCapture(e.pointerId);
       startTouch = [e.clientX, e.clientY];
       if (!snake) drag(e);
     };
     canvas.onpointermove = drag;
     function drag(e) {
-      if (!canvas.hasPointerCapture(e.pointerId)) return;
+      if (!startTouch || !canvas.hasPointerCapture(e.pointerId)) return;
       if (!snake) {
         const rect = canvas.getBoundingClientRect();
         paddle = oldPaddle = Math.max(
@@ -413,6 +417,7 @@ export function register(add, games) {
       release();
     }
     window.addEventListener("blur", blur);
+    $("#work").addEventListener("pause15",blur);
     cleanup = () => {
       playClock.cancel(frame);
       window.removeEventListener("keydown", keydown);
@@ -637,11 +642,12 @@ export function register(add, games) {
         (boost ? (snake ? " · Slow motion" : " · Shield") : "");
       if (!done && $("output").textContent !== status) show(status);
     }
+    const pace=$("#pace");
     let lastDraw = -Infinity;
     function loop(now) {
       const ms =
         (snake ? (boost ? 190 : 135) : 1000 / 60) *
-        [1.35, 1, 0.75, Math.max(0.78, 1.25 - score / (snake ? 30 : 95))][$("#pace").selectedIndex];
+        [1.35, 1, 0.75, Math.max(0.78, 1.25 - score / (snake ? 30 : 95))][pace.selectedIndex];
       if (now - last > 300) last = now - ms;
       while (running && now - last >= ms) {
         if (boost) boost--;

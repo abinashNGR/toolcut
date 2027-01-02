@@ -27,7 +27,9 @@ function engine(draw, step, control) {
   function loop(now) {
     const dt = Math.min((now - last) / 1000, 0.04);
     last = now;
-    step(dt);
+    // Bound motion per collision step on slow frames, painting once.
+    const steps=Math.max(1,Math.ceil(dt*60 - 0.001));
+    for(let i=0;i<steps && playing;i++)step(dt/steps);
     if(!playing || !conserve || now-painted>=32){
       draw();
       painted=now;
@@ -55,6 +57,7 @@ function engine(draw, step, control) {
   window.addEventListener("keydown", key);
   window.addEventListener("keyup", key);
   window.addEventListener("blur", releaseKeys);
+  $("#work").addEventListener("pause15",releaseKeys);
   function releaseKeys() {
     for (const key of [
       "w",
@@ -98,7 +101,11 @@ function pad(label, key, fn) {
     b.setPointerCapture(e.pointerId);
     fn(key, true);
   };
-  b.onlostpointercapture = () => fn(key, false);
+  b.onlostpointercapture = () => {
+    b.classList.remove("held15");
+    fn(key, false);
+  };
+  b.addEventListener("gotpointercapture",()=>b.classList.add("held15"));
   b.onclick = (e) => {
     if (e.detail === 0) {
       fn(key, true);
@@ -201,7 +208,9 @@ function mountConsole(item) {
   work.before(strip);
   const hold = strip.firstChild;
   function freeze(on) {
+    if(on && !work.inert)work.dispatchEvent(new Event("pause15"));
     clock.freeze(on);
+    hold.setAttribute("aria-pressed",String(on));
     work.inert = on;
     work.classList.toggle("frozen5", on);
     hold.textContent = on ? "Resume game" : "Pause game";

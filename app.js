@@ -295,6 +295,7 @@ function render() {
   if (page === "workspace" && !embedded) return workbench();
   if (!q && page.startsWith("studio/")) {
     const pending = document.createElement("p");
+    pending.className="loading15";
     pending.textContent = "Opening studio…";
     main.append(pending);
     import("./lab.js")
@@ -308,6 +309,7 @@ function render() {
         }
       })
       .catch((e) => {
+        pending.className="";
         pending.textContent = e.message;
       });
     return;
@@ -318,6 +320,7 @@ function render() {
     let visible = Math.min(batch, matches.length);
     cards("Search results", matches.slice(0, visible), "search");
     const grid = main.querySelector(".grid");
+    grid?.querySelectorAll("strong a,small").forEach(el=>highlight15(el,q));
     const count = document.createElement("span");
     count.className = "match-count";
     count.setAttribute("role", "status");
@@ -335,6 +338,8 @@ function render() {
         const next = matches.slice(visible, visible + batch);
         const first = visible;
         grid.insertAdjacentHTML("beforeend", next.map(cardMarkup).join(""));
+        for(const card of Array.from(grid.children).slice(first))
+          card.querySelectorAll("strong a,small").forEach(el=>highlight15(el,q));
         visible += next.length;
         count.textContent = visible + " of " + matches.length + " matches";
         if (more.matches(":focus-visible") || visible === matches.length)
@@ -383,6 +388,7 @@ function render() {
     if (page === "connect-four")
       $(".panel p").textContent = "Play locally or face the computer. Your unfinished round resumes on this device.";
     item[4]();
+    if(page==="pdf-text-extractor")$("#work").addEventListener("change",()=>$("#work .send15")?.remove());
     enhanceWorkspace(item);
     if (games.includes(item)) mountConsole(item);
     else upgradeTool(item);
