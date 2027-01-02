@@ -2,7 +2,14 @@
 
 Selected documented releases, newest first. Earlier version labels are normalized to three parts.
 
-## 17.0.0 · Your home, files and release guide
+## 17.1.0 · A guide that grows with your workspace — 2027-01-02 · Build 17100
+
+- New · Search release notes and tool walkthroughs in Guide & updates.
+- New · Open Tab actions in Workspace to name, pin, move or duplicate a tab. Reopen recently closed tools and use saved sessions as templates.
+- Improved · Choose text size and high contrast in Dashboard. Navigate with visible focus outlines.
+- Fixed · Shared library loading now retries after failures. Percentage calculations avoid common decimal display errors.
+
+## 17.0.0 · Your home, files and release guide — 2027-01-02 · Build 17000
 
 - Open Customize home to reorder sections, see frequent tools or switch to a minimal view. Set a name, accent and start page in Dashboard.
 - Open Files to collect local files, review saved copies, compare sizes and batch-download a ZIP. Temporary selections disappear when you leave Files.

@@ -698,8 +698,9 @@ with sync_playwright() as p:
    session.detach()
   assert not errors,errors
   t.goto(url+'#home')
-  t.click('.version17')
-  t.wait_for_selector('.guide17')
+  t.click('.updates171 summary')
+  t.click('.updates171 a')
+  t.wait_for_selector('.guide17 summary')
   assert t.evaluate("releases17[0][0]") in t.locator('.guide17 summary').first.inner_text()
   assert t.evaluate("releases17[1][0]") in t.locator('.guide17 summary').nth(1).inner_text()
   t.goto(url+'#dashboard')

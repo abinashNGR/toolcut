@@ -57,3 +57,20 @@ jobs:
           trap 'kill $!' EXIT
           npx --yes lighthouse@12.8.2 http://127.0.0.1:8080/ --chrome-flags="--headless --no-sandbox" --only-categories=performance,accessibility --quiet --output=json --output-path=/tmp/report.json
           node -e "const r=require('/tmp/report.json');for(const [name,c] of Object.entries(r.categories)){console.log(name,c.score);for(const a of c.auditRefs)if(a.weight&&r.audits[a.id].score===0)console.log(a.id)}"
+  release-gate:
+    if: always()
+    needs: [verify, browsers, lighthouse]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Summarize release checks
+        env:
+          CHECKS: ${{ toJSON(needs) }}
+        run: |
+          node <<'NODE'
+          const [version,,,date,build]=require('./releases.json')[0];
+          const checks=Object.entries(JSON.parse(process.env.CHECKS));
+          const summary=['## ToolCut '+version+' · Build '+build+' · '+date,'',...checks.map(([name,x])=>'- '+name+' — '+x.result)];
+          require('fs').appendFileSync(process.env.GITHUB_STEP_SUMMARY,summary.join('\n')+'\n');
+          if(checks.some(([,x])=>x.result!=='success'))process.exitCode=1;
+          NODE

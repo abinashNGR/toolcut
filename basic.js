@@ -135,7 +135,7 @@ export function register(add, games) {
         Calculate: () => {
           const n =
             ($("#pct").valueAsNumber * $("#amount").valueAsNumber) / 100;
-          show(Number.isFinite(n) ? n : "Enter two valid numbers");
+          show(Number.isFinite(n) ? Number(n.toPrecision(15)) : "Enter two valid numbers");
         },
       },
     );

@@ -104,11 +104,20 @@ async function boot(register) {
 
   const version="v"+releases17[0][0];
   if(window===window.parent){
-    const link=document.createElement("a");
-    link.className="version17";
-    link.href="#guide";
-    link.textContent=version+" · Guide & updates";
-    $("footer")?.prepend(link);
+    const section=document.createElement("section");
+    section.className="wrap updates171";
+    section.setAttribute("aria-label","Guide and version details");
+    section.innerHTML='<details><summary>Guide & updates <b></b></summary><p></p><a href="#guide">Explore all releases and tool guides →</a></details>';
+    section.querySelector("b").textContent=version;
+    section.querySelector("p").textContent=releases17[0][1]+" · "+releases17[0][3]+" · Build "+releases17[0][4];
+    $("footer")?.before(section);
+    if(!private16&&!entry&&!location.hash&&!location.search){
+      const last=read("version171",null);
+      if(last!==version){
+        if(last || read("visits",{}) && Object.keys(read("visits",{})).length)toast("Updated to "+version+" · Open Guide & updates for details");
+        save("version171",version);
+      }
+    }
     if(!entry && !location.hash && !location.search && !document.body.dataset.page){
       const start=read("landing17","home");
       if(["dashboard","workspace","favorites","folders","games","files"].includes(start))
@@ -239,6 +248,7 @@ main.addEventListener("click", (e) => {
   const btn = e.target.closest(".save");
   if (!btn) return;
   const id = btn.dataset.id;
+  const prior=favorites;
   favorites = favorites.includes(id)
     ? favorites.filter((x) => x !== id)
     : [...favorites, id];
@@ -252,6 +262,7 @@ main.addEventListener("click", (e) => {
   if (save("favorites", favorites))
     toast(
       favorites.includes(id) ? "Saved to favorites" : "Removed from favorites",
+      ()=>{favorites=prior;save("favorites",favorites);render()},
     );
   if (["#favorites", "#dashboard"].includes(location.hash) && !search.value)
     render();
@@ -309,17 +320,17 @@ function render() {
   document.body.classList.toggle("embedded", embedded);
   document.body.classList.toggle("inBench", page === "workspace");
   $("#hero").hidden = !!item || page === "workspace";
+  const updates=document.querySelector(".updates171");
+  if(updates)updates.hidden=page==="guide"&&!q;
   if(!q && !embedded && page==="guide"){
     document.title="Guide & updates | ToolCut";
-    main.innerHTML='<section class="guide17"><a href="#home">← Home</a><h1>Guide & updates</h1><p>Selected releases, newest first. Earlier labels use three parts for consistency.</p><nav><a href="#dashboard">Dashboard</a> · <a href="#workspace">Workspace</a> · <a href="#files">Files</a> · <a href="#games">Games</a></nav></section>';
-    const guide=main.firstChild;
-    for(const [i,[v,title,notes]] of releases17.entries()){
-      const d=document.createElement("details"),summary=document.createElement("summary"),ul=document.createElement("ul");
-      summary.textContent=(i?"":"Current · ")+"v"+v+" · "+title;
-      d.open=!i;
-      for(const note of notes){const li=document.createElement("li");li.textContent=note;ul.append(li)}
-      d.append(summary,ul);guide.append(d);
-    }
+    $("#hero").hidden=true;
+    const guide=document.createElement("section");
+    guide.className="wrap guide17";
+    guide.setAttribute("aria-labelledby","guideTitle");
+    guide.textContent="Opening guide…";
+    main.append(guide);
+    import("./guide.js").then(m=>{if(guide.isConnected)m.mount(guide)}).catch(()=>guide.textContent="Guide unavailable. Reconnect and reload.");
     return;
   }
   if(!q && !embedded && page==="files"){
@@ -622,7 +633,7 @@ function render() {
   quickStart();
   main.insertAdjacentHTML(
     "beforeend",
-    '<div class="quick"><a href="#files">Files</a><a href="#guide">Guide · v' + releases17[0][0] + '</a><a href="#workspace">＋ Open workspace</a><a href="tools/workflow-builder/">Build a workflow</a><a href="#tools/Editors">Editors</a><a href="#tools/Construction">Construction</a></div>',
+    '<div class="quick"><a href="#files">Files</a><a href="#guide">Guide & updates</a><a href="#workspace">＋ Open workspace</a><a href="tools/workflow-builder/">Build a workflow</a><a href="#tools/Editors">Editors</a><a href="#tools/Construction">Construction</a></div>',
   );
   browse();
   const preferred=read("categories12",[]).filter(name=>Object.hasOwn(groups,name));

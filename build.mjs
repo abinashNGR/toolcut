@@ -8,12 +8,20 @@ const write = (path, content) => {
 };
 const base = "https://abinashngr.github.io/toolcut/";
 const releases=JSON.parse(read("releases.json"));
+const [version17,,,date17,build17]=releases[0];
+if(!date17||!build17)throw Error("Release date and build required");
+for(const [i,[,,,date,number]] of releases.entries()){
+  if(date==null&&number==null)continue;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||new Date(date).toISOString().slice(0,10)!==date||
+     !Number.isSafeInteger(number)||number<1||(i && (date>releases[i-1][3]||number>=releases[i-1][4])))throw Error("Check release date and build order");
+}
+console.log("ToolCut",version17,"build",build17,date17);
 if(!releases.length)throw Error("Add a release");
 for(const [i,[v,title,notes]] of releases.entries()){
   if(!/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(v)||!title.trim()||!notes.length||notes.some(n=>!n.trim())||
     (i && v.localeCompare(releases[i-1][0],"en",{numeric:true})>=0))throw Error("Invalid release or order: "+v);
 }
-fs.writeFileSync("CHANGELOG.md","# ToolCut releases\n\nSelected documented releases, newest first. Earlier version labels are normalized to three parts.\n\n"+releases.map(([v,t,notes])=>"## "+v+" · "+t+"\n\n"+notes.map(n=>"- "+n).join("\n")).join("\n\n")+"\n");
+fs.writeFileSync("CHANGELOG.md","# ToolCut releases\n\nSelected documented releases, newest first. Earlier version labels are normalized to three parts.\n\n"+releases.map(([v,t,notes,date,num])=>"## "+v+" · "+t+(date?" — "+date+" · Build "+num:"")+"\n\n"+notes.map(n=>"- "+n).join("\n")).join("\n\n")+"\n");
 const template = read("index.html");
 const units = [
   "breaks",
@@ -242,7 +250,7 @@ const assets = [...template.matchAll(/<script defer src="([^"]+)"/g)].map(
   (match) => match[1],
 );
 assets.push(
-  "desktop.js","files17.js",
+  "desktop.js","files17.js","guide.js",
   "lab.js",
   "lab-worker.js",
   "media6.js",

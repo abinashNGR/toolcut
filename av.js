@@ -183,12 +183,15 @@ export function register(add) {
               ? numeric("Time seconds", "startSec", 0)
               : clip),
         "Create",
-        async () => {
+        async ({signal,progress}) => {
           const f = pick(),
             v = (video = document.createElement("video"));
           const ready = (event) =>
             new Promise((resolve, reject) => {
-              v["on" + event] = resolve;
+              signal.throwIfAborted();
+              const abort=()=>reject(signal.reason);
+              signal.addEventListener("abort",abort,{once:true});
+              v["on" + event] = ()=>{signal.removeEventListener("abort",abort);resolve()};
               v.onerror = () => reject(Error("Unsupported video format."));
             });
           v.playsInline = true;
@@ -234,6 +237,8 @@ export function register(add) {
               const gif = GIFEncoder(),
                 scale = Math.min(1, 400 / Math.max(w, h));
               for (let t = a; t < b; t += 0.125) {
+                signal.throwIfAborted();
+                progress(Math.round((t-a)*8),Math.ceil((b-a)*8),"frames");
                 await seek(t);
                 const c = resize(
                     v,
@@ -281,11 +286,14 @@ export function register(add) {
               rec.onerror = () => reject(Error("Encoding failed."));
             });
             await v.play();
+            signal.throwIfAborted();
             rec.start();
             const stop = () => {
               if (rec.state === "recording") rec.stop();
             };
+            signal.addEventListener("abort",stop,{once:true});
             v.ontimeupdate = () => {
+              if(!signal.aborted)progress(Math.floor(v.currentTime-a),Math.ceil(b-a),"seconds");
               if (v.currentTime >= b) stop();
             };
             v.onended = stop;

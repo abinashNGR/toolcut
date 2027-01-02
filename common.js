@@ -44,16 +44,15 @@ function integer(id, min, max) {
   return n;
 }
 const numeric = (label, id, value) => field(label, id, value, "number");
-function library(name, src) {
-  if (window[name]) return Promise.resolve(window[name]);
-  return new Promise((resolve, reject) => {
-    const script = document.createElement("script");
-    script.src = "vendor/" + src + ".js";
-    script.onload = () => resolve(window[name]);
-    script.onerror = () =>
-      reject(Error("Could not load the library. Retry when connected."));
-    document.head.append(script);
-  });
+async function library(name,src){
+  if(window[name])return window[name];
+  const url="vendor/"+src+".js";
+  await loadScript(url);
+  if(!window[name]){
+    loadScript.cache.delete(url);
+    throw Error("Library unavailable. Reload and try again.");
+  }
+  return window[name];
 }
 function fileTask(html, label, fn) {
   let url,

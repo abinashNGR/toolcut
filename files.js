@@ -75,7 +75,7 @@ function registerFiles() {
     ],
   ])
     add("Images", name, desc, () => {
-      fileTask(imageInput + params, "Preview", async () => {
+      fileTask(imageInput + params + (name==="Passport Photo Maker"?"":'<label><input type="checkbox" id="alpha171" '+(name==="Image Converter"?"":"checked")+'> Preserve transparency (PNG or WebP)</label>'), "Preview", async () => {
         const file = $("[type=file]").files[0];
         if (!file) throw Error("Choose a photo.");
         const fmt = $("#format") ? val("format").toLowerCase() : "png";
@@ -83,6 +83,7 @@ function registerFiles() {
           h = $("#h")?.valueAsNumber,
           x = $("#x")?.valueAsNumber,
           y = $("#y")?.valueAsNumber;
+        const alpha=fmt!=="jpeg" && !!$("#alpha171")?.checked;
         const img = await createImageBitmap(file);
         try {
           let c;
@@ -95,7 +96,7 @@ function registerFiles() {
               throw Error(
                 "Stay within " + img.width + " × " + img.height + " px.",
               );
-            c = resize(img, w, h, x, y, w, h);
+            c = resize(img, w, h, x, y, w, h,alpha);
           } else if (name === "Passport Photo Maker") {
             const scale = Math.min(img.width / 413, img.height / 531);
             c = resize(
@@ -107,7 +108,7 @@ function registerFiles() {
               scale * 413,
               scale * 531,
             );
-          } else c = resize(img, w ?? img.width, h ?? img.height);
+          } else c = resize(img, w ?? img.width, h ?? img.height,0,0,img.width,img.height,alpha);
           const blob = await canvasBlob(c, "image/" + fmt);
           return [blob, "photo." + blob.type.split("/")[1], c];
         } finally {
@@ -138,7 +139,7 @@ function registerFiles() {
               ? choice("Degrees", "degrees", [90, 180, 270])
               : ""),
         "Create PDF",
-        async () => {
+        async ({signal,progress}) => {
           const files = Array.from($("[type=file]").files);
           if (files.length < (merge ? 2 : 1))
             throw Error(merge ? "Select at least two PDFs." : "Choose a file.");
@@ -150,7 +151,9 @@ function registerFiles() {
             "pdf-lib.min",
           );
           const doc = await PDFDocument.create();
-          for (const file of files) {
+          for (const [index,file] of files.entries()) {
+            signal.throwIfAborted();
+            progress(index,files.length);
             if (images) {
               const img = await createImageBitmap(file);
               const c = resize(img, img.width, img.height);
@@ -186,6 +189,8 @@ function registerFiles() {
               doc.addPage(page);
             }
           }
+          signal.throwIfAborted();
+          progress(files.length,files.length);
           return [
             new Blob([await doc.save()], { type: "application/pdf" }),
             "toolcut.pdf",

@@ -1,6 +1,6 @@
 // Only ToolCut-owned keys participate in export and restore.
 const knownKeys = [
-  "battery17","sort7","name17","landing17","minimal17","order17","color17",
+  "type171","contrast171","battery17","sort7","name17","landing17","minimal17","order17","color17",
   "hover11",
   "categories12",
   "motion14","backdrop14","accent15","tile16","editorWidth16","railWidth16",
@@ -56,7 +56,7 @@ function privateFlag16(){
 }
 const private16=privateFlag16();
 const activity16=k=>["recent","search15","visits","lastFolder13","recentFolders14","names6","downloads16","arcadeDays"].includes(k) ||
-  /^(lastBench|benchHistory)(@.+)?$/.test(k);
+  /^(lastBench|benchHistory|layout171)(@.+)?$/.test(k);
 if(window===window.parent && !private16){
   try{
     const days=read("expiry16",0),last=read("seen16",0);
@@ -137,6 +137,8 @@ function exportBackup() {
   );
 }
 function validSetting(k, v) {
+  if(k==="type171")return ["Default","Large","Extra large"].includes(v);
+  if(k==="contrast171")return ["Standard","High"].includes(v);
   if(k==="name17")return typeof v==="string"&&v.length<=32;
   if(k==="landing17")return ["home","dashboard","workspace","favorites","folders","games","files"].includes(v);
   if(k==="battery17"||k==="minimal17")return typeof v==="boolean";

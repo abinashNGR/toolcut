@@ -116,15 +116,20 @@ function workbench() {
     }
     save(draftKey(t.id), el.value);
   }
-  function open(id) {
+  let serial=0,dragTab=null,restoring=true;
+  const layoutKey="layout171"+suffix;
+  const saved=read("historyEnabled",true)?read(layoutKey,{}):{};
+  const closedTabs=[];
+  function open(id,copy=false,meta={}) {
+    copy=copy===true;
     if (!valid(id)) return;
-    const found = tabs.find((t) => t.id === id);
-    if (found) return activate(found);
+    const found = tabs.find((t) => t.id === id && !t.copy);
+    if (found && !copy) return activate(found);
     if (tabs.length >= 8) return toast("Close a tab before opening another.");
     const item = itemById.get(id),
       frame = document.createElement("iframe"),
       box = document.createElement("div"),
-      t = { id, title: item[0], frame, box };
+      t = { id, uid:copy?id+"#"+(++serial):id, title:meta.title||item[0], pinned:!!meta.pinned, copy, transient:copy, frame, box };
     box.className = "slot loading";
     frame.title = t.title;
     frame.onload = () => {
@@ -153,7 +158,7 @@ function workbench() {
           upload.files=transfer.files;
           upload.dispatchEvent(new Event("change",{bubbles:true}));
         } else toast("Choose the input in the opened tool.");
-      } else if (area && persist.checked && typeof draft === "string") {
+      } else if (!copy && area && persist.checked && typeof draft === "string") {
         area.value = draft;
         area.dispatchEvent(new Event("input", { bubbles: true }));
       }
@@ -179,6 +184,7 @@ function workbench() {
     box.append(frame);
     panes.append(box);
     tabs.push(t);
+    if(!restoring && t.pinned)tabs.sort((a,b)=>Number(b.pinned)-Number(a.pinned));
     activate(t);
   }
   function activate(t) {
@@ -190,7 +196,9 @@ function workbench() {
   }
   function remember() {
     if (!read("historyEnabled", true)) return;
-    const ids = tabs.map((t) => t.id);
+    if(restoring)return;
+    save(layoutKey,{split,active:tabs.indexOf(selected),second:tabs.indexOf(other),tabs:tabs.map(({id,title,pinned,copy})=>({id,title,pinned,copy}))});
+    const ids = [...new Set(tabs.map((t) => t.id))];
     save(lastKey, ids);
     if (ids.length) {
       const history = [
@@ -201,17 +209,56 @@ function workbench() {
     }
   }
   let closedTool;
+  const actions=document.createElement("dialog");
+  actions.className="dialog13 tabActions171";
+  actions.setAttribute("aria-label","Tab actions");
+  shelf.append(actions);
+  function move(t,to){
+    const i=tabs.indexOf(t);
+    if(i<0||!tabs[to]||tabs[to].pinned!==t.pinned)return;
+    tabs.splice(to,0,...tabs.splice(i,1));paint();
+  }
+  function menu(){
+    const t=selected;
+    actions.replaceChildren();
+    function add(label,fn){actions.append(button(label,()=>{actions.close();fn()}))}
+    add("Close menu",()=>{});
+    if(t){
+      const title=document.createElement("input");
+      title.value=t.title;title.maxLength=40;title.setAttribute("aria-label","Tab name");
+      actions.append(title);
+      add("Rename",()=>{t.frame.title=t.title=title.value.trim()||itemById.get(t.id)[0];paint()});
+      add(t.pinned?"Unpin tab":"Pin tab",()=>{
+        t.pinned=!t.pinned;tabs.sort((a,b)=>Number(b.pinned)-Number(a.pinned));paint();
+      });
+      add("Duplicate tool",()=>open(t.id,true,{title:t.title+" (copy)"}));
+      add("Move left",()=>move(t,tabs.indexOf(t)-1));
+      add("Move right",()=>move(t,tabs.indexOf(t)+1));
+    }
+    for(const entry of closedTabs)
+      add("Reopen "+entry.title,()=>{
+        if(tabs.length>=8)return toast("Close a tab first.");
+        closedTabs.splice(closedTabs.indexOf(entry),1);
+        open(entry.id,entry.copy,entry);
+      });
+    const help=document.createElement("p");
+    help.textContent="Alt + 1–8 switches tabs. Ctrl or ⌘ + K opens the picker. Use Sessions to save a template. Copies open fresh and do not save drafts. Reopening restores tools, not files.";
+    actions.append(help);
+    actions.showModal();
+  }
+  $("#brOptions").after(button("Tab actions",menu));
   const next10=document.createElement("div");
   next10.className="deck5 next10";
   $("#benchTools").after(next10);
   function paint(reorder = true) {
     next10.replaceChildren();
-    if(closedTool && !tabs.some(t=>t.id===closedTool))
+    if(closedTool && !tabs.some(t=>t.id===closedTool&&!t.copy))
       next10.append(button("Reopen "+itemById.get(closedTool)[0],()=>{
         if(tabs.length>=8)return toast("Close a tab first.");
         const id=closedTool;
         closedTool=null;
-        open(id);
+        const i=closedTabs.findIndex(t=>t.id===id&&!t.copy);
+        open(id,false,i<0?{}:closedTabs.splice(i,1)[0]);
       }));
     const next={
       "json-formatter":["json-to-apex","json-to-csv"],
@@ -238,9 +285,12 @@ function workbench() {
       const wrap = document.createElement("span"),
         tab = button(t.title, () => activate(t)),
         close = button("×", () => {
+          if(t.pinned)return toast("Unpin the tab to close it.");
+          closedTabs.unshift({id:t.id,title:t.title,copy:t.copy});
+          closedTabs.length=Math.min(6,closedTabs.length);
           saveDraft(t);
           clearTimeout(t.timeout);
-          closedTool=t.id;
+          closedTool=t.copy?null:t.id;
           tabs.splice(tabs.indexOf(t), 1);
           t.box.remove();
           if (selected === t) selected = tabs.includes(other) ? other : tabs[0];
@@ -260,15 +310,21 @@ function workbench() {
         e.preventDefault();
         tab.classList.remove("drop17");
         if(t===selected||e.dataTransfer.getData("application/x-toolcut-result")!==selected?.id)return;
-        choice.value=t.id;
+        choice.value=t.uid;
         $("#send").click();
       };
+      wrap.draggable=true;
+      wrap.classList.toggle("pinned171",t.pinned);
+      wrap.ondragstart=e=>{dragTab=t;e.dataTransfer.setData("text/plain",t.title)};
+      wrap.ondragover=e=>{if(dragTab)e.preventDefault()};
+      wrap.ondrop=e=>{if(dragTab){e.preventDefault();move(dragTab,tabs.indexOf(t));dragTab=null}};
+      wrap.ondragend=()=>dragTab=null;
       wrap.append(tab, close);
       bar.append(wrap);
       t.box.hidden = t !== selected && !(dual && t === other);
       t.box.classList.toggle("current", selected === t);
       if (reorder) t.box.style.order = t === selected ? 0 : 1;
-      if (t !== selected) choice.add(new Option(t.title, t.id));
+      if (t !== selected) choice.add(new Option(t.title, t.uid));
       const doc = inside(t);
       if (doc?.body) {
         doc.body.classList.toggle(
@@ -278,7 +334,7 @@ function workbench() {
         doc.body.dataset.accent = document.body.dataset.accent;
       }
     }
-    if (other) choice.value = other.id;
+    if (other) choice.value = other.uid;
     $("#send").disabled = tabs.length < 2;
     choice.disabled = tabs.length < 2;
     $("#splitView").setAttribute("aria-pressed", dual);
@@ -314,6 +370,7 @@ function workbench() {
     if (!results.length) list.textContent = "No matching tools.";
   }
   function hotkey(e) {
+    if(actions.open)return;
     if(e.altKey && !e.ctrlKey && !e.metaKey && !picker.open && !options.open && /^Digit[1-8]$/.test(e.code)){
       const tab=tabs[Number(e.code.at(-1))-1];
       if(tab){e.preventDefault();activate(tab);bar.querySelector("[aria-pressed=true]")?.scrollIntoView({block:"nearest",inline:"nearest"})}
@@ -348,7 +405,7 @@ function workbench() {
       document.body.classList.toggle("focused"),
     );
   $("#send").onclick = () => {
-    const dest = tabs.find((t) => t.id === choice.value),
+    const dest = tabs.find((t) => t.uid === choice.value),
       src = inside(selected),
       target = inside(dest);
     if (!dest?.ready || !selected?.ready)
@@ -481,7 +538,7 @@ function workbench() {
     options.showModal();
   };
   $("#clearBench").onclick = () => {
-    old = [];
+    old = [];closedTabs.length=0;save(layoutKey,{});
     save(historyKey, []);
     save(lastKey, []);
     closedTool=null;
@@ -514,13 +571,18 @@ function workbench() {
   if(incoming && valid(incoming.id)){
     initial.filter(id=>id!==incoming.id).slice(0,7).forEach(open);
     open(incoming.id);
-  } else initial.forEach(open);
+  } else if(!requested && Array.isArray(saved.tabs)&&saved.tabs.length&&saved.tabs.length<=8&&saved.tabs.every(t=>t&&valid(t.id))){
+    saved.tabs.forEach(t=>open(t.id,t.copy,t));
+    selected=tabs[saved.active]||tabs[0];other=tabs[saved.second];
+    split=!!saved.split;
+  } else initial.forEach(id=>open(id));
   if (valid(requested)) open(requested);
+  restoring=false;paint();
 }
 
 function clearProject6(id, drafts = false, onlyDrafts = false) {
   const suffix = "@" + id;
-  const keys = onlyDrafts ? [] : ["lastBench", "benchHistory"];
+  const keys = onlyDrafts ? [] : ["lastBench", "benchHistory","layout171"];
   if (drafts) keys.push(...tools.map((t) => "draft-" + slug(t)));
   for (const key of keys) {
     pendingData.delete(key + suffix);

@@ -13,13 +13,19 @@ function softReveal(el, scale = 1) {
   );
 }
 let toastTimer;
-function toast(text) {
+function toast(text,undo) {
   const el = $("#toast");
   el.dataset.kind=/error|failed|unavailable|unable|incompatible/i.test(text)?"error":/choose|select|first|limit|close/i.test(text)?"notice":"success";
   el.textContent = text;
+  if(undo){
+    const button=document.createElement("button");
+    button.textContent="Undo";
+    button.onclick=()=>{undo();toast("Undone")};
+    el.append(" ",button);
+  }
   el.classList.add("on");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove("on"), 2100);
+  toastTimer = setTimeout(() => el.classList.remove("on"), undo?7000:2500);
 }
 const accents16=["Violet","Ocean","Rose","Forest","Amber","Indigo","Berry"];
 function offerUpdate17(){
@@ -568,6 +574,7 @@ function dashboardSettings() {
     save("visits", {});
     save("arcadeDays", [-1, 0]);
     save("benchHistory", []);
+    save("layout171",{});
     save("lastBench", []);
     for (const p of read("projects6", [])) clearProject6(p.id);
     render();
@@ -987,6 +994,8 @@ function settings6(deck) {
   settings.className = "deck5";
   settings.innerHTML =
     '<label>Display name<input id="name17" maxlength="32" placeholder="Optional"></label>'+
+    choice("Text size","type171",["Default","Large","Extra large"])+
+    choice("Contrast","contrast171",["Standard","High"])+
     choice("Start page","landing17",["home","workspace","dashboard","favorites","folders","games","files"])+
     '<label>Custom accent<input type="color" id="color17"></label>'+
     choice("Accent", "accent15", accents16) +
@@ -1003,7 +1012,7 @@ function settings6(deck) {
     el.onchange=()=>{save(id,el.value);display14()};
     if(id==="name17")el.oninput=()=>save(id,el.value);
   }
-  for(const id of ["motion14","backdrop14","accent15","tile16"]){
+  for(const id of ["motion14","backdrop14","accent15","tile16","type171","contrast171"]){
     const select=$("#"+id);
     select.value=id==="accent15"?document.body.dataset.accent:read(id,select.options[0].value);
     select.onchange=()=>{if(id==="accent15")save("color17","");save(id,select.value);display14()};
@@ -1476,6 +1485,8 @@ function display14(){
     body.style.setProperty("--picked17",color);
     body.classList.add("picked17");
   }else body.classList.remove("picked17");
+  body.dataset.type=read("type171","Default");
+  body.dataset.contrast=read("contrast171","Standard");
   body.dataset.motion=read("motion14","Full");
   body.dataset.backdrop=read("backdrop14","Mesh");
 }
