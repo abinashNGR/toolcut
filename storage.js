@@ -55,7 +55,7 @@ function privateFlag16(){
   try{return sessionStorage.getItem("toolcutPrivate16")==="1"}catch{return false}
 }
 const private16=privateFlag16();
-const activity16=k=>["desktops18","challenges18","activity18"].includes(k)||k.startsWith("rounds173-")||["recent","search15","visits","lastFolder13","recentFolders14","names6","downloads16","arcadeDays"].includes(k) ||
+const activity16=k=>["desktops18","desktopIndex18","challenges18","activity18"].includes(k)||k.startsWith("rounds173-")||["recent","search15","visits","lastFolder13","recentFolders14","names6","downloads16","arcadeDays"].includes(k) ||
   /^(lastBench|benchHistory|layout171)(@.+)?$/.test(k);
 if(window===window.parent && !private16){
   try{

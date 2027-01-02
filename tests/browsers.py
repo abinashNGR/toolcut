@@ -919,6 +919,7 @@ with sync_playwright() as p:
   t.fill('.picker8 input','10 km to m')
   assert t.inner_text('.picker8 section a:first-child span')=='10000 m',t.inner_text('.picker8 section')
   t.keyboard.press('Escape')
+  t.wait_for_selector(".picker8",state="detached")
   t.click('.hub18 a[href="#desktop"]')
   t.wait_for_selector('.window18 iframe')
   assert t.locator('.window18').count()==2
@@ -971,4 +972,24 @@ with sync_playwright() as p:
   t.get_by_text('Replay steps',exact=True).click()
   t.wait_for_selector('#result a')
   assert not errors, errors
+  t.goto(url+'#personalize')
+  t.get_by_text('Password-protected backup',exact=True).click()
+  t.get_by_label('Backup passphrase').fill('sample for test only')
+  with t.expect_download() as enc18:t.get_by_text('Encrypt & download',exact=True).click()
+  assert enc18.value.path().read_bytes()[:4]==b'TC18'
+  t.goto(url+'#files')
+  zipped=io.BytesIO()
+  with zipfile.ZipFile(zipped,'w') as archive:archive.writestr('sub/readme.txt','sample')
+  t.set_input_files('[aria-label="Add files"]',dict(name='test.zip',mimeType='application/zip',buffer=zipped.getvalue()))
+  t.click('.extra18 summary')
+  t.get_by_text('Extract ZIP',exact=True).click()
+  t.wait_for_selector('.entries17 label:has-text("readme.txt")')
+  t.goto(url+'tools/image-compressor/')
+  t.fill('#target173','50')
+  t.get_by_text('Batch target size',exact=True).click()
+  t.set_input_files('[aria-label="Batch images"]',[dict(name='img.png',mimeType='image/png',buffer=transparent.getvalue())])
+  with t.expect_download() as out18:t.get_by_text('Compress batch to ZIP',exact=True).click()
+  with zipfile.ZipFile(out18.value.path()) as archive:
+   assert len(archive.read('image-1.jpg'))<=51200
+  assert not errors,errors
   b.close()

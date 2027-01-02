@@ -57,6 +57,22 @@ jobs:
           trap 'kill $!' EXIT
           npx --yes lighthouse@12.8.2 http://127.0.0.1:8080/ --chrome-flags="--headless --no-sandbox" --only-categories=performance,accessibility --quiet --output=json --output-path=/tmp/report.json
           node -e "const r=require('/tmp/report.json');for(const key of ['largest-contentful-paint','cumulative-layout-shift','total-blocking-time'])console.log(key,r.audits[key].displayValue);for(const [name,c] of Object.entries(r.categories)){console.log(name,c.score);for(const a of c.auditRefs)if(a.weight&&r.audits[a.id].score===0)console.log(a.id)}"
+          node <<'NODE'
+          const {categories,audits}=require('/tmp/report.json');
+          const metrics=[
+            ['Performance',Math.round(categories.performance.score*100),97],
+            ['Accessibility',Math.round(categories.accessibility.score*100),100],
+            ['Layout shift',audits['cumulative-layout-shift'].numericValue,0.05]
+          ];
+          const summary=['## Mobile homepage','Metric | Measured | Target','---|---:|---:'];
+          for(const [name,value,target] of metrics){
+            const lower=name==='Layout shift';
+            summary.push([name,value.toFixed(lower?3:0),(lower?'< ':'≥ ')+target].join(' | '));
+            if(lower?value>=target:value<target)
+              console.log('::warning title=Mobile homepage::'+name+' outside target ('+value+')');
+          }
+          require('fs').appendFileSync(process.env.GITHUB_STEP_SUMMARY,summary.join('\n')+'\n');
+          NODE
   release-gate:
     if: always()
     needs: [verify, browsers, lighthouse]

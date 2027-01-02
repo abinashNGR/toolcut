@@ -16,7 +16,14 @@ export function desktop(root){
   const pair=ids=>ids.map((id,i)=>({id,x:i%2/2,y:Math.floor(i/2)/Math.ceil(ids.length/2),w:ids.length===1?1:.5,h:1/Math.ceil(ids.length/2),hidden:false}));
   if(!data.length)data.push({name:"Main",rows:pair(["json-formatter","code-editor"]),snapshot:[]});
   let active=0,z=1,closed=[],current=null;
-  if(start?.length && data.length<5){active=data.length;data.push({name:"Studio "+(active+1),rows:pair(start),snapshot:[]})}
+  const oldIndex=historyOn()?read("desktopIndex18",0):0;
+  if(Number.isInteger(oldIndex)&&data[oldIndex])active=oldIndex;
+  if(start?.length){
+    const existing=data.findIndex(d=>d.rows.map(r=>r.id).join()===start.join());
+    if(existing>=0)active=existing;
+    else if(data.length<5){active=data.length;data.push({name:"Studio "+(active+1),rows:pair(start),snapshot:[]})}
+    else toast("Remove a desktop before opening a new pair.");
+  }
   const live=new Map();
   function saveAll(){if(historyOn())save("desktops18",data)}
   function choices(){
@@ -82,6 +89,13 @@ export function desktop(root){
     });
     for(const handle of [head,win.lastChild]){
       const sizing=handle!==head;
+      if(sizing)handle.onkeydown=e=>{
+        if(!e.key.startsWith("Arrow"))return;
+        e.preventDefault();
+        row.w=clamp(row.w+(e.key==="ArrowRight" ? .05:e.key==="ArrowLeft"?-.05:0),.22,1);
+        row.h=clamp(row.h+(e.key==="ArrowDown" ? .05:e.key==="ArrowUp"?-.05:0),.2,1);
+        place(row);saveAll();
+      };
       handle.onpointerdown=e=>{
         if(!e.isPrimary||e.button!==0||(!sizing&&e.target.closest("button")))return;
         const x=win.offsetLeft,y=win.offsetTop,w=win.offsetWidth,h=win.offsetHeight,W=stage.clientWidth,H=stage.clientHeight;
@@ -98,6 +112,7 @@ export function desktop(root){
   }
   function switchTo(index){
     active=index;current=null;
+    if(historyOn())save("desktopIndex18",index);
     desks.replaceChildren(...data.map((d,i)=>new Option(d.name,i)));desks.selectedIndex=active;
     for(const [row,{win,task}] of live){
       const here=data[active].rows.includes(row);

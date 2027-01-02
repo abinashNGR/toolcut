@@ -588,7 +588,7 @@ function dashboardSettings() {
     save("recentFolders14",[]);
     save("visits", {});
     save("arcadeDays", [-1, 0]);
-    save("desktops18",[]);save("challenges18",[]);save("activity18",[]);
+    save("desktops18",[]);save("desktopIndex18",0);save("challenges18",[]);save("activity18",[]);
     for(const game of games)save("rounds173-"+slug(game),0);
     save("benchHistory", []);
     save("layout171",{});
@@ -1333,6 +1333,7 @@ function launch8() {
   field.oninput = suggest;
   box.onkeydown = e => {
     if (e.isComposing) return;
+    if(e.key==="Escape"){e.preventDefault();e.stopPropagation();box.close();return}
     if (e.key === "Enter" && e.target === field) list.firstChild?.click?.();
     if (!["ArrowDown","ArrowUp"].includes(e.key)) return;
     e.preventDefault();
