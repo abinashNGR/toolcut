@@ -100,6 +100,13 @@ function startWorkspace() {
       )
       .join("") +
     '</div><p id="offline"></p>';
+  const categories=document.createElement("details");
+  categories.className="browse171";
+  categories.open=true;
+  categories.innerHTML="<summary>Tool categories</summary>";
+  const heading=drawer.querySelector("h3");
+  for(const a of drawer.querySelectorAll('a[href^="#tools/"]'))categories.append(a);
+  heading.replaceWith(categories);
   menu.onclick = () => {
     drawer.setAttribute("aria-label", "Tool categories and settings");
     drawer.showModal();

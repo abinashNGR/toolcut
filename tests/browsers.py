@@ -747,4 +747,56 @@ with sync_playwright() as p:
   t.get_by_text("Restart round",exact=True).click()
   t.wait_for_selector("#reset5")
   assert not errors,errors
+  t=b.new_page(viewport={'width':390,'height':844},reduced_motion='reduce',service_workers='block')
+  t.on('pageerror',lambda e:errors.append(str(e.stack or e)))
+  t.set_default_timeout(12000)
+  t.goto(url+'#guide')
+  t.wait_for_selector('section.wrap.guide17 summary')
+  version=t.evaluate('releases17[0][0]')
+  assert version in t.inner_text('.build171')
+  t.fill('.guide17 input','SOQL_EXECUTE_BEGIN')
+  assert t.locator('.guide17 details:visible').count()==1
+  assert t.locator('.guide17 details:visible a').get_attribute('href')=='tools/debug-log-analyzer/'
+  t.fill('.guide17 input','')
+  assert t.evaluate('document.documentElement.scrollWidth<=innerWidth')
+  t.goto(url+'#dashboard')
+  t.select_option('#type171','Large')
+  t.select_option('#contrast171','High')
+  t.goto(url+'#guide')
+  t.reload()
+  t.wait_for_selector('.guide17 summary')
+  assert t.evaluate("document.body.dataset.contrast==='High' && document.body.dataset.type==='Large'")
+  assert t.evaluate('document.documentElement.scrollWidth<=innerWidth')
+  t.set_viewport_size({'width':1280,'height':840})
+  t.goto(url+'#workspace')
+  def menu171(label):
+   t.get_by_text('Tab actions',exact=True).click()
+   t.locator('.tabActions171').get_by_text(label,exact=True).click()
+  t.get_by_text('Tab actions',exact=True).click()
+  t.fill('.tabActions171 input','My parser')
+  t.locator('.tabActions171').get_by_text('Rename',exact=True).click()
+  menu171('Pin tab')
+  menu171('Duplicate tool')
+  assert t.locator('.benchTabs span').count()==3
+  t.click('#splitView')
+  t.reload()
+  t.wait_for_selector('.panes.dual')
+  assert t.locator('.benchTabs span').count()==3
+  assert 'My parser' in t.inner_text('.pinned171')
+  t.get_by_label('Close My parser (copy)',exact=True).click()
+  menu171('Reopen My parser (copy)')
+  assert t.locator('.benchTabs span').count()==3
+  t.goto(url+'tools/percentage-calculator/')
+  t.fill('#pct','10');t.fill('#amount','0.07')
+  t.click('#work .action')
+  assert t.inner_text('output')=='0.007'
+  t.goto(url+'tools/image-resizer/')
+  transparent=io.BytesIO()
+  Image.new('RGBA',(2,2),(10,20,30,0)).save(transparent,format='PNG')
+  t.set_input_files('#work input[type=file]',dict(name='alpha.png',mimeType='image/png',buffer=transparent.getvalue()))
+  t.click('#work .action')
+  with t.expect_download() as out171:t.click('#result a')
+  with Image.open(out171.value.path()) as img:
+   assert img.convert('RGBA').getpixel((0,0))[3]==0
+  assert not errors,errors
   b.close()

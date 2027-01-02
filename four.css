@@ -1932,3 +1932,8 @@ body :is(a,button,summary,input,select,textarea):focus-visible {outline:3px soli
 @media(prefers-reduced-motion:no-preference){
  body[data-motion=Full] :is(.updates171 details[open] p,.tabActions171[open],.folders13:not([hidden])){animation:rise14 .18s ease-out}
 }
+.browse171 summary {cursor:pointer;font-weight:700;padding:14px 0;color:var(--ink)}
+.browse171[open] summary {color:var(--purple)}
+.browse171 a {display:block;min-height:42px;padding:10px 12px}
+.browse171 a:hover {background:var(--hero);border-radius:10px}
+.updates171+footer {margin-top:18px}

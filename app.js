@@ -114,7 +114,7 @@ async function boot(register) {
     if(!private16&&!entry&&!location.hash&&!location.search){
       const last=read("version171",null);
       if(last!==version){
-        if(last || read("visits",{}) && Object.keys(read("visits",{})).length)toast("Updated to "+version+" · Open Guide & updates for details");
+        if(last || Object.keys(read("visits",{})).length)toast("Updated to "+version+" · Open Guide & updates for details");
         save("version171",version);
       }
     }
@@ -262,7 +262,10 @@ main.addEventListener("click", (e) => {
   if (save("favorites", favorites))
     toast(
       favorites.includes(id) ? "Saved to favorites" : "Removed from favorites",
-      ()=>{favorites=prior;save("favorites",favorites);render()},
+      ()=>{favorites=prior;save("favorites",favorites);
+        if(["#favorites","#dashboard"].includes(location.hash)||sort?.selectedIndex===3)render();
+        else for(const b of main.querySelectorAll(".save"))b.setAttribute("aria-pressed",String(favorites.includes(b.dataset.id)));
+      },
     );
   if (["#favorites", "#dashboard"].includes(location.hash) && !search.value)
     render();

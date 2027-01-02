@@ -195,7 +195,7 @@ Arcade rounds with difficulty selection show the recent best for that level from
 
 ### Publish a new version
 
-1. Create a release branch from the latest main. Prepend one entry to releases.json with the version, short heading and a list of user-facing changes. Include where to find each feature, any migration step and any impact on saved work.
+1. Create a release branch from the latest main. Prepend an entry to releases.json with five fields in order — version, short heading, list of user-facing changes, release date (YYYY-MM-DD) and increasing integer build number. Prefix change notes with New ·, Improved · or Fixed · to display badges. Include where to find each feature, any migration step and any impact on saved work.
 2. Use major.minor.patch. From 17.0.0, choose 17.0.1 for a fix, 17.1.0 for a compatible feature or 18.0.0 for a breaking change. Keep published entries in descending order. The app version and backup schema version are independent.
 3. Run `node build.mjs` and commit generated changes including catalog.js, CHANGELOG.md and sw.js. The build checks the release order and refreshes the offline cache fingerprint. Keep release notes out of generated files when editing.
 4. Push the branch and verify all regression jobs, including the mobile Lighthouse report and three browser engines. Check the Guide, saved preferences, private mode, offline use and upgrades from the previous build. Test migrations using disposable data.
@@ -206,3 +206,11 @@ Arcade rounds with difficulty selection show the recent best for that level from
 Customize home supports drag ordering, arrows and section visibility. To open another page by default, set Start page in Dashboard. Explicit links still open their destination. The Files page stages selections temporarily. Choose two images to compare them, or select a batch for ZIP download. A saved copy stays on your device until removed in its original tool. In Workspace, drag a generated download onto a compatible tab or use Send result.
 
 The optional reduced frame rate affects supported canvas games. In Visual SOQL Builder, use nested child relationships only with an API and query context that support them. Debug Log Analyzer groups exact query text, which can include different runtime bind values.
+
+## ToolCut 17.1.0
+
+Open the Guide & updates section above the footer to see the current version, build and date. Expand it to open the searchable guide. The archive lists selected releases and only shows dates where recorded. The release-gate job summarizes CI and fails if any prerequisite fails. Publish only the tested commit after the gate passes.
+
+Workspace → Tab actions manages the active tab. Pinned tabs stay at the front. Reorder by dragging or use Move left and Move right within each group. With activity history on, the layout is saved per project. Reopen up to six recently closed tools during a workspace visit. Duplicates are fresh instances and never write the original draft. File selections and tool results are temporary. Enable text drafts only for non-sensitive content.
+
+Dashboard → Text size and Contrast adjusts reading preferences. PNG resizing and cropping retain transparency by default. Image Converter offers a transparency switch for PNG and WebP.

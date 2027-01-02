@@ -408,7 +408,8 @@ export function register(add, games) {
         b.setPointerCapture(e.pointerId);
         steer(key);
       };
-      b.onlostpointercapture = release;
+      b.onlostpointercapture = b.onpointercancel = release;
+      b.onclick = e=>{if(e.detail===0){steer(key);if(!snake){paddle=oldPaddle=Math.max(0,Math.min(310,paddle+move*18));release();draw()}}};
       $(".controls").append(b);
     }
     window.addEventListener("keydown", keydown);
