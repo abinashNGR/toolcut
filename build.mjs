@@ -22,7 +22,8 @@ for(const [i,[v,title,notes]] of releases.entries()){
     (i && v.localeCompare(releases[i-1][0],"en",{numeric:true})>=0))throw Error("Invalid release or order: "+v);
 }
 fs.writeFileSync("CHANGELOG.md","# ToolCut releases\n\nSelected documented releases, newest first. Earlier version labels are normalized to three parts.\n\n"+releases.map(([v,t,notes,date,num])=>"## "+v+" · "+t+(date?" — "+date+" · Build "+num:"")+"\n\n"+notes.map(n=>"- "+n).join("\n")).join("\n\n")+"\n");
-const template = read("index.html");
+// Only the root page paints the landing layout before the app boots.
+const template = read("index.html").replace('<body class="landing">','<body>');
 const units = [
   "breaks",
   "pro",

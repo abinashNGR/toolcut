@@ -127,7 +127,7 @@ function startWorkspace() {
       navigator.serviceWorker.addEventListener("controllerchange", () =>
         offerUpdate17(),
       );
-    navigator.serviceWorker
+    const install=()=>navigator.serviceWorker
       .register("sw.js", { updateViaCache: "none" })
       .then(() => navigator.serviceWorker.ready)
       .then(
@@ -136,6 +136,8 @@ function startWorkspace() {
             "Offline cache enabled · Revisit saved pages without a connection."),
       )
       .catch(() => ($("#offline").textContent = "Offline cache unavailable."));
+    if(document.readyState==="complete")install();
+    else window.addEventListener("load",install,{once:true});
   }
 }
 function enhanceWorkspace(item) {

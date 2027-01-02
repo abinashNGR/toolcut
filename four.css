@@ -1753,8 +1753,8 @@ body:not(.list) main>.related14>.card {flex:1 0 min(245px,87%);scroll-snap-align
  body[data-motion="Full"].landing .verbs14 b:nth-child(2){animation-delay:1.05s}
  body[data-motion="Full"].landing .verbs14 b:nth-child(3){animation-delay:2.2s}
  body[data-motion="Full"].landing .verbs14 b:nth-child(4){animation-delay:3.35s}
- .landing .eyebrow b,.folder13 small,.landing .intro h1,.heroLinks14,.top14,.recent14,.picker8 a:nth-child(-n+8),.folders13>.folder13:nth-child(-n+12),.search14 .grid .card:nth-child(-n+12){animation:rise14 240ms ease-out backwards}
- body[data-motion="Full"] :is(.eyebrow b:nth-of-type(2),.intro h1,.folders13>:nth-child(4n+2)),body.search14[data-motion="Full"] .grid>:nth-child(4n+2){animation-delay:35ms}
+ .landing .eyebrow b,.folder13 small,.heroLinks14,.top14,.recent14,.picker8 a:nth-child(-n+8),.folders13>.folder13:nth-child(-n+6),.search14 .grid .card:nth-child(-n+12){animation:rise14 240ms ease-out backwards}
+ body[data-motion="Full"] :is(.eyebrow b:nth-of-type(2),.folders13>:nth-child(4n+2)),body.search14[data-motion="Full"] .grid>:nth-child(4n+2){animation-delay:35ms}
  body[data-motion="Full"] :is(.eyebrow b:nth-of-type(3),.heroLinks14,.folders13>:nth-child(4n+3)){animation-delay:65ms}
  body[data-motion="Full"] .folders13>:nth-child(4n+4){animation-delay:95ms}
  .dialog13[open],.picker8[open],.categories7 {animation:dialog14 .22s cubic-bezier(.18,.9,.32,1.18)}
@@ -1937,3 +1937,8 @@ body :is(a,button,summary,input,select,textarea):focus-visible {outline:3px soli
 .browse171 a {display:block;min-height:42px;padding:10px 12px}
 .browse171 a:hover {background:var(--hero);border-radius:10px}
 .updates171+footer {margin-top:18px}
+/* Reserve the landing controls while scripts initialize. */
+body.landing:not([data-motion]) main:empty {min-height:80vh}
+body.landing:not([data-motion]) .intro:after {content:"";display:block;height:43px}
+body.landing:not([data-motion]) #finder {padding-inline-start:38px}
+body.landing:not([data-motion]) #view {min-width:72px}

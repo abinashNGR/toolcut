@@ -752,6 +752,13 @@ with sync_playwright() as p:
   t.set_default_timeout(12000)
   t.goto(url+'#guide')
   t.wait_for_selector('section.wrap.guide17 summary')
+  before=snapshot()
+  t.locator('.guide17 summary').first.click()
+  t.locator('.guide17 summary').first.click()
+  t.evaluate('window.scrollTo(0,0)')
+  after=snapshot()
+  diff=ImageChops.difference(before,after).convert('L')
+  assert sum(diff.histogram()[36:])<before.width*before.height*.02
   version=t.evaluate('releases17[0][0]')
   assert version in t.inner_text('.build171')
   t.fill('.guide17 input','SOQL_EXECUTE_BEGIN')
