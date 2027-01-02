@@ -1651,7 +1651,7 @@ body:not(.list) main>.related14>.card {flex:1 0 min(245px,87%);scroll-snap-align
  body[data-motion="Full"].landing .verbs14 b:nth-child(2){animation-delay:1.05s}
  body[data-motion="Full"].landing .verbs14 b:nth-child(3){animation-delay:2.2s}
  body[data-motion="Full"].landing .verbs14 b:nth-child(4){animation-delay:3.35s}
- .landing .eyebrow b,.folder13 small,.heroLinks14,.top14,.recent14,.picker8 a:nth-child(-n+8),.folders13>.folder13:nth-child(-n+6),.search14 .grid .card:nth-child(-n+12){animation:rise14 240ms ease-out backwards}
+ .heroLinks14,.top14,.recent14,.picker8 a:nth-child(-n+8),.search14 .grid .card:nth-child(-n+12){animation:rise14 240ms ease-out backwards}
  body[data-motion="Full"] :is(.eyebrow b:nth-of-type(2),.folders13>:nth-child(4n+2)),body.search14[data-motion="Full"] .grid>:nth-child(4n+2){animation-delay:35ms}
  body[data-motion="Full"] :is(.eyebrow b:nth-of-type(3),.heroLinks14,.folders13>:nth-child(4n+3)){animation-delay:65ms}
  body[data-motion="Full"] .folders13>:nth-child(4n+4){animation-delay:95ms}
@@ -1839,6 +1839,10 @@ body :is(a,button,summary,input,select,textarea):focus-visible {outline:3px soli
 /* Reserve the landing controls while scripts initialize. */
 body.landing:not([data-motion]) main:empty {min-height:80vh}
 body.landing:not([data-motion]) .intro:after {content:"";display:block;height:43px}
+@media(max-width:550px){body.landing:not([data-motion]) .intro:after{height:74px}}
+@media screen {
+ body.landing main>.grid:not(.related14){content-visibility:auto;contain-intrinsic-block-size:auto 420px}
+}
 body.landing:not([data-motion]) #finder {padding-inline-start:38px}
 body.landing:not([data-motion]) #view {min-width:72px}
 

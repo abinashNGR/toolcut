@@ -719,7 +719,7 @@ function render() {
       "emi-calculator",
       "password-generator",
       "color-picker",
-    ].map((id) => tools.find((x) => slug(x) === id)),
+    ].map(id=>itemById.get(id)),
     "fire",
     "tools",
   );
@@ -738,7 +738,7 @@ function render() {
       "pdf-compressor",
       "image-to-text",
       "screenshot-beautifier",
-    ].map((id) => tools.find((x) => slug(x) === id)),
+    ].map(id=>itemById.get(id)),
     "bolt",
     "tools",
   );

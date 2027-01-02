@@ -66,6 +66,12 @@ export function register(add) {
       if(title==="Flow Map"){
         const diff=document.createElement("details");
         diff.innerHTML='<summary>Compare Flow XML</summary><textarea aria-label="Other Flow XML"></textarea><button>Compare Flow versions</button>';
+        const other=diff.querySelector("textarea");
+        other.remove();
+        diff.ontoggle=()=>{
+          if(diff.open)diff.firstChild.after(other);
+          else other.remove();
+        };
         $("#work").append(diff);
         diff.lastChild.onclick=guarded(()=>{
           function nodes(text){
@@ -79,7 +85,7 @@ export function register(add) {
             }
             return map;
           }
-          const a=nodes(input()),b=nodes(diff.querySelector("textarea").value),out=[];
+          const a=nodes(input()),b=nodes(other.value),out=[];
           for(const key of new Set([...a.keys(),...b.keys()]))if(a.get(key)!==b.get(key))
             out.push((!a.has(key)?"Added ":!b.has(key)?"Removed ":"Changed ")+key);
           return out.join("\n")||"No node changes";

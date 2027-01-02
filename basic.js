@@ -79,6 +79,11 @@ export function register(add, games) {
     review.innerHTML='<summary>Compare JSON or check a schema</summary><textarea aria-label="Second JSON or schema"></textarea><button>Compare JSON</button><button>Check schema</button><p>Supported keywords include type, properties, required and items. Comparison shows up to 500 lines.</p><div class="diff9"></div>';
     $("#work").append(review);
     const other=review.querySelector("textarea"),diff=review.lastChild;
+    other.remove();
+    review.ontoggle=()=>{
+      if(review.open)review.firstChild.after(other);
+      else other.remove();
+    };
     const [compare,check]=review.querySelectorAll("button");
     compare.onclick=guarded(()=>{
       diff.replaceChildren();
