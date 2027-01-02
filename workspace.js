@@ -137,7 +137,10 @@ function startWorkspace() {
       )
       .catch(() => ($("#offline").textContent = "Offline cache unavailable."));
     // Let the first view settle before fetching offline editors and vendor libraries.
-    const schedule=()=>setTimeout(install,1800);
+    const schedule=()=>setTimeout(()=>{
+      if("requestIdleCallback" in window)requestIdleCallback(install,{timeout:1500});
+      else install();
+    },3200);
     if(document.readyState==="complete")schedule();
     else window.addEventListener("load",schedule,{once:true});
   }

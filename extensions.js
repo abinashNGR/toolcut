@@ -37,8 +37,11 @@ export function openExtension(id) {
   }
   if (id === "flow-map") {
     panel.innerHTML =
-      '<label>Second Flow XML<textarea id="nextFlow"></textarea></label><button>Compare versions</button>';
+      '<label>Second Flow XML<textarea id="nextFlow"></textarea></label><button>Compare versions</button><div class="diff9"></div>';
+    const diff=panel.querySelector(".diff9");
+    for(const field of [$("textarea"),$("#nextFlow")])field.addEventListener("input",()=>diff.replaceChildren());
     panel.querySelector("button").onclick = guarded(() => {
+      diff.replaceChildren();
       function parse(s) {
         const root = new DOMParser().parseFromString(
           s,
@@ -64,17 +67,18 @@ export function openExtension(id) {
       }
       const a = parse(input()),
         b = parse(val("nextFlow"));
+      const changed=[...new Set([...a.keys(), ...b.keys()])].filter(k=>a.get(k)!==b.get(k));
+      const rows=map=>changed.slice(0,100).map(k=>map.get(k)?.slice(0,1500));
+      paintChanges172(diff,rows(a),rows(b));
       return (
-        [...new Set([...a.keys(), ...b.keys()])]
-          .filter((k) => a.get(k) !== b.get(k))
-          .map(
+        changed.map(
             (k) =>
               (!a.has(k) ? "Added " : !b.has(k) ? "Removed " : "Changed ") + k,
           )
           .join("\n") || "No element changes"
       );
     });
-    return "Paste the previous version above and the new version below.";
+    return "Paste the previous version above and the new version below. Preview shows the first 100 changed nodes, up to 1,500 characters per side.";
   }
   if (id === "deployment-manifest") {
     const text =

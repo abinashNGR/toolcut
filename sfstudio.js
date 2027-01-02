@@ -63,34 +63,6 @@ export function register(add) {
         }),
       });
       $("textarea").value = example;
-      if(title==="Flow Map"){
-        const diff=document.createElement("details");
-        diff.innerHTML='<summary>Compare Flow XML</summary><textarea aria-label="Other Flow XML"></textarea><button>Compare Flow versions</button>';
-        const other=diff.querySelector("textarea");
-        other.remove();
-        diff.ontoggle=()=>{
-          if(diff.open)diff.firstChild.after(other);
-          else other.remove();
-        };
-        $("#work").append(diff);
-        diff.lastChild.onclick=guarded(()=>{
-          function nodes(text){
-            const flow=xml(text);
-            checkInput(flow.localName==="Flow","Use two Flow XML documents.");
-            const map=new Map();
-            for(const node of flow.children){
-              const key=node.localName+" "+([...node.children].find(n=>n.localName==="name")?.textContent||"");
-              const value=new XMLSerializer().serializeToString(node).replace(/>\s+</g,"><");
-              map.set(key,(map.get(key)||"")+value);
-            }
-            return map;
-          }
-          const a=nodes(input()),b=nodes(other.value),out=[];
-          for(const key of new Set([...a.keys(),...b.keys()]))if(a.get(key)!==b.get(key))
-            out.push((!a.has(key)?"Added ":!b.has(key)?"Removed ":"Changed ")+key);
-          return out.join("\n")||"No node changes";
-        });
-      }
     });
   }
   function xml(s) {
