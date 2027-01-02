@@ -32,7 +32,7 @@ function offerUpdate17(){
   if(window!==window.parent || $(".update17"))return;
   const banner=document.createElement("aside");
   banner.className="update17";
-  banner.innerHTML='<span>Update ready. Save your work before reloading.</span> <button>Reload</button> <button>Later</button>';
+  banner.innerHTML='<span>Update ready. Save your work before reloading.</span> <a href="#guide" target="_blank" rel="noopener">Release notes</a> <button>Reload</button> <button>Later</button>';
   banner.querySelector("button").onclick=()=>location.reload();
   banner.lastChild.onclick=()=>banner.remove();
   document.body.prepend(banner);
@@ -1281,7 +1281,7 @@ function launch8() {
     ...["Light","Dark","AMOLED","System"].map(mode=>[mode+" theme",()=>{save("appearance",mode);applyTheme6(mode);if($("#look6"))$("#look6").value=mode},"Appearance"]),
     ...read("personal13",[]).map(f=>[f.name,"#folders/"+f.id,"Folder"]),
     ...(typeof folderCatalog==="undefined"?[]:Object.entries(folderCatalog).map(([key,[name]])=>[name,"#folders/"+key,"Folder"])),
-    ...recent.map(id=>[itemById.get(id)?.[0]||id,hrefFor(itemById.get(id)),"History"]),
+    ...recent.filter(id=>itemById.has(id)).map(id=>[itemById.get(id)[0],hrefFor(itemById.get(id)),"History"]),
     ["Favorites", "#favorites"], ["All games", "#games"],
     ...["PDF","Image","JSON","SQL","Salesforce"].map(name=>[name+" Studio","#studio/"+name,"Studio"]),
     ...Object.keys(groups).map(name=>[name,"#tools/"+name,"Category"]),
@@ -1309,8 +1309,10 @@ function launch8() {
       const link = document.createElement("a");
       const action=typeof path==="function";
       link.href = action?"#":path;
-      link.textContent = name;
-      highlight15(link,q);
+      const label=document.createElement("span");
+      label.textContent=name;
+      if(!action)highlight15(label,q);
+      link.append(label);
       const item=action?null:itemById.get(path.split("/")[1]);
       const mark=document.createElement("i");
       mark.innerHTML=icon(paths[item?.[2]]?item[2]:"grid");

@@ -122,7 +122,7 @@ function personalize(root){
   for(const id of ["",...Object.keys(paths)])symbol.add(new Option(id||"Default",id));
   const mapping=read("icons18",{});
   pick.onchange=()=>symbol.value=mapping[pick.value]||"";pick.onchange();
-  symbol.onchange=()=>{mapping[pick.value]=symbol.value;save("icons18",mapping);toast("Icon saved")};
+  symbol.onchange=()=>{mapping[pick.value]=symbol.value;save("icons18",mapping);customIcons18=mapping;toast("Icon saved")};
   icons.append(pick,symbol);
   const local=card(grid,"Storage & recovery","Remove individual saved configurations or drafts. Undo is available until you leave this view.");
   if(!private16){

@@ -234,7 +234,7 @@ function spark10(item){
   }
   return preview10.get(group);
 }
-const customIcons18=read("icons18",{});
+let customIcons18=read("icons18",{});
 function cardMarkup(item) {
   const [name, desc, defaultIcon, defaultTone] = item,
     [, id, tone] = (item[5] !== "Games" &&

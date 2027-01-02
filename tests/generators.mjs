@@ -34,6 +34,9 @@ test("200 rows produce one insert and reject nested data", () => {
   assert.throws(() => generate([]));
 });
 
+test("Wrapper highlights keys missing in sample records",()=>{
+  assert.match(inferWrapper([{Name:"Demo"},{}]), /String Name; .*Missing in some sample records/);
+});
 test("Wrapper names reserve nested type identifiers", () => {
   const result = inferWrapper({account:{id:"A"}}, "AccountItem");
   assert.equal((result.match(/class AccountItem\s/g) || []).length, 1);

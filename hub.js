@@ -610,6 +610,7 @@ export function inferWrapper(root, className = "ResponseWrapper") {
         " " +
         name +
         ";" +
+        (values.length<rows.length?" // Missing in some sample records":"")+
         (name === raw
           ? ""
           : " // Map JSON key " +

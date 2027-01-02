@@ -520,11 +520,10 @@ export function register(add, games) {
     function advanceBall(secondary){
         x += vx;
         y += vy;
-        if (x <= 6 || x >= 394) {
-          vx = -vx;
-          x = Math.max(6, Math.min(394, x));
-        }
-        if (y <= 6) vy = Math.abs(vy);
+        // Preserve the fraction of motion after wall contact.
+        if(x<6){x=12-x;vx=Math.abs(vx)}
+        if(x>394){x=788-x;vx=-Math.abs(vx)}
+        if(y<6){y=12-y;vy=Math.abs(vy)}
         if (
           y >= 366 &&
           y <= 372 &&
@@ -532,8 +531,11 @@ export function register(add, games) {
           x >= paddle - 5 &&
           x <= paddle + 95
         ) {
-          vy = -3 - (level - 1) * 0.45;
-          vx = (x - paddle - 45) / 15;
+          const angle=Math.max(-1,Math.min(1,(x-paddle-45)/45))*Math.PI*.3;
+          const speed=3.7+(level-1)*.38;
+          y=366-Math.abs(y-366);
+          vy=-speed*Math.cos(angle);
+          vx=speed*Math.sin(angle);
         }
         if (y > 406) {
           if(secondary){extra=null;return}

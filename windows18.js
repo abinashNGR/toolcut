@@ -28,7 +28,7 @@ export function desktop(root){
   find.onkeydown=e=>{if(e.key==="Enter")add.click()};
   function focus(row){
     const rec=live.get(row);
-    if(!rec)return;
+    if(!rec||!data[active].rows.includes(row))return;
     row.hidden=false;current=row;
     rec.win.hidden=false;
     rec.win.style.zIndex=++z;
@@ -51,7 +51,7 @@ export function desktop(root){
     frame.title=task.textContent=head.firstChild.textContent=item[0];
     frame.src=hrefFor(item)+"?embedded=1";
     frame.onload=()=>{
-      frame.contentWindow?.addEventListener("focus",()=>{if(live.has(row))focus(row)});
+      frame.contentWindow?.addEventListener("focus",()=>{if(live.has(row)&&!row.hidden)focus(row)});
       if(frame.contentDocument)frame.contentDocument.addEventListener("pointerdown",()=>{if(current!==row&&live.has(row))focus(row)},true);
     };
     win.hidden=row.hidden;

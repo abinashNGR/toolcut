@@ -25,7 +25,23 @@ fs.writeFileSync("CHANGELOG.md","# ToolCut releases\n\nSelected documented relea
 // Only the root page paints the landing layout before the app boots.
 // Paint navigation and release details with the initial document, even on slow connections.
 const links173=/<!-- home links -->[\s\S]*?<!-- \/home links -->/;
-const home=read("index.html");
+// Keep only above-the-fold additions in the initial stylesheet. The complete
+// stylesheet still serves every route and is precached for offline use.
+const fullCSS=read("four.css");
+function sliceCSS(begin,end){
+  const a=fullCSS.indexOf(begin),b=fullCSS.indexOf(end,a);
+  if(a<0||b<=a)throw Error("Missing critical CSS boundary "+begin);
+  return fullCSS.slice(a,b);
+}
+const critical=[
+  sliceCSS("/* ToolCut 14","body .directory13"),
+  sliceCSS("@media(max-width:820px){\n body>header","@keyframes rise14"),
+  sliceCSS("/* Reserve the landing controls","/* 17.2 */"),
+  sliceCSS("/* Release links share",".diff9 .current173")
+].join("\n").replace(/\/\*[\s\S]*?\*\//g,"").replace(/\s+/g," ");
+const regular='<link rel="stylesheet" href="four.css" />';
+const home=read("index.html").replace(/<!-- first paint -->[\s\S]*?<!-- end paint -->/,regular);
+const paint='<!-- first paint --><style>'+critical+'</style><link rel="stylesheet" href="four.css" media="print" fetchpriority="high" onload="this.media=\'all\'"><noscript>'+regular+'</noscript><!-- end paint -->';
 if(!links173.test(home))throw Error("Missing landing shortcuts");
 const template=home.replace('<body class="landing">','<body>')
   .replace(/        <!-- home links -->[\s\S]*?<!-- \/home links -->\n/,"")
@@ -36,7 +52,7 @@ const shortcuts='<div class="introFoot173"><div class="heroLinks14">'+
   '<a href="#dashboard" data-icon="clock">Recent</a></div>'+
   '<div class="release173"><a href="#guide" data-icon="layers">Guide &amp; Updates</a>'+
   '<a href="#guide" title="Build '+build17+' · '+date17+'" aria-label="Version '+version17+' · Build '+build17+' · '+date17+'">v'+version17+'</a></div></div>';
-fs.writeFileSync("index.html",home.replace(links173,"<!-- home links -->"+shortcuts+"<!-- /home links -->")
+fs.writeFileSync("index.html",home.replace(regular,paint).replace(links173,"<!-- home links -->"+shortcuts+"<!-- /home links -->")
   .replaceAll("<script defer src=",'<script defer fetchpriority="low" src='));
 const units = [
   "breaks",

@@ -188,7 +188,12 @@ export function register(add) {
               times[Math.ceil(times.length*.95)-1].toFixed(3)+" ms";
             dashboard.append(tile);
           }
-          target.append(dashboard,"Elapsed intervals include nested calls.");
+          const filter=document.createElement("select");
+          filter.setAttribute("aria-label","Filter execution intervals");
+          for(const k of ["All events","METHOD","SOQL_EXECUTE","DML"])filter.add(new Option(k,k));
+          filter.onchange=()=>{for(const el of target.querySelectorAll("[data-event]"))
+            el.hidden=filter.selectedIndex!==0&&filter.value!==el.dataset.event};
+          target.append(dashboard,"Elapsed intervals include nested calls.",filter);
 
           const start = list[0].start,
             span = Math.max(1, ...list.map((r) => r.end - start));
@@ -202,6 +207,7 @@ export function register(add) {
                 r.name;
               const line = document.createElement("p"),
                 bar = document.createElement("div");
+              line.dataset.event=bar.dataset.event=r.k;
               line.textContent = label;
               bar.style.cssText =
                 "height:10px;border-radius:6px;background:var(--purple);width:" +
@@ -255,7 +261,11 @@ export function register(add) {
             for(const k of new Set([...a.keys(),...b.keys()])){
               if(a.get(k)!==b.get(k))counts[!a.has(k)?0:!b.has(k)?1:2]++;
             }
+            const changes=[...new Set([...a.keys(),...b.keys()])].filter(k=>a.get(k)!==b.get(k)).slice(0,100);
+            const view=document.createElement("div");view.className="diff9";
+            paintChanges172(view,changes.map(k=>k+" · "+(a.get(k)??"—")),changes.map(k=>k+" · "+(b.get(k)??"—")));
             $("#diff16").textContent=counts[0]+" added · "+counts[1]+" removed · "+counts[2]+" changed";
+            $("#diff16").append(view);
             return (
               [...new Set([...a.keys(), ...b.keys()])]
                 .filter((k) => a.get(k) !== b.get(k))
