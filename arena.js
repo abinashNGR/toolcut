@@ -22,7 +22,7 @@ function engine(draw, step, control) {
       show("Paused · Press start to resume");
     }
   };
-  const conserve=navigator.deviceMemory<=2 || navigator.hardwareConcurrency<=2;
+  const conserve=read("battery17",false)||navigator.deviceMemory<=2 || navigator.hardwareConcurrency<=2;
   let painted=-Infinity;
   function loop(now) {
     const dt = Math.min((now - last) / 1000, 0.04);
@@ -210,7 +210,23 @@ function mountConsole(item) {
   help.className="help16";
   summary.textContent="How to play";
   tips.textContent=item[1]+" Use the pause button or Escape to pause and resume. Switching tabs pauses play. Use ⛶ to expand the game. Sound is optional.";
+  const instructions={
+    snake:"Swipe or use the arrows to steer. Collect fruit and avoid your tail.",
+    "brick-breaker":"Drag the paddle or use the left and right arrows. Keep the ball in play.",
+    chess:"Select a piece and then its destination. Use Undo to review your move.",
+    "tic-tac-toe":"Place three marks in a row, column or diagonal.",
+    "connect-four":"Choose a column. Connect four discs horizontally, vertically or diagonally.",
+    sudoku:"Fill each row, column and 3×3 box with digits 1–9 without repeats."
+  };
+  if(instructions[slug(item)])tips.prepend(instructions[slug(item)]+" ");
   help.append(summary,tips);
+  if(["games","arcade","play"].includes(item[6])){
+    const label=document.createElement("label"),box=document.createElement("input");
+    box.type="checkbox";box.checked=read("battery17",false);
+    box.onchange=()=>save("battery17",box.checked);
+    label.append(box," Reduce frame rate in supported arcade games from the next round");
+    help.append(label);
+  }
   work.before(strip,help);
   const hold = strip.firstChild;
   function freeze(on) {
@@ -223,14 +239,28 @@ function mountConsole(item) {
   }
   hold.onclick = () => freeze(!work.inert);
   $("#reset5").onclick = () => {
-    if (confirm("Restart this game?")) {
+    const paused=work.inert;
+    freeze(true);
+    const dialog=document.createElement("dialog");
+    dialog.className="dialog13";
+    dialog.setAttribute("aria-label","Restart game");
+    dialog.innerHTML='<h2>Restart this game?</h2><p>Current progress will be lost.</p><button autofocus>Keep playing</button><button class="primary13">Restart round</button>';
+    strip.append(dialog);
+    dialog.querySelector("button").onclick=()=>dialog.close();
+    dialog.lastChild.onclick=()=>dialog.close("restart");
+    dialog.onclose=()=>{
+      dialog.remove();
+      if(!strip.isConnected)return;
+      if(dialog.returnValue!=="restart"){if(!paused)freeze(false);return}
       if (slug(item) === "connect-four") save("round8", null);
       if (slug(item) === "sudoku") save("sudoku6", null);
       if (!private16 && item[6] === "quests") localStorage.removeItem("quest-" + slug(item));
       render();
-    }
+    };
+    dialog.showModal();
   };
   function key(e) {
+    if(strip.querySelector("dialog[open]"))return;
     if (
       e.key === "Escape" &&
       !document.fullscreenElement &&

@@ -704,6 +704,7 @@ with sync_playwright() as p:
   assert t.evaluate("releases17[1][0]") in t.locator('.guide17 summary').nth(1).inner_text()
   t.goto(url+'#dashboard')
   t.fill('#name17','Demo')
+  assert t.evaluate("read('name17','')")=='Demo'
   t.select_option('#landing17','favorites')
   t.goto(url+'#home')
   t.wait_for_selector('.welcome17')
@@ -737,5 +738,12 @@ with sync_playwright() as p:
   assert '2 × SELECT Id' in t.inner_text('output')
   t.goto(url)
   t.wait_for_url('**/#favorites')
+  t.goto(url+"games/snake/")
+  t.click("#reset5")
+  t.get_by_text("Keep playing",exact=True).click()
+  t.wait_for_function("!document.querySelector('#work').inert")
+  t.click("#reset5")
+  t.get_by_text("Restart round",exact=True).click()
+  t.wait_for_selector("#reset5")
   assert not errors,errors
   b.close()

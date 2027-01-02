@@ -15,12 +15,22 @@ function softReveal(el, scale = 1) {
 let toastTimer;
 function toast(text) {
   const el = $("#toast");
+  el.dataset.kind=/error|failed|unavailable|unable|incompatible/i.test(text)?"error":/choose|select|first|limit|close/i.test(text)?"notice":"success";
   el.textContent = text;
   el.classList.add("on");
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.remove("on"), 2100);
 }
 const accents16=["Violet","Ocean","Rose","Forest","Amber","Indigo","Berry"];
+function offerUpdate17(){
+  if(window!==window.parent || $(".update17"))return;
+  const banner=document.createElement("aside");
+  banner.className="update17";
+  banner.innerHTML='<span>Update ready. Save your work before reloading.</span> <button>Reload</button> <button>Later</button>';
+  banner.querySelector("button").onclick=()=>location.reload();
+  banner.lastChild.onclick=()=>banner.remove();
+  document.body.prepend(banner);
+}
 function startWorkspace() {
   const drawer = $("#sidebar"),
     menu = $("#menu");
@@ -102,7 +112,7 @@ function startWorkspace() {
   if ("serviceWorker" in navigator && location.protocol !== "file:") {
     if (navigator.serviceWorker.controller)
       navigator.serviceWorker.addEventListener("controllerchange", () =>
-        toast("ToolCut updated. Reload when your work is saved."),
+        offerUpdate17(),
       );
     navigator.serviceWorker
       .register("sw.js", { updateViaCache: "none" })
@@ -991,6 +1001,7 @@ function settings6(deck) {
     const el=$("#"+id);
     el.value=read(id,"")||(id==="landing17"?"home":id==="color17"?"#6844dd":"");
     el.onchange=()=>{save(id,el.value);display14()};
+    if(id==="name17")el.oninput=()=>save(id,el.value);
   }
   for(const id of ["motion14","backdrop14","accent15","tile16"]){
     const select=$("#"+id);

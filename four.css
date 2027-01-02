@@ -1882,3 +1882,13 @@ body.picked17.dark[data-accent] {--purple:color-mix(in srgb,var(--picked17) 46%,
 @media(prefers-reduced-motion:no-preference){
  body[data-motion=Full] :is(.guide17,.files17,.guide17 details[open] ul,#tree17[open]>div,.entries17>div){animation:rise14 .18s ease-out}
 }
+.folders13[hidden]{display:none}
+.head13 button[aria-expanded] {min-height:36px;min-width:36px;border-radius:12px;background:var(--hero);color:var(--purple)}
+.bench .drop17 {outline:3px solid var(--purple)}
+.update17 {display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;padding:12px;background:var(--hero)}
+.update17 button {background:var(--paper);color:var(--purple);padding:10px;border-radius:10px}
+#toast.on {border-left:5px solid #4ad7aa}
+#toast[data-kind=error]{border-color:#ff8697}
+#toast[data-kind=notice]{border-color:#ffd475}
+@view-transition {navigation:auto}
+@media(prefers-reduced-motion:reduce){::view-transition-group(*){animation-duration:0s!important}}

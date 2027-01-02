@@ -17,7 +17,8 @@ export function manager(area){
     status.textContent=batch.length+" selected · "+batch.reduce((n,f)=>n+f.size,0).toLocaleString()+" bytes";
     if(batch.length!==2)return;
     const [a,b]=batch;
-    if(a.size)status.append(" · Second file is "+Math.abs(100-b.size/a.size*100).toFixed(1)+"% "+(b.size>a.size?"larger":b.size<a.size?"smaller":"different in size"));
+    if(a.size===b.size)status.append(" · Same size");
+    else if(a.size)status.append(" · Second file is "+Math.abs(100-b.size/a.size*100).toFixed(1)+"% "+(b.size>a.size?"larger":b.size<a.size?"smaller":"different in size"));
     if(batch.every(f=>/^image\/(png|jpeg|webp)$/.test(f.type)))for(const f of batch){
       const img=new Image();
       img.alt=f.name;

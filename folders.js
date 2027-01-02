@@ -305,6 +305,16 @@ const folderUI=(()=>{
     if(!folders.length && !allowCreate)return;
     const header=element("div","head13"), grid=element("div","folders13");
     header.append(element("h2","",title));
+    if(folders.length){
+      const toggle=btn("−",()=>{
+        grid.hidden=!grid.hidden;
+        toggle.textContent=grid.hidden?"+":"−";
+        toggle.setAttribute("aria-expanded",String(!grid.hidden));
+      });
+      toggle.setAttribute("aria-label","Toggle "+title);
+      toggle.setAttribute("aria-expanded","true");
+      header.append(toggle);
+    }
     if(allowCreate)header.append(btn("＋ New folder",()=>edit()));
     for(const f of folders)grid.append(tile(f));
     parent.append(header,grid);

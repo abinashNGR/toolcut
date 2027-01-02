@@ -300,7 +300,7 @@ export function register(add, games) {
       particles = [];
     const walls = new Set();
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    const light = navigator.deviceMemory <= 2 || navigator.hardwareConcurrency <= 2;
+    const light = read("battery17",false)||navigator.deviceMemory <= 2 || navigator.hardwareConcurrency <= 2;
     function burst(x, y) {
       if (!reduced.matches)
         for (let i = 0; i < (light ? 3 : 9); i++)

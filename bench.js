@@ -162,6 +162,11 @@ function workbench() {
         t.timeout = setTimeout(() => saveDraft(t), 450);
       });
       doc.addEventListener("keydown", hotkey);
+      doc.addEventListener("dragstart",e=>{
+        if(t!==selected||!e.target.closest("a[download]"))return;
+        e.dataTransfer.setData("application/x-toolcut-result",id);
+        e.dataTransfer.effectAllowed="copy";
+      });
       doc.addEventListener("pointerdown", () => {
         if (selected !== t) {
           selected = t;
@@ -243,6 +248,21 @@ function workbench() {
         });
       close.setAttribute("aria-label", "Close " + t.title);
       tab.setAttribute("aria-pressed", selected === t);
+      tab.title="Drop a result here to transfer it";
+      tab.ondragover=e=>{
+        if(t!==selected&&e.dataTransfer.types.includes("application/x-toolcut-result")){
+          e.preventDefault();
+          tab.classList.add("drop17");
+        }
+      };
+      tab.ondragleave=()=>tab.classList.remove("drop17");
+      tab.ondrop=e=>{
+        e.preventDefault();
+        tab.classList.remove("drop17");
+        if(t===selected||e.dataTransfer.getData("application/x-toolcut-result")!==selected?.id)return;
+        choice.value=t.id;
+        $("#send").click();
+      };
       wrap.append(tab, close);
       bar.append(wrap);
       t.box.hidden = t !== selected && !(dual && t === other);
@@ -348,7 +368,7 @@ function workbench() {
       fetch(source)
         .then((r) => r.blob())
         .then((blob) => {
-          const f = new File([blob], link.download, { type: blob.type }),
+          const f = new dest.frame.contentWindow.File([blob], link.download, { type: blob.type }),
             dt = new DataTransfer();
           if (
             file.accept &&

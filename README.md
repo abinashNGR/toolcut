@@ -188,3 +188,21 @@ Arcade rounds with difficulty selection show the recent best for that level from
 - Dashboard → Storage & privacy lists the byte size of recognized JSON entries. It excludes browser caches, snapshots and saved files. Manage saved files from the individual tool. Selected backup and restore use the same validation as full backups. Download logging is optional, records names and request times only, and keeps up to 20 entries.
 - History expiry is checked on page load after the selected inactivity interval. Private mode is scoped to a tab. Private writes stay in the current document and are lost on a full navigation or reload. This does not affect browser history, downloaded files or browser caches.
 - Flow Map checks connector reachability, Metadata Compare summarizes property changes and Debug Log Analyzer highlights peak reported usage from 80% onward. Review results against your own org.
+
+## ToolCut 17 and future upgrades
+
+[Open the version guide](https://abinashngr.github.io/toolcut/#guide) or use the version link in the footer. See [CHANGELOG.md](CHANGELOG.md) for the generated history. Pre-17 labels reflect selected documented releases, with missing number components shown as zero.
+
+### Publish a new version
+
+1. Create a release branch from the latest main. Prepend one entry to releases.json with the version, short heading and a list of user-facing changes. Include where to find each feature, any migration step and any impact on saved work.
+2. Use major.minor.patch. From 17.0.0, choose 17.0.1 for a fix, 17.1.0 for a compatible feature or 18.0.0 for a breaking change. Keep published entries in descending order. The app version and backup schema version are independent.
+3. Run `node build.mjs` and commit generated changes including catalog.js, CHANGELOG.md and sw.js. The build checks the release order and refreshes the offline cache fingerprint. Keep release notes out of generated files when editing.
+4. Push the branch and verify all regression jobs, including the mobile Lighthouse report and three browser engines. Check the Guide, saved preferences, private mode, offline use and upgrades from the previous build. Test migrations using disposable data.
+5. Publish the tested commit, verify the Pages deployment and confirm the version displayed in the footer and guide. If a rollback is needed, revert the release changes together and rerun regression before redeploying.
+
+### Using this release
+
+Customize home supports drag ordering, arrows and section visibility. To open another page by default, set Start page in Dashboard. Explicit links still open their destination. The Files page stages selections temporarily. Choose two images to compare them, or select a batch for ZIP download. A saved copy stays on your device until removed in its original tool. In Workspace, drag a generated download onto a compatible tab or use Send result.
+
+The optional reduced frame rate affects supported canvas games. In Visual SOQL Builder, use nested child relationships only with an API and query context that support them. Debug Log Analyzer groups exact query text, which can include different runtime bind values.

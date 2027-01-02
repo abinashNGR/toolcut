@@ -1,6 +1,6 @@
 // Only ToolCut-owned keys participate in export and restore.
 const knownKeys = [
-  "sort7","name17","landing17","minimal17","order17","color17",
+  "battery17","sort7","name17","landing17","minimal17","order17","color17",
   "hover11",
   "categories12",
   "motion14","backdrop14","accent15","tile16","editorWidth16","railWidth16",
@@ -139,7 +139,7 @@ function exportBackup() {
 function validSetting(k, v) {
   if(k==="name17")return typeof v==="string"&&v.length<=32;
   if(k==="landing17")return ["home","dashboard","workspace","favorites","folders","games","files"].includes(v);
-  if(k==="minimal17")return typeof v==="boolean";
+  if(k==="battery17"||k==="minimal17")return typeof v==="boolean";
   if(k==="color17")return v===""||/^#[0-9a-f]{6}$/i.test(v);
   if(k==="order17")return Array.isArray(v)&&v.length<=50&&v.every(s=>typeof s==="string"&&s.length<100);
   if(k==="accent15")return accents16.includes(v);
