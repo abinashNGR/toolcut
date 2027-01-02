@@ -218,7 +218,7 @@ function cards(title, list, symbol, link = "") {
   if (!list.length)
     main.insertAdjacentHTML(
       "beforeend",
-      `<p>${title === "Favorites" ? "Use the bookmark on any card to save it here." : "No matches. Try another search."}</p>`,
+      `<p class="empty16">${title === "Favorites" ? "Use the bookmark on any card to save it here." : "No matches. Try a shorter name or browse folders."}</p>`,
     );
 }
 main.addEventListener("click", (e) => {

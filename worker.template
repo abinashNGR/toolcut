@@ -30,6 +30,7 @@ const optional=new Set(["sql.js@1.13.0/dist/sql-wasm.js","sql.js@1.13.0/dist/sql
   "pdfjs-dist@4.10.38/build/pdf.min.mjs",
   "pdfjs-dist@4.10.38/build/pdf.worker.min.mjs"
 ].map(path=>"https://cdn.jsdelivr.net/npm/"+path));
+const pages16=new Set([...routes,"","directory/","salesforce/"]);
 self.addEventListener('fetch',e=>{
  const req=e.request;
  if(req.method==='GET' && req.mode==='cors' && optional.has(req.url)){
@@ -49,17 +50,23 @@ self.addEventListener('fetch',e=>{
  e.respondWith((async()=>{
  const cache=await caches.open(cacheName).catch(()=>null);
  if(!cache)return fetch(req);
- const hit=await cache.match(req,{ignoreSearch:true}).catch(()=>null);
- if(hit&&req.mode!=='navigate')return hit;
+ const navigation=req.mode==='navigate';
+ const path=new URL(req.url).pathname.slice(new URL(self.registration.scope).pathname.length);
+ // Avoid reading a cached page before a successful network navigation.
+ const cached=()=>cache.match(req,{ignoreSearch:true}).catch(()=>null);
+ if(!navigation){
+   const hit=await cached();
+   if(hit)return hit;
+ }
  try{
  const response=await fetch(req);
- if(response.ok&&!response.redirected&&req.mode==='navigate'&&!new URL(req.url).search)await cache.put(req,response.clone()).catch(()=>{});
+ if(response.ok&&!response.redirected&&navigation&&pages16.has(path)&&!new URL(req.url).search)await cache.put(req,response.clone()).catch(()=>{});
  return response
  }catch{
+ if(navigation){
+ const hit=await cached();
  if(hit)return hit;
- if(req.mode==='navigate'){
  const home=await cache.match('./');
- const path=new URL(req.url).pathname.slice(new URL(self.registration.scope).pathname.length);
  const match=path.match(/^(games|tools)\/([a-z0-9-]+)\/?$/);
  if(match&&!routes.includes(path.replace(/\/?$/, '/')))return new Response('Page unavailable',{status:404});
  if(match)return new Response((await home.text()).replace('<head>','<head><base href="'+self.registration.scope+'">').replace('<script type="module">boot()</script>',(match[1]==='games'?'<script defer src="arena.js"></script>':'')+'<script type="module">boot()</script>').replace('<body>','<body data-page="'+match[2]+'">'),{headers:{'Content-Type':'text/html;charset=utf-8'}});

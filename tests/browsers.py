@@ -661,4 +661,33 @@ with sync_playwright() as p:
   t.wait_for_selector('.data16')
   assert t.evaluate("read('note','')")=='selected'
   assert not errors,errors
+  t.select_option('#tile16','Large')
+  t.select_option('#accent15','Berry')
+  t.goto(url+'#home')
+  t.reload()
+  t.wait_for_selector('.folder13')
+  assert t.evaluate('document.body.dataset.tiles')=='Large'
+  assert t.locator('#sidebar [data-name="Berry"]').get_attribute('aria-pressed')=='true'
+  t.click('#menu')
+  t.click('#sidebar [data-name="Ocean"]')
+  t.keyboard.press('Escape')
+  t.reload()
+  assert t.evaluate('document.body.dataset.accent')=='Ocean'
+  # Each exit must dispose the workspace, its frames and its navigator.
+  if engine=='chromium':
+   session=t.context.new_cdp_session(t)
+   counts=[]
+   for i in range(5):
+    t.goto(url+'#workspace')
+    t.wait_for_selector('.rail16',state='attached')
+    t.wait_for_function("document.querySelectorAll('.benchTabs span').length>=2 && !document.querySelector('.slot.loading')")
+    t.goto(url+'#dashboard')
+    t.wait_for_selector('.data16')
+    assert t.locator('.rail16,.panes,.slot iframe').count()==0
+    session.send('HeapProfiler.collectGarbage')
+    counts.append(session.send('Memory.getDOMCounters'))
+   print('Workspace teardown',counts,flush=True)
+   assert counts[-1]['documents']<=counts[1]['documents']+2
+   session.detach()
+  assert not errors,errors
   b.close()

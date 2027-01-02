@@ -3,7 +3,7 @@ const knownKeys = [
   "sort7",
   "hover11",
   "categories12",
-  "motion14","backdrop14","accent15",
+  "motion14","backdrop14","accent15","tile16","editorWidth16","railWidth16",
   "personal13","pinFolders13","favFolders13","layout13","sort13",
   "jump11",
   "appearance",
@@ -137,7 +137,10 @@ function exportBackup() {
   );
 }
 function validSetting(k, v) {
-  if(k==="accent15")return ["Violet","Ocean","Forest","Berry"].includes(v);
+  if(k==="accent15")return accents16.includes(v);
+  if(k==="tile16")return ["Automatic","Small","Large"].includes(v);
+  if(k==="editorWidth16")return Number.isInteger(v)&&v>=32&&v<=68;
+  if(k==="railWidth16")return Number.isInteger(v)&&v>=210&&v<=360;
   if(k==="motion14")return ["Full","Subtle","Off"].includes(v);
   if(k==="backdrop14")return ["Mesh","Soft","Plain"].includes(v);
   if(k==="personal13")return Array.isArray(v) && v.every(f=>f && typeof f.id==="string" &&

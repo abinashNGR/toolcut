@@ -1847,3 +1847,11 @@ body.dark {--muted:#c2c4da;--line:#424360}
 @media(prefers-reduced-motion:no-preference){
  body[data-motion="Full"] :is(.rail16,.rail16 details[open] button,.help16 p,.finished16,.data16 details[open]>div){animation:rise14 .18s ease-out}
 }
+#sidebar [data-name="Berry"] {background:#ac275c}
+@media(min-width:1000px){
+ body[data-tiles="Small"] {--tile16:210px}
+ body[data-tiles="Large"] {--tile16:310px}
+ body:is([data-tiles="Small"],[data-tiles="Large"]):not(.list) :is(.grid:not(.related14),.folders13:not(:has(>:only-child))) {grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--tile16)),1fr))}
+}
+.empty16 {padding:22px;border-radius:16px;border:1px dashed var(--line);color:var(--muted);text-align:center}
+#toast.on {max-width:min(90vw,440px);text-align:center;overflow-wrap:anywhere;pointer-events:none}

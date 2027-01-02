@@ -180,3 +180,11 @@ Use the card menu or long press to try a tool, pin it to Home or organize it int
 After processing, choose Continue to open a compatible Workspace tab. Resize an image then compress it, convert or crop then resize, merge PDFs then compress, extract PDF text then count words, or format a JSON array of records then convert to CSV. Transfers are in memory and require the current tab to stay open. Embedded tools use Workspace’s existing Send result control.
 
 Arcade rounds with difficulty selection show the recent best for that level from the last 200 recorded rounds across games.
+
+## ToolCut 16
+
+- Open Workspace → Folders to filter tools across catalog and personal folders. Resize the sidebar on desktop or press Alt + 1 through Alt + 8 to activate a tab when the browser passes the shortcut through.
+- Compatible desktop text editors have a separate input-width control. Dashboard provides tile sizing and a shared accent palette.
+- Dashboard → Storage & privacy lists the byte size of recognized JSON entries. It excludes browser caches, snapshots and saved files. Manage saved files from the individual tool. Selected backup and restore use the same validation as full backups. Download logging is optional, records names and request times only, and keeps up to 20 entries.
+- History expiry is checked on page load after the selected inactivity interval. Private mode is scoped to a tab. Private writes stay in the current document and are lost on a full navigation or reload. This does not affect browser history, downloaded files or browser caches.
+- Flow Map checks connector reachability, Metadata Compare summarizes property changes and Debug Log Analyzer highlights peak reported usage from 80% onward. Review results against your own org.

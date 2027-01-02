@@ -20,6 +20,7 @@ function toast(text) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.remove("on"), 2100);
 }
+const accents16=["Violet","Ocean","Rose","Forest","Amber","Indigo","Berry"];
 function startWorkspace() {
   const drawer = $("#sidebar"),
     menu = $("#menu");
@@ -72,7 +73,7 @@ function startWorkspace() {
       )
       .join("") +
     '<h3>Accent color</h3><div class="brand">' +
-    ["Violet", "Ocean", "Rose", "Forest", "Amber", "Indigo"]
+    accents16
       .map(
         (name) =>
           '<button class="swatch" data-name="' +
@@ -83,16 +84,6 @@ function startWorkspace() {
       )
       .join("") +
     '</div><p id="offline"></p>';
-  const accent = (name) => {
-    document.body.dataset.accent = name;
-    drawer
-      .querySelectorAll(".swatch")
-      .forEach((button) =>
-        button.setAttribute("aria-pressed", button.dataset.name === name),
-      );
-    save("accent", name);
-  };
-  accent(read("accent", "Violet"));
   menu.onclick = () => {
     drawer.setAttribute("aria-label", "Tool categories and settings");
     drawer.showModal();
@@ -100,7 +91,11 @@ function startWorkspace() {
   };
   drawer.onclose = () => menu.setAttribute("aria-expanded", "false");
   drawer.onclick = (e) => {
-    if (e.target.dataset.name) accent(e.target.dataset.name);
+    if (e.target.dataset.name){
+      save("accent15",e.target.dataset.name);
+      display14();
+      if($("#accent15"))$("#accent15").value=e.target.dataset.name;
+    }
     else if (e.target.closest("a,button") || e.clientX > drawer.offsetWidth)
       drawer.close();
   };
@@ -981,16 +976,17 @@ function settings6(deck) {
   const settings = document.createElement("section");
   settings.className = "deck5";
   settings.innerHTML =
-    choice("Accent", "accent15", ["Violet","Ocean","Forest","Berry"]) +
+    choice("Accent", "accent15", accents16) +
+    choice("Desktop tile size","tile16",["Automatic","Small","Large"]) +
     choice("Motion", "motion14", ["Full","Subtle","Off"]) +
     choice("Home background", "backdrop14", ["Mesh","Soft","Plain"]) +
     choice("Appearance", "look6", ["Light", "Dark", "System", "AMOLED"]) +
     choice("Home and navigation", "language6", ["English", "हिन्दी", "ଓଡ଼ିଆ"]) +
     '<label><input type="checkbox" id="files6"> Remember file names on this device</label><button>Clear file names</button><pre></pre>';
   deck.append(settings);
-  for(const id of ["motion14","backdrop14","accent15"]){
+  for(const id of ["motion14","backdrop14","accent15","tile16"]){
     const select=$("#"+id);
-    select.value=read(id,select.options[0].value);
+    select.value=id==="accent15"?document.body.dataset.accent:read(id,select.options[0].value);
     select.onchange=()=>{save(id,select.value);display14()};
   }
   $("#look6").value = read(
@@ -1415,7 +1411,11 @@ if(window===window.parent)document.addEventListener("keydown",event=>{
 
 // Shared display preferences apply to catalog pages and embedded tools.
 function display14(){
-  document.body.dataset.accent=read("accent15","Violet");
+  const accent=read("accent15",read("accent","Violet"));
+  document.body.dataset.accent=accent;
+  document.body.dataset.tiles=read("tile16","Automatic");
+  for(const swatch of document.querySelectorAll("#sidebar .swatch"))
+    swatch.setAttribute("aria-pressed",String(swatch.dataset.name===accent));
   const body=document.body;
   body.dataset.motion=read("motion14","Full");
   body.dataset.backdrop=read("backdrop14","Mesh");
