@@ -110,6 +110,14 @@ async function boot(register) {
     section.innerHTML='<details><summary>Guide & updates <b></b></summary><p></p><a href="#guide">Explore all releases and tool guides →</a></details>';
     section.querySelector("b").textContent=version;
     section.querySelector("p").textContent=releases17[0][1]+" · "+releases17[0][3]+" · Build "+releases17[0][4];
+    if(read("seen172","")!==version){
+      const badge=document.createElement("small");
+      badge.textContent="What’s new";
+      section.querySelector("summary").append(badge);
+      section.firstChild.ontoggle=()=>{
+        if(section.firstChild.open){save("seen172",version);badge.remove()}
+      };
+    }
     $("footer")?.before(section);
     if(!private16&&!entry&&!location.hash&&!location.search){
       const last=read("version171",null);
@@ -125,6 +133,11 @@ async function boot(register) {
     }
   }
   startWorkspace();
+  const quick=document.createElement("button");
+  quick.className="quick172";
+  quick.textContent="Search  Ctrl "+read("shortcut","k").toUpperCase();
+  quick.onclick=launch8;
+  $(".bar .brand").append(quick);
   $("#sidebar").insertAdjacentHTML("afterbegin",'<a href="#guide">Guide & updates · '+version+'</a><a href="#files">Files</a>');
   if(typeof folderUI!=="undefined")folderUI.init();
   if (window === window.parent) shell7();
@@ -491,7 +504,9 @@ function render() {
       copy.textContent = "Copy result";
       copy.onclick = async () => {
         try {
-          await navigator.clipboard.writeText($("output").textContent);
+          const text=$("output").textContent;
+          await navigator.clipboard.writeText(text);
+          copy.dispatchEvent(new CustomEvent("copied172",{detail:text}));
           copy.textContent = "Copied";
         } catch {
           copy.textContent = "Select result to copy";
@@ -513,7 +528,9 @@ function render() {
         syncActions();
         new MutationObserver(syncActions).observe(result,{childList:true});
       }
-      $(".panel").append(row);
+      const panel=$(".panel");
+      panel.append(row);
+      import("./results.js").then(m=>m.mount(panel,item,copy)).catch(()=>toast("Result history unavailable"));
     }
     return;
   }

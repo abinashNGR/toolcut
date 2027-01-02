@@ -236,22 +236,33 @@ function registerUtilities() {
           area,
         {
           Test: () => {
+            matches.replaceChildren();
             cleanup();
             url = URL.createObjectURL(
               new Blob(
                 [
                   `onmessage=({data:[pattern,flags,text]})=>{
- try{const r=new RegExp(pattern,flags);let results=[];
- for(const m of r.global?text.matchAll(r):[r.exec(text)]){if(!m)break;results.push(m.index+' → '+JSON.stringify(m[0].slice(0,500)));m.slice(1,21).forEach((v,i)=>results.push('Group '+(i+1)+' = '+(v?.slice(0,200)??'unmatched')));if(results.length>=500)break}
- postMessage(results.join('\\n')||'No matches')}catch(e){postMessage(e.message)}}`,
+ try{const r=new RegExp(pattern,flags);let results=[],ranges=[];
+ for(const m of r.global?text.matchAll(r):[r.exec(text)]){if(!m)break;ranges.push([m.index,m[0].length]);results.push(m.index+' → '+JSON.stringify(m[0].slice(0,500)));m.slice(1,21).forEach((v,i)=>results.push('Group '+(i+1)+' = '+(v?.slice(0,200)??'unmatched')));if(results.length>=500)break}
+ postMessage({ranges,message:results.join('\\n')||'No matches'})}catch(e){postMessage(e.message)}}`,
                 ],
                 { type: "text/javascript" },
               ),
             );
             worker = new Worker(url);
+            const source=input().slice(0,50000);
             worker.onmessage = (e) => {
               cleanup();
-              show(e.data);
+              show(e.data.message??e.data);
+              let start=0;
+              for(const [at,len] of e.data.ranges||[]){
+                if(at>=source.length)break;
+                const mark=document.createElement("mark");
+                mark.textContent=source.slice(at,at+len)||"▏";
+                matches.append(source.slice(start,at),mark);
+                start=at+len;
+              }
+              if(matches.childElementCount)matches.append(source.slice(start));
             };
             timer = setTimeout(() => {
               cleanup();
@@ -261,11 +272,16 @@ function registerUtilities() {
           },
         },
       );
+      const matches=document.createElement("pre");
+      matches.className="matches172";
+      matches.setAttribute("aria-label","Matches in first 50,000 characters");
+      $("#work").append(matches);
       const hints=document.createElement("details");
       hints.innerHTML="<summary>Pattern guide</summary><p>^ matches the start, $ the end, [0-9] a digit and + one or more repetitions. Parentheses capture a group. Use g for all matches, i to ignore case and m for line boundaries.</p>";
       $("#work").append(hints);
       $("#work").addEventListener("input",()=>{
         cleanup();
+        matches.replaceChildren();
         debounce=setTimeout(()=>$("#work .action")?.click(),300);
       });
     },
@@ -464,14 +480,7 @@ function registerUtilities() {
               );
           const preview = $(".diff9");
           preview.replaceChildren();
-          for (let i=0;i<Math.max(a.length,b.length) && i<500;i++) {
-            for (const text of [a[i],b[i]]) {
-              const cell = document.createElement("div");
-              cell.textContent = (i+1)+"  "+(text??"—");
-              cell.classList.toggle("different",a[i]!==b[i]);
-              preview.append(cell);
-            }
-          }
+          paintChanges172(preview,a,b);
           show((Math.max(a.length,b.length)>500 ? "Preview limited to 500 lines.\n" : "")+(out.join("\n") || "Identical"));
         },
       },

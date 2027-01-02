@@ -267,8 +267,24 @@ export function register(add, games) {
       $("#download").textContent = "";
       show("");
     }
-    $("#work input[type=file]").onchange = invalidate;
-    $("#work input[type=range]").oninput = invalidate;
+    let timer;
+    const quality=$("#work input[type=range]"),button=$("#work .action");
+    const label=document.createElement("span");
+    quality.before(label);
+    label.textContent=" · "+quality.value+"%";
+    $("#work input[type=file]").onchange = ()=>{clearTimeout(timer);invalidate()};
+    quality.oninput=()=>{
+      label.textContent=" · "+quality.value+"%";
+      clearTimeout(timer);
+      invalidate();
+      const current=revision;
+      function refresh(){
+        if(!active||revision!==current||!$("#work input[type=file]").files.length)return;
+        if(button.disabled)timer=setTimeout(refresh,120);
+        else button.click();
+      }
+      timer=setTimeout(refresh,260);
+    };
   }
 }
 
@@ -277,6 +293,35 @@ function tree17(value){
   const tree=document.createElement("details");
   tree.id="tree17";
   tree.innerHTML="<summary>Explore JSON · copy a path</summary>";
+  const filter=document.createElement("input"),hits=document.createElement("div");
+  filter.type="search";
+  filter.placeholder="Search keys or paths";
+  filter.setAttribute("aria-label",filter.placeholder);
+  tree.append(filter,hits);
+  filter.oninput=()=>{
+    hits.replaceChildren();
+    const query=filter.value.trim().toLowerCase();
+    if(!query)return;
+    let count=0,visited=0;
+    const stack=[{data:value,path:"$"}];
+    while(stack.length && count<50 && visited<10000){
+      const {data,path}=stack.pop();
+      if(!data||typeof data!=="object")continue;
+      for(const key of Object.keys(data)){
+        if(++visited>10000||count>=50)break;
+        const full=path+(Array.isArray(data)?"["+key+"]":"["+JSON.stringify(key)+"]");
+        if(full.toLowerCase().includes(query)){
+          const copy=document.createElement("button");
+          copy.textContent=full;
+          copy.onclick=async()=>{try{await navigator.clipboard.writeText(full);toast("Path copied")}catch{toast("Select the path to copy")}};
+          hits.append(copy);
+          count++;
+        }
+        if(full.length<2048 && data[key] && typeof data[key]==="object")stack.push({data:data[key],path:full});
+      }
+    }
+    hits.append(count+" matches · up to 50 results from 10,000 keys");
+  };
   $("#work").append(tree);
   function branch(host,data,path){
     const object=data!==null && typeof data==="object";

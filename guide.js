@@ -1,5 +1,7 @@
 const walkthroughs=[
-  ["json-formatter","Paste an array such as [{\"id\":1}], choose Format and open Explore JSON to copy a path.","Use double quotes and remove trailing commas."],
+  ["json-formatter","Paste an array such as [{\"id\":1}], choose Format and open Explore JSON to search keys and copy a path.","Use double quotes and remove trailing commas."],
+  ["apex-studio","Open Compare Apex versions and paste a second class. Choose Compare versions to highlight the changed span on each line.","Align the two versions first. Inserted lines can shift subsequent comparisons."],
+  ["qr-generator","Enter a link, choose contrasting colors and select SVG for scalable artwork. Choose Create QR.","Choose PNG if you include a logo."],
   ["merge-pdf","Select two PDFs. Use Move up to set page order, then Create PDF.","Check that both files are readable and unlocked."],
   ["image-resizer","Choose a PNG, set width and height, then preview the result.","Use PNG for transparent backgrounds. JPEG removes transparency."],
   ["debug-log-analyzer","Paste a Salesforce log and choose Generate. Check the timeline and repeated queries.","Include SOQL_EXECUTE_BEGIN events. Bind values can differ even for identical query text."],

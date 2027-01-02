@@ -79,6 +79,7 @@ export function storage16(section){
   const mode=action(private16?"End private session":"Start private session",()=>{
     if(!confirm("Reload this tab? Unsaved work will be lost."))return;
     try{
+      sessionStorage.removeItem("copies172");
       if(private16)sessionStorage.removeItem("toolcutPrivate16");
       else sessionStorage.setItem("toolcutPrivate16","1");
       location.reload();

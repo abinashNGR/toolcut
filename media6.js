@@ -134,6 +134,15 @@ export function media(mode, fields, preview, button) {
       draw();
       return "Crop margin applied · "+margin+"% per edge";
     });
+    for(const mode of ["Select all pages","Invert selection","Select odd pages","Select even pages"]){
+      button(mode,()=>{
+        checkInput(file && pages.length,"Load pages first.");
+        pages.forEach((p,i)=>p.selected=mode==="Invert selection"?!p.selected:
+          mode==="Select all pages"||i%2===Number(mode==="Select even pages"));
+        draw();
+        return pages.filter(p=>p.selected).length+" pages selected";
+      });
+    }
     button("Rotate selected", () => {
       pages.forEach((p) => {
         if (p.selected) p.angle = (p.angle + 90) % 360;

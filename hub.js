@@ -210,6 +210,15 @@ export function register(add, games) {
               data = JSON.parse(input());
             return bulkData(name, data, api, escape);
           }),
+          "Extract field API names":guarded(()=>{
+            const data=JSON.parse(input()),rows=Array.isArray(data)?data:[data];
+            const names=new Set();
+            for(const row of rows){
+              checkInput(row&&typeof row==="object"&&!Array.isArray(row),"Provide records as JSON objects.");
+              for(const key of Object.keys(row))if(key!=="attributes")names.add(api(key));
+            }
+            return [...names].join(", ");
+          }),
         });
         $("textarea").value =
           '{"Name":"Test loan","StageName":"Prospecting","CloseDate":"2027-01-01"}';
@@ -225,7 +234,10 @@ export function register(add, games) {
           const metric=l.match(/^\s*([^:]+):\s*([\d,]+)\s+out of\s+([\d,]+)/i);
           if(metric){
             const used=Number(metric[2].replaceAll(",","")),limit=Number(metric[3].replaceAll(",",""));
-            if(limit>0 && used/limit>=.8)peaks.set(metric[1],Math.max(peaks.get(metric[1])||0,used/limit));
+            if(limit>0 && used/limit>=.8){
+              peaks.set(metric[1],Math.max(peaks.get(metric[1])||0,used/limit));
+              if(timeline.length<100)timeline.push((used>=limit?"Limit reached":"Warning")+" · "+metric[1]+" · "+used+"/"+limit);
+            }
           }
           const e = l.split("|")[1];
           if(e==="SOQL_EXECUTE_BEGIN"){

@@ -208,3 +208,24 @@ function checklist(key, tasks) {
     $("#tasks").append(label);
   });
 }
+
+function paintChanges172(preview,a,b){
+  for (let i=0;i<Math.max(a.length,b.length) && i<500;i++) {
+    for (const text of [a[i],b[i]]) {
+      const cell = document.createElement("div");
+      cell.textContent = (i+1)+"  "+(text??"—");
+      cell.classList.toggle("different",a[i]!==b[i]);
+      if(a[i]!==b[i]&&a[i]!=null&&b[i]!=null){
+        const left=Array.from(a[i]),right=Array.from(b[i]),chars=text===a[i]?left:right;
+        let start=0,end=0;
+        const n=Math.min(left.length,right.length);
+        while(start<n&&left[start]===right[start])start++;
+        while(end<n-start&&left.at(-1-end)===right.at(-1-end))end++;
+        const mark=document.createElement("mark");
+        mark.textContent=chars.slice(start,chars.length-end).join("")||"▏";
+        cell.replaceChildren((i+1)+"  "+chars.slice(0,start).join(""),mark,chars.slice(chars.length-end).join(""));
+      }
+      preview.append(cell);
+    }
+  }
+}

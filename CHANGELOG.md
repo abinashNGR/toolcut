@@ -2,6 +2,14 @@
 
 Selected documented releases, newest first. Earlier version labels are normalized to three parts.
 
+## 17.2.0 · Performance & productivity — 2027-01-02 · Build 17200
+
+- New · Open Results & settings in supported tools to save numeric and menu settings, reuse calculator inputs or opt in to copied results for the current tab.
+- New · Import and export tool collections in Workspace → Sessions. Personal folders have icons and folder sections remember when you collapse them.
+- Improved · Workspace loads on demand. Search JSON paths, compare Apex versions, find and replace code, review highlighted text changes and spot regex matches.
+- Improved · Adjust JPEG quality for a live preview, export QR codes as SVG and select odd or even PDF pages in Studios.
+- Improved · Review Flow fault paths and governor warnings, check SOQL clauses and extract field names in Apex Test Data Generator.
+
 ## 17.1.0 · A guide that grows with your workspace — 2027-01-02 · Build 17100
 
 - New · Search release notes and tool walkthroughs in Guide & updates.

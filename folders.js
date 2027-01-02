@@ -102,6 +102,7 @@ const folderCatalog = {
 };
 
 const folderUI=(()=>{
+  const symbols=["","★","⚡","♥","✎","✓","◆"];
   const palette=["blue","jade","rose","violet","sky","amber"];
   const modes=["Folders","Tiles","List","Explorer"];
   const built=new Map();
@@ -138,7 +139,7 @@ const folderUI=(()=>{
     const data=read("personal13",[]);
     return (Array.isArray(data)?data:[]).filter(f=>f && /^mine-[a-z0-9-]+$/.test(f.id) &&
       typeof f.name==="string" && palette.includes(f.color)).map(f=>({
-      id:f.id,name:f.name,color:f.color,ids:unique(f.ids).filter(id=>itemById.has(id))
+      id:f.id,name:f.name,symbol:symbols.includes(f.symbol)?f.symbol:"",color:f.color,ids:unique(f.ids).filter(id=>itemById.has(id))
     }));
   }
   function lookup(id){
@@ -174,7 +175,10 @@ const folderUI=(()=>{
     input.placeholder="e.g. Office work";
     for(const value of palette)color.add(new Option(value[0].toUpperCase()+value.slice(1),value));
     color.value=folder?.color||"blue";
-    for(const [title,control] of [["Folder name",input],["Folder color",color]]){
+    const symbol=element("select");
+    for(const s of symbols)symbol.add(new Option(s||"Tool previews",s));
+    symbol.value=folder?.symbol||"";
+    for(const [title,control] of [["Folder name",input],["Folder color",color],["Folder icon",symbol]]){
       const label=element("label","",title);
       label.append(control);
       form.append(label);
@@ -192,6 +196,7 @@ const folderUI=(()=>{
       if(!record)return d.close();
       record.name=name;
       record.color=color.value;
+      record.symbol=symbol.value;
       if(!folder)all.push(record);
       save("personal13",all);
       d.close();
@@ -289,7 +294,8 @@ const folderUI=(()=>{
     box.dataset.folder=f.id;
     const a=link("",hash(f.id)), art=element("span","art13");
     art.setAttribute("aria-hidden","true");
-    for(const id of f.ids.slice(0,3)){
+    if(f.symbol)art.append(element("strong","symbol172",f.symbol));
+    else for(const id of f.ids.slice(0,3)){
       const item=itemById.get(id), paper=element("i");
       paper.innerHTML=icon(paths[item[2]]?item[2]:"grid");
       art.append(paper);
@@ -306,13 +312,16 @@ const folderUI=(()=>{
     const header=element("div","head13"), grid=element("div","folders13");
     header.append(element("h2","",title));
     if(folders.length){
-      const toggle=btn("−",()=>{
+      const key="fold172-"+title;
+      grid.hidden=read(key,false)===true;
+      const toggle=btn(grid.hidden?"+":"−",()=>{
         grid.hidden=!grid.hidden;
+        save(key,grid.hidden);
         toggle.textContent=grid.hidden?"+":"−";
         toggle.setAttribute("aria-expanded",String(!grid.hidden));
       });
       toggle.setAttribute("aria-label","Toggle "+title);
-      toggle.setAttribute("aria-expanded","true");
+      toggle.setAttribute("aria-expanded",String(!grid.hidden));
       header.append(toggle);
     }
     if(allowCreate)header.append(btn("＋ New folder",()=>edit()));

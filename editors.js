@@ -58,6 +58,42 @@ export function mountCode(initial, apex = false) {
     if (box.isConnected && document.activeElement?.closest('.editorBar')) box.focus({preventScroll:true});
   }
   box.before(tabs);
+  if(apex){
+    const compare=document.createElement("details");
+    compare.innerHTML='<summary>Compare Apex versions</summary><textarea aria-label="Other Apex version" placeholder="Paste another version"></textarea><button>Compare versions</button><div class="diff9"></div>';
+    box.after(compare);
+    compare.querySelector("button").onclick=()=>{
+      const a=box.value.split("\n",501),b=compare.querySelector("textarea").value.split("\n",501);
+      compare.lastChild.replaceChildren();
+      paintChanges172(compare.lastChild,a,b);
+      if(a.length>500||b.length>500)toast("Showing the first 500 lines");
+    };
+    compare.oninput=()=>compare.lastChild.replaceChildren();
+    box.addEventListener("input",compare.oninput);
+  }
+  const find=document.createElement("details");
+  find.innerHTML='<summary>Find & replace</summary><div class="editorBar"><input aria-label="Find literal text" placeholder="Find"><input aria-label="Replacement text" placeholder="Replace with"><button>Find next</button><button>Replace all</button><span role="status"></span></div>';
+  box.after(find);
+  const [term,replacement]=find.querySelectorAll("input");
+  const [next,replace]=find.querySelectorAll("button");
+  const status=find.querySelector("span");
+  next.onclick=()=>{
+    if(!term.value)return;
+    let at=box.value.indexOf(term.value,box.selectionEnd);
+    if(at<0)at=box.value.indexOf(term.value);
+    status.textContent=at<0?"No matches":"Match at character "+(at+1);
+    if(at>=0){box.focus();box.setSelectionRange(at,at+term.value.length)}
+  };
+  replace.onclick=()=>{
+    if(!term.value)return;
+    const parts=box.value.split(term.value);
+    if(box.value.length+(parts.length-1)*(replacement.value.length-term.value.length)>2000000){
+      status.textContent="Result exceeds 2 million characters.";return;
+    }
+    box.value=parts.join(replacement.value);
+    box.dispatchEvent(new Event("input",{bubbles:true}));
+    status.textContent=(parts.length-1)+" replaced";
+  };
   const outline=document.createElement("details");
   outline.innerHTML="<summary>Lines & folding</summary><div></div>";
   preview.after(outline);

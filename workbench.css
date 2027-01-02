@@ -1,0 +1,102 @@
+.inBench main.wrap {
+  width: 96%;
+  max-width: 1680px;
+  margin-top: 24px;
+}
+.benchTabs {
+  flex-wrap: nowrap;
+  overflow: auto;
+  padding: 5px 3px;
+  margin: 15px 0 6px;
+}
+.benchTabs span {
+  flex: none;
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+}
+.benchTabs button {
+  border: 0;
+}
+.benchTabs span button + button {
+  padding-inline: 9px;
+}
+.bench button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+#benchTools {
+  padding: 5px 0 14px;
+}
+#benchTools label {
+  margin-left: auto;
+  font-size: 14px;
+}
+.panes {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.panes.dual {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.slot {
+  height: max(530px, calc(100dvh - 305px));
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  overflow: hidden;
+}
+.slot.current {
+  border-color: color-mix(in srgb, var(--purple) 55%, var(--line));
+}
+.slot iframe {
+  border: 0;
+  width: 100%;
+  height: 100%;
+}
+.bench dialog {
+  width: min(94vw, 540px);
+  max-height: 80dvh;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  padding: 20px;
+  border-radius: 20px;
+}
+.bench dialog::backdrop {
+  background: #17143377;
+  backdrop-filter: blur(4px);
+}
+.bench dialog div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.bench dialog input {
+  border-radius: 10px;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  padding: 12px;
+  margin: 12px 0;
+  width: 100%;
+}
+.bench dialog section {
+  max-height: 46vh;
+  overflow: auto;
+  padding: 4px;
+}
+.bench dialog section button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  margin-block: 3px;
+  overflow-wrap: anywhere;
+}
+.bench dialog section button + button {
+  width: auto;
+}

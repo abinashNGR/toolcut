@@ -27,7 +27,7 @@ function toast(text,undo) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.remove("on"), undo?7000:2500);
 }
-const accents16=["Violet","Ocean","Rose","Forest","Amber","Indigo","Berry"];
+const accents16=["Violet","Ocean","Rose","Forest","Amber","Indigo","Berry","Teal"];
 function offerUpdate17(){
   if(window!==window.parent || $(".update17"))return;
   const banner=document.createElement("aside");
@@ -136,8 +136,10 @@ function startWorkspace() {
             "Offline cache enabled · Revisit saved pages without a connection."),
       )
       .catch(() => ($("#offline").textContent = "Offline cache unavailable."));
-    if(document.readyState==="complete")install();
-    else window.addEventListener("load",install,{once:true});
+    // Let the first view settle before fetching offline editors and vendor libraries.
+    const schedule=()=>setTimeout(install,1800);
+    if(document.readyState==="complete")schedule();
+    else window.addEventListener("load",schedule,{once:true});
   }
 }
 function enhanceWorkspace(item) {
@@ -575,6 +577,7 @@ function dashboardSettings() {
   };
   $("#wipe").onclick = () => {
     recent = [];
+    try{sessionStorage.removeItem("copies172")}catch{}
     save("recent", []);
     save("search15",[]);
     save("downloads16",[]);
@@ -592,6 +595,7 @@ function dashboardSettings() {
   $("#hotkey").onchange = (e) => {
     save("shortcut", e.target.value.toLowerCase());
     $("#finder kbd").textContent = "Ctrl " + e.target.value;
+    $(".quick172").textContent="Search  Ctrl "+e.target.value;
   };
   const rows = read("podium", []),
     names = games.filter((x) => x[6] === "breaks"),

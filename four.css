@@ -70,71 +70,12 @@ header {
   font-size: clamp(24px, 3vw, 36px);
   letter-spacing: -0.05em;
 }
-.inBench main.wrap {
-  width: 96%;
-  max-width: 1680px;
-  margin-top: 24px;
-}
-.benchTabs {
-  flex-wrap: nowrap;
-  overflow: auto;
-  padding: 5px 3px;
-  margin: 15px 0 6px;
-}
-.benchTabs span {
-  flex: none;
-  display: flex;
-  align-items: center;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--paper);
-}
-.benchTabs button {
-  border: 0;
-}
-.benchTabs span button + button {
-  padding-inline: 9px;
-}
 .bench button:hover:not(:disabled),
 .quick a:hover,
 .v4 button:hover,
 .flowStep button:hover {
   border-color: var(--purple);
   box-shadow: 0 2px 12px #43398816;
-}
-.bench button:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-#benchTools {
-  padding: 5px 0 14px;
-}
-#benchTools label {
-  margin-left: auto;
-  font-size: 14px;
-}
-.panes {
-  display: grid;
-  gap: 12px;
-  grid-template-columns: minmax(0, 1fr);
-}
-.panes.dual {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-.slot {
-  height: max(530px, calc(100dvh - 305px));
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  overflow: hidden;
-}
-.slot.current {
-  border-color: color-mix(in srgb, var(--purple) 55%, var(--line));
-}
-.slot iframe {
-  border: 0;
-  width: 100%;
-  height: 100%;
 }
 .loading {
   background: linear-gradient(
@@ -169,49 +110,6 @@ header {
 }
 .embedded .split {
   grid-template-columns: minmax(0, 1fr);
-}
-.bench dialog {
-  width: min(94vw, 540px);
-  max-height: 80dvh;
-  color: var(--ink);
-  background: var(--paper);
-  border: 1px solid var(--line);
-  padding: 20px;
-  border-radius: 20px;
-}
-.bench dialog::backdrop {
-  background: #17143377;
-  backdrop-filter: blur(4px);
-}
-.bench dialog div {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-}
-.bench dialog input {
-  border-radius: 10px;
-  color: var(--ink);
-  background: var(--bg);
-  border: 1px solid var(--line);
-  padding: 12px;
-  margin: 12px 0;
-  width: 100%;
-}
-.bench dialog section {
-  max-height: 46vh;
-  overflow: auto;
-  padding: 4px;
-}
-.bench dialog section button {
-  display: block;
-  width: 100%;
-  text-align: left;
-  margin-block: 3px;
-  overflow-wrap: anywhere;
-}
-.bench dialog section button + button {
-  width: auto;
 }
 .gameHero {
   flex-direction: column;
@@ -1942,3 +1840,35 @@ body.landing:not([data-motion]) main:empty {min-height:80vh}
 body.landing:not([data-motion]) .intro:after {content:"";display:block;height:43px}
 body.landing:not([data-motion]) #finder {padding-inline-start:38px}
 body.landing:not([data-motion]) #view {min-width:72px}
+
+/* 17.2 */
+.quick172,.results172 button,#tree17 button,.updates171 summary small {
+  background:var(--hero);
+  color:var(--purple);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:8px 12px;
+  font:600 .86rem/1.45 system-ui;
+  cursor:pointer;
+  overflow-wrap:anywhere;
+  max-width:100%;
+}
+.quick172{display:none}
+@media(min-width:1260px){.quick172{display:inline-block}}
+.results172 {margin-block:1rem;overflow-wrap:anywhere}
+.results172 summary{cursor:pointer;font-weight:650}
+.results172 button,#tree17 button{margin:5px 5px 0 0}
+.results172 button:disabled{opacity:.6;cursor:default}
+.matches172{white-space:pre-wrap;overflow-wrap:anywhere;max-height:18rem;overflow:auto}
+.matches172:empty{display:none}
+.matches172 mark,.diff9 mark{color:#302501;background:#ffe180;border-radius:3px}
+.symbol172{font-size:1.6rem;position:relative;z-index:2}
+.folders13[hidden]{display:none}
+#sidebar [data-name="Teal"]{background:#036862}
+body[data-accent="Teal"]{--purple:#036862;--hero:#e3f7f3}
+body.dark[data-accent="Teal"]{--purple:#79e1d5;--hero:#163838}
+@media(prefers-reduced-motion:no-preference){
+  body[data-motion="Full"] :is(.results172[open]>div,dialog[open],.folders13:not([hidden])){animation:appear172 .16s ease-out}
+}
+@keyframes appear172{from{opacity:.75;transform:translateY(3px)}to{opacity:1;transform:none}}
+#sidebar .brand{flex-wrap:wrap}

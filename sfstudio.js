@@ -33,6 +33,8 @@ export function register(add) {
               const detached=[...names].filter(n=>!reachable.has(n));
               if(detached.length)out.push("No connector path from Start · "+detached.join(", "));
             }
+            const faults=rows.filter(r=>/fault/i.test(r[1]));
+            if(faults.length)out.push("Fault paths · "+faults.map(([a,,b])=>a+" → "+b).join(", "));
             if(missing.length) out.push("Targets to check · "+missing.join(", "));
           }
           if(title==="Apex Dependency Map") {

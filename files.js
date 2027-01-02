@@ -4,6 +4,7 @@ function registerFiles() {
     fileTask(area +
       field("Foreground", "ink9", "#000000", "color") +
       field("Background", "paper9", "#ffffff", "color") +
+      choice("Export format","qrFormat172",["PNG","SVG"]) +
       choice("Pixels per module", "scale9", ["6", "12", "20"]) +
       '<label>Optional logo (PNG or JPEG)<input type="file" id="logo9" accept="image/png,image/jpeg"></label><small>Test the exported QR before printing.</small>', "Create QR", async () => {
       const text = input();
@@ -34,6 +35,15 @@ function registerFiles() {
       for (let y = 0; y < size; y++)
         for (let x = 0; x < size; x++)
           if (code.isDark(y, x)) ctx.fillRect((x + 4) * step, (y + 4) * step, step, step);
+      if(val("qrFormat172")==="SVG"){
+        checkInput(!logo,"Choose PNG for a QR with a logo.");
+        const side=size+8;
+        let path="";
+        for(let y=0;y<size;y++)for(let x=0;x<size;x++)
+          if(code.isDark(y,x))path+="M"+(x+4)+" "+(y+4)+"h1v1h-1Z";
+        const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+c.width+'" height="'+c.height+'" viewBox="0 0 '+side+' '+side+'" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="'+paper+'"/><path fill="'+ink+'" d="'+path+'"/></svg>';
+        return [new Blob([svg],{type:"image/svg+xml"}),"qr.svg",c];
+      }
       if (logo) {
         checkInput(logo.size <= 4000000, "Use a logo under 4 MB.");
         const im = await createImageBitmap(logo);

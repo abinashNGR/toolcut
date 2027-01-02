@@ -251,7 +251,7 @@ const assets = [...template.matchAll(/<script defer src="([^"]+)"/g)].map(
   (match) => match[1],
 );
 assets.push(
-  "desktop.js","files17.js","guide.js",
+  "results.js","workbench.js","workbench.css","desktop.js","files17.js","guide.js",
   "lab.js",
   "lab-worker.js",
   "media6.js",

@@ -502,8 +502,9 @@ function sf(fields, preview) {
     checkInput(/^select\s/i.test(source),"Start with SELECT.");
     // Treat quoted literals as a single token, including escaped apostrophes.
     const clauses=/'(?:\\.|[^'\\])*'|\b(?:GROUP\s+BY|ORDER\s+BY|SELECT|FROM|WHERE|HAVING|LIMIT|OFFSET|AND|OR|WITH|FOR\s+UPDATE)\b|\s+|./gi;
-    let depth=0, formatted="";
+    let depth=0, formatted="",outer="";
     for(const token of source.match(clauses)||[]){
+      if(!depth)outer+=token.startsWith("'")?"?":token;
       if(token==="(") depth++;
       if(token===")") depth--;
       checkInput(depth>=0 && token!=="'","Check parentheses and string literals.");
@@ -514,6 +515,8 @@ function sf(fields, preview) {
       } else formatted+=/^\s/.test(token)?" ":token;
     }
     checkInput(!depth,"Check parentheses.");
+    checkInput(/^select\s+(?!from\b).+?\s+from\s+[A-Za-z]\w*\b/is.test(outer),"Include fields and a FROM object.");
+    checkInput(!/,\s*from\b|\b(?:where|and|or|limit|offset|having|order by|group by)\s*$/i.test(outer),"Complete each clause and remove trailing commas.");
     a.value=formatted;
     return formatted;
   });
