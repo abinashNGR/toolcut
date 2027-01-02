@@ -1108,10 +1108,11 @@ function shell7() {
   );
   const pin = drawer.firstChild;
   function setPin(on) {
+    if(on)populateRail();
     document.body.classList.toggle("rail7", on);
     pin.setAttribute("aria-pressed", on);
     pin.textContent = on ? "Collapse sidebar" : "Keep sidebar open";
-    save("rail7", on);
+    if(read("rail7",false)!==on)save("rail7", on);
   }
   pin.onclick = (e) => {
     e.stopPropagation();
@@ -1123,7 +1124,9 @@ function shell7() {
   rail.className = "categories7";
   rail.innerHTML = "<button>Collapse sidebar</button><h3>Browse</h3>";
   rail.firstChild.onclick = () => setPin(false);
-  drawer.querySelectorAll("a").forEach((a) => rail.append(a.cloneNode(true)));
+  function populateRail(){
+    if(!rail.querySelector("a"))drawer.querySelectorAll("a").forEach(a=>rail.append(a.cloneNode(true)));
+  }
   document.body.append(rail);
   setPin(read("rail7", false));
   let origin;
@@ -1560,19 +1563,8 @@ function init14(){
   const intro=$(".intro"), art=intro.querySelector("img");
   const counts=[tools.length+" tools",games.length+" games",Object.keys(folderCatalog).length+" folders"];
   intro.querySelectorAll(".eyebrow b").forEach((el,i)=>el.textContent=counts[i]);
-  const actions=document.createElement("div");
-  actions.className="heroLinks14";
-  actions.innerHTML='<a href="#workspace">'+icon("grid")+'<b>Workspace</b></a><a href="#favorites">'+icon("bookmark")+'Saved</a><a href="#dashboard">'+icon("clock")+'Recent</a>';
-  const links=document.createElement("div"),release=document.createElement("div");
-  links.className="introFoot173";
-  release.className="release173";
-  const [version,,,date,build]=releases17[0];
-  release.innerHTML='<a href="#guide">'+icon("layers")+'Guide &amp; Updates</a><a href="#guide"></a>';
-  release.lastChild.textContent="v"+version;
-  release.lastChild.title="Build "+build+" · "+date;
-  release.lastChild.setAttribute("aria-label","Version "+version+" · "+release.lastChild.title);
-  links.append(actions,release);
-  intro.append(links);
+  for(const link of intro.querySelectorAll("[data-icon]"))
+    link.insertAdjacentHTML("afterbegin",icon(link.dataset.icon));
   const badge=document.createElement("div");
   badge.className="verbs14";
   badge.setAttribute("aria-hidden","true");

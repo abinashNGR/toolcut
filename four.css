@@ -1838,8 +1838,11 @@ body :is(a,button,summary,input,select,textarea):focus-visible {outline:3px soli
 .updates171+footer {margin-top:18px}
 /* Reserve the landing controls while scripts initialize. */
 body.landing:not([data-motion]) main:empty {min-height:80vh}
-body.landing:not([data-motion]) .intro:after {content:"";display:block;height:43px}
-@media(max-width:550px){body.landing:not([data-motion]) .intro:after{height:74px}}
+body.landing:not([data-motion]) .introFoot173 a[data-icon]:before{content:"";width:16px}
+@media(max-width:365px){body.landing:not([data-motion]) .heroLinks14 a[data-icon]:before{display:none}}
+@media(max-width:680px){
+ body[data-motion="Full"].landing .intro:before,body[data-motion="Full"].landing .intro img{animation:none}
+}
 @media screen {
  body.landing main>.grid:not(.related14){content-visibility:auto;contain-intrinsic-block-size:auto 420px}
 }

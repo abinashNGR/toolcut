@@ -23,7 +23,21 @@ for(const [i,[v,title,notes]] of releases.entries()){
 }
 fs.writeFileSync("CHANGELOG.md","# ToolCut releases\n\nSelected documented releases, newest first. Earlier version labels are normalized to three parts.\n\n"+releases.map(([v,t,notes,date,num])=>"## "+v+" · "+t+(date?" — "+date+" · Build "+num:"")+"\n\n"+notes.map(n=>"- "+n).join("\n")).join("\n\n")+"\n");
 // Only the root page paints the landing layout before the app boots.
-const template = read("index.html").replace('<body class="landing">','<body>');
+// Paint navigation and release details with the initial document, even on slow connections.
+const links173=/<!-- home links -->[\s\S]*?<!-- \/home links -->/;
+const home=read("index.html");
+if(!links173.test(home))throw Error("Missing landing shortcuts");
+const template=home.replace('<body class="landing">','<body>')
+  .replace(/        <!-- home links -->[\s\S]*?<!-- \/home links -->\n/,"")
+  .replaceAll(' fetchpriority="low"',"");
+const shortcuts='<div class="introFoot173"><div class="heroLinks14">'+
+  '<a href="#workspace" data-icon="grid"><b>Workspace</b></a>'+
+  '<a href="#favorites" data-icon="bookmark">Saved</a>'+
+  '<a href="#dashboard" data-icon="clock">Recent</a></div>'+
+  '<div class="release173"><a href="#guide" data-icon="layers">Guide &amp; Updates</a>'+
+  '<a href="#guide" title="Build '+build17+' · '+date17+'" aria-label="Version '+version17+' · Build '+build17+' · '+date17+'">v'+version17+'</a></div></div>';
+fs.writeFileSync("index.html",home.replace(links173,"<!-- home links -->"+shortcuts+"<!-- /home links -->")
+  .replaceAll("<script defer src=",'<script defer fetchpriority="low" src='));
 const units = [
   "breaks",
   "pro",
