@@ -636,10 +636,10 @@ with sync_playwright() as p:
   t.locator('#work .action').first.click()
   assert '92.0%' in t.inner_text('output')
   t.goto(url+'#dashboard')
-  t.wait_for_selector('.data16')
+  t.locator('.data16').wait_for()
   t.evaluate("save('note','original');save('expiry16',1);save('seen16',Date.now()-172800000);save('search15',['expired'])")
   t.reload()
-  t.wait_for_selector('.data16')
+  t.locator('.data16').wait_for()
   assert t.evaluate("read('search15',[])")==[] and t.evaluate("read('note','')")=='original'
   t.check('.data16 input[type=checkbox] >> nth=0')
   t.evaluate("logDownload16('report.csv')")
@@ -648,7 +648,7 @@ with sync_playwright() as p:
   t.locator('.data16 > div label',has_text='note').click()
   t.once('dialog',lambda d:d.accept())
   with t.expect_navigation():t.get_by_text('Restore selected',exact=True).click()
-  t.wait_for_selector('.data16')
+  t.locator('.data16').wait_for()
   assert t.evaluate("read('note','')")=='selected' and t.evaluate("read('accent15','Violet')")=='Violet'
   t.once('dialog',lambda d:d.accept())
   with t.expect_navigation():t.get_by_text('Start private session',exact=True).click()
@@ -661,7 +661,7 @@ with sync_playwright() as p:
   t.goto(url+'#dashboard')
   t.once('dialog',lambda d:d.accept())
   with t.expect_navigation():t.get_by_text('End private session',exact=True).click()
-  t.wait_for_selector('.data16')
+  t.locator('.data16').wait_for()
   assert t.evaluate("read('note','')")=='selected'
   assert not errors,errors
   t.select_option('#tile16','Large')
@@ -680,24 +680,21 @@ with sync_playwright() as p:
   if engine=='chromium':
    session=t.context.new_cdp_session(t)
    counts=[]
-   session.send('DOM.enable')
-   session.send('DOM.getDocument')
    for i in range(5):
     t.goto(url+'#workspace')
-    t.wait_for_selector('.rail16',state='attached')
+    t.locator('.rail16').wait_for(state='attached')
     t.wait_for_function("document.querySelectorAll('.benchTabs span').length>=2 && !document.querySelector('.slot.loading')")
     t.goto(url+'#dashboard')
-    t.wait_for_selector('.data16')
+    t.locator('.data16').wait_for()
     assert t.locator('.rail16,.panes,.slot iframe').count()==0
     t.evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))))")
     session.send('HeapProfiler.collectGarbage')
     session.send('HeapProfiler.collectGarbage')
     counts.append(session.send('Memory.getDOMCounters'))
    print('Workspace teardown',counts,flush=True)
-   detached=session.send('DOM.getDetachedDomNodes')['detachedNodes']
-   print('Detached roots',[(d['treeNode']['nodeName'],d['treeNode'].get('attributes',[])[:4],len(d['retainedNodeIds'])) for d in detached[:20]],flush=True)
    assert counts[-1]['documents']<=counts[1]['documents']+2
    assert counts[-1]['jsEventListeners']<=counts[1]['jsEventListeners']+10
+   assert counts[-1]['nodes']<=counts[1]['nodes']+50
    session.detach()
   assert not errors,errors
   b.close()
